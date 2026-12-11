@@ -7,7 +7,7 @@ Lifna's design system: design tokens, a Tailwind 3 preset, and Blade components.
 | Tokens (single source of truth) | npm `@lifnaio/ui` | `tokens/tokens.json` |
 | CSS variables (`--lifna-*`) | npm | `css/tokens.css` (generated), `css/lifna-ui.css` |
 | Tailwind preset | npm | `tailwind/preset.cjs` |
-| Blade components (`<x-lifna::…>`) | Composer `lifnaio/lifna-ui` | `resources/views/components` |
+| Blade components (`<x-lifna::…>`) | Composer `lifnaio/lifna-ui` (rendering), npm (Tailwind scanning) | `resources/views/components` |
 
 ## Install in a Laravel app
 
@@ -27,7 +27,8 @@ export default {
     content: [
         './resources/views/**/*.blade.php',
         // Tailwind only generates classes it can see, so scan the package's components too.
-        './vendor/lifnaio/lifna-ui/resources/views/**/*.blade.php',
+        // The npm copy is used so a CSS build doesn't need `composer install` first.
+        './node_modules/@lifnaio/ui/resources/views/**/*.blade.php',
     ],
 };
 ```
