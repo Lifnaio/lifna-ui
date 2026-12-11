@@ -1,0 +1,26 @@
+/* Generated from tokens/tokens.json by scripts/build-tokens.mjs. Do not edit. */
+:root {
+    --lifna-purple-50: #faf5ff;
+    --lifna-purple-100: #f3e8ff;
+    --lifna-purple-200: #e9d5ff;
+    --lifna-purple-300: #d8b4fe;
+    --lifna-purple-400: #c084fc;
+    --lifna-purple-500: #a855f7;
+    --lifna-purple-600: #9333ea;
+    --lifna-purple-700: #6d28d9;
+    --lifna-purple-800: #5b21b6;
+    --lifna-purple-900: #4c1d95;
+    --lifna-purple-950: #2e1065;
+    --lifna-primary: #6d28d9;
+    --lifna-primary-hover: #5b21b6;
+    --lifna-primary-soft: #f3e8ff;
+    --lifna-canvas: #f7f8fa;
+    --lifna-surface: #ffffff;
+    --lifna-border: #e2e5ec;
+    --lifna-text: #172033;
+    --lifna-muted: #596579;
+    --lifna-font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --lifna-radius-card: 12px;
+    --lifna-radius-control: 8px;
+    --lifna-shadow-surface: 0 1px 2px rgb(15 23 42 / 4%);
+}

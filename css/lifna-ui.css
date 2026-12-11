@@ -1,0 +1,7 @@
+@import './tokens.css';
+
+@layer base {
+    body {
+        background: var(--lifna-canvas);
+    }
+}
