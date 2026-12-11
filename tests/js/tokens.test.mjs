@@ -35,3 +35,8 @@ test('the preset compiles with Tailwind', async () => {
     assert.match(result.css, /\.rounded-card\s*\{[^}]*12px/);
     assert.match(result.css, /\.shadow-surface/);
 });
+
+test('the npm package ships the Blade components for Tailwind to scan', () => {
+    const pkg = require('../../package.json');
+    assert.ok(pkg.files.includes('resources/views'));
+});
