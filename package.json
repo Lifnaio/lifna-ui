@@ -13,7 +13,8 @@
     "files": [
         "tokens",
         "tailwind",
-        "css"
+        "css",
+        "resources/views"
     ],
     "scripts": {
         "build:tokens": "node scripts/build-tokens.mjs",
