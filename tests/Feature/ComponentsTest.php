@@ -125,3 +125,69 @@ test('form fields render label, input and errors', function (): void {
         ->toContain('border-red-300')
         ->toContain('Required');
 });
+
+test('line chart draws one thin line per series with only the max and zero on its axis', function (): void {
+    $html = Blade::render(<<<'BLADE'
+        <x-lifna::chart title="Visits" :stats="[['label' => 'Total', 'value' => '7']]"
+            :series="[['label' => 'Visits', 'values' => [0, 2, 8, 1], 'tone' => 'blue']]"
+            :labels="['Mon', 'Tue', 'Wed', 'Thu']" />
+        BLADE);
+
+    expect($html)
+        ->toContain('data-chart="line"')
+        ->toContain('Visits')
+        ->toContain('Total')
+        ->toContain('>7<')
+        ->toContain('data-chart-max>8<')
+        ->toContain('points="0,100 1.333,75 2.667,0 4,87.5"')
+        ->toContain('stroke-blue-600')
+        ->toContain('vector-effect="non-scaling-stroke"')
+        ->toContain('Wed')
+        ->not->toContain('data-chart-legend');
+});
+
+test('bar chart stacks series and shows a coloured legend with totals', function (): void {
+    $html = Blade::render(<<<'BLADE'
+        <x-lifna::chart type="bar" title="Requests" value="204" :totals="true" :series="[
+            ['label' => '2XX', 'values' => [10, 0], 'tone' => 'slate'],
+            ['label' => '4XX', 'values' => [30, 5], 'tone' => 'amber'],
+        ]" />
+        BLADE);
+
+    expect($html)
+        ->toContain('data-chart="bar"')
+        ->toContain('data-chart-value>204<')
+        ->toContain('data-chart-max>40<')
+        ->toContain('y="75" height="25" class="fill-slate-300"')
+        ->toContain('y="0" height="75" class="fill-amber-500"')
+        ->toContain('bg-amber-500')
+        ->toContain('>35<');
+
+    expect(substr_count($html, 'data-chart-legend'))->toBe(2);
+});
+
+test('chart formats its axis and tips and survives having no data', function (): void {
+    $html = Blade::render(<<<'BLADE'
+        <x-lifna::chart type="bar" :format="fn ($v) => '$'.number_format($v, 2)" :series="[['label' => 'Spend', 'values' => [0, 0]]]" />
+        BLADE);
+
+    expect($html)->toContain('data-chart-max>$0.00<')->not->toContain('<rect');
+});
+
+test('chart panel joins charts into one card with a footer row', function (): void {
+    $html = Blade::render(<<<'BLADE'
+        <x-lifna::chart-panel title="lifna_cloud" subtitle="Laravel MySQL" icon="lucide:database">
+            <x-lifna::chart title="Storage" :wide="true" :series="[['label' => 'Storage', 'values' => [1, 2]]]" />
+            <x-slot:footer><span>EU West (London)</span></x-slot:footer>
+        </x-lifna::chart-panel>
+        BLADE);
+
+    expect($html)
+        ->toContain('data-chart-panel')
+        ->toContain('sm:grid-cols-2')
+        ->toContain('*:border-0')
+        ->toContain('sm:col-span-full')
+        ->toContain('Laravel MySQL')
+        ->toContain('icon="lucide:database"')
+        ->toContain('<span>EU West (London)</span>');
+});
