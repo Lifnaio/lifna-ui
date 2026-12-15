@@ -78,6 +78,8 @@ Change `tokens/tokens.json`, then run `npm run build:tokens` to regenerate `css/
 | `<x-lifna::alert>` | `tone` warning, danger, success, info, neutral · `title`, `icon` · `actions` slot |
 | `<x-lifna::toast>` | `tone` success, error, warning, info · `icon`, `autoDismissMs`, `dismissible` |
 | `<x-lifna::confirm-modal>` | `id`, `action`, `method`, `title`, `message`, `confirmLabel`, `confirmTone` · `extra`, `form` slots. Open with `openConfirmModal(id)` |
+| `<x-lifna::chart>` | `type` line, bar (stacked) · `series` `[['label', 'values', 'tone']]` with tones purple, blue, emerald, sky, amber, red, slate, dark · `labels`, `title`, `value`, `stats` `[['label', 'value']]`, `totals`, `max`, `format` closure, `height`, `description`, `wide` (spans a panel's full width). Plain SVG, no chart library |
+| `<x-lifna::chart-panel>` | Joins charts into one bordered card with dividers · `title`, `subtitle`, `icon`, `columns` 1, 2, 3 · `actions`, `footer` slots. |
 | `<x-lifna::usage-meter>` | `label`, `used`, `quota`, `unit`, `decimals`, `segments` |
 | `<x-lifna::label>`, `<x-lifna::input>`, `<x-lifna::field-error>` | `for` · `invalid` · `messages` |
 
