@@ -13,8 +13,8 @@ Lifna's design system: design tokens, a Tailwind 3 preset, and Blade components.
 
 ```bash
 composer config repositories.lifna-ui vcs https://github.com/Lifnaio/lifna-ui
-composer require lifnaio/lifna-ui:^0.1
-npm install --save-dev github:Lifnaio/lifna-ui#v0.1.0
+composer require lifnaio/lifna-ui:^0.2
+npm install --save-dev github:Lifnaio/lifna-ui#v0.2.0
 ```
 
 `tailwind.config.js`:
@@ -57,13 +57,14 @@ Change `tokens/tokens.json`, then run `npm run build:tokens` to regenerate `css/
 | Token | Value | Tailwind |
 | --- | --- | --- |
 | Primary | `#6d28d9`, hover `#5b21b6`, soft `#f3e8ff` | `bg-primary`, `bg-primary-hover`, `bg-primary-soft`, and `purple-700` |
-| Canvas | `#f7f8fa` | `bg-canvas` |
+| Canvas | `#fafafa` | `bg-canvas` |
 | Surface | `#ffffff` | `bg-surface` |
-| Text / muted | `#172033` / `#596579` | `text-muted` |
-| Neutrals | Tailwind `slate` | `slate-*` (don't use `gray-*`) |
-| Radius | 12px cards, 8px controls | `rounded-card` (`rounded-xl`), `rounded-control` (`rounded-lg`) |
-| Shadow | `0 1px 2px rgb(15 23 42 / 4%)` | `shadow-surface` |
-| Font | Inter | `font-sans` |
+| Text / muted | `#09090b` / `#71717a` | `text-muted` |
+| Neutrals | `color.neutral` (zinc greys) | `slate-*`, which the preset maps to the neutral greys (`gray-*` too) |
+| Radius | 10px cards, 6px controls | `rounded-card` (also `rounded-xl`), `rounded-control` (also `rounded-lg`); `rounded-2xl` is 12px |
+| Shadow | `0 1px 2px rgb(0 0 0 / 4%)` | `shadow-surface` (also `shadow-sm`) |
+| Font | Inter, JetBrains Mono for code | `font-sans`, `font-mono` |
+| Small text | `text-sm` is 13px / 20px | `text-sm` |
 
 ## Components
 

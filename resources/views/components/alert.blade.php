@@ -14,8 +14,8 @@
     $t = $tones[$tone] ?? $tones['warning'];
     $role = in_array($tone, ['warning', 'danger'], true) ? 'alert' : 'status';
 @endphp
-<div role="{{ $role }}" {{ $attributes->merge(['class' => "flex items-start gap-3 rounded-xl border p-4 text-sm {$t['box']}"]) }}>
-    <div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-lg {{ $t['icon'] }}">
+<div role="{{ $role }}" {{ $attributes->merge(['class' => "flex items-start gap-3 rounded-card border p-3.5 text-sm {$t['box']}"]) }}>
+    <div class="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-control {{ $t['icon'] }}">
         <iconify-icon icon="{{ $icon ?? $t['glyph'] }}" class="text-base"></iconify-icon>
     </div>
     <div class="min-w-0 flex-1">

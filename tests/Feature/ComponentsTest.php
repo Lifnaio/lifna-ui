@@ -29,12 +29,12 @@ test('button shows a spinner and disables itself while loading', function (): vo
 test('badge maps tones to colours', function (string $tone, string $class): void {
     expect(Blade::render("<x-lifna::badge tone=\"{$tone}\">x</x-lifna::badge>"))->toContain($class);
 })->with([
-    ['neutral', 'bg-slate-100'],
-    ['success', 'bg-emerald-100'],
-    ['warning', 'bg-amber-100'],
-    ['danger', 'bg-red-100'],
-    ['info', 'bg-cyan-100'],
-    ['purple', 'bg-purple-100'],
+    ['neutral', 'border-slate-200'],
+    ['success', 'bg-emerald-50'],
+    ['warning', 'bg-amber-50'],
+    ['danger', 'bg-red-50'],
+    ['info', 'bg-cyan-50'],
+    ['purple', 'bg-purple-50'],
 ]);
 
 test('card renders its title, subtitle and actions', function (): void {
@@ -49,7 +49,7 @@ test('card renders its title, subtitle and actions', function (): void {
         ->toContain('Backups')
         ->toContain('Daily')
         ->toContain('<span>act</span>')
-        ->toContain('ring-purple-50')
+        ->toContain('ring-purple-100')
         ->toContain('Body');
 });
 
@@ -190,4 +190,9 @@ test('chart panel joins charts into one card with a footer row', function (): vo
         ->toContain('Laravel MySQL')
         ->toContain('icon="lucide:database"')
         ->toContain('<span>EU West (London)</span>');
+});
+
+test('card only draws a header rule when it has a body', function (): void {
+    expect(Blade::render('<x-lifna::card title="Plan">Body</x-lifna::card>'))->toContain('border-b border-slate-100');
+    expect(Blade::render('<x-lifna::card title="Plan" />'))->not->toContain('border-b border-slate-100');
 });

@@ -3,5 +3,15 @@
 @layer base {
     body {
         background: var(--lifna-canvas);
+        color: var(--lifna-text);
+        font-feature-settings: 'cv11', 'ss01';
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    table,
+    time,
+    [data-numeric] {
+        font-variant-numeric: tabular-nums;
     }
 }

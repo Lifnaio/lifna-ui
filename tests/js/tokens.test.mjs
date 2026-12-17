@@ -32,11 +32,21 @@ test('the preset compiles with Tailwind', async () => {
     ]).process('@tailwind utilities;', { from: undefined });
 
     assert.match(result.css, /\.bg-primary\s*\{[^}]*109 40 217/);
-    assert.match(result.css, /\.rounded-card\s*\{[^}]*12px/);
+    assert.match(result.css, /\.rounded-card\s*\{[^}]*10px/);
     assert.match(result.css, /\.shadow-surface/);
 });
 
 test('the npm package ships the Blade components for Tailwind to scan', () => {
     const pkg = require('../../package.json');
     assert.ok(pkg.files.includes('resources/views'));
+});
+
+test('the preset swaps slate for the neutral greys and tightens small text', () => {
+    const preset = require('../../tailwind/preset.cjs');
+    const { colors, fontSize, borderRadius } = preset.theme.extend;
+    assert.equal(colors.slate, tokens.color.neutral);
+    assert.equal(colors.slate['200'], tokens.color.border);
+    assert.equal(fontSize.sm[0], '0.8125rem');
+    assert.equal(borderRadius.xl, tokens.radius.card);
+    assert.equal(borderRadius.lg, tokens.radius.control);
 });

@@ -9,10 +9,14 @@ export function renderTokensCss(t) {
     for (const [shade, value] of Object.entries(t.color.purple)) {
         lines.push(`    --lifna-purple-${shade}: ${value};`);
     }
+    for (const [shade, value] of Object.entries(t.color.neutral)) {
+        lines.push(`    --lifna-neutral-${shade}: ${value};`);
+    }
     for (const [name, value] of Object.entries(t.color)) {
         if (typeof value === 'string') lines.push(`    --lifna-${name}: ${value};`);
     }
     lines.push(`    --lifna-font-sans: '${t.font.sans}', ui-sans-serif, system-ui, sans-serif;`);
+    lines.push(`    --lifna-font-mono: '${t.font.mono}', ui-monospace, SFMono-Regular, Menlo, monospace;`);
     for (const [name, value] of Object.entries(t.radius)) lines.push(`    --lifna-radius-${name}: ${value};`);
     for (const [name, value] of Object.entries(t.shadow)) lines.push(`    --lifna-shadow-${name}: ${value};`);
 
