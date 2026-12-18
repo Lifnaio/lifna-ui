@@ -7,7 +7,7 @@ export default defineConfig({
     fullyParallel: true,
     reporter: process.env.CI ? 'github' : 'list',
     use: { trace: 'off' },
-    expect: { toHaveScreenshot: { // Anti-aliasing differs a little between Chromium builds (local vs CI); a layout change moves far more than 5% of pixels.
-            maxDiffPixelRatio: 0.05, animations: 'disabled' } },
+    // Anti-aliasing differs a little between Chromium builds (local vs CI); a layout change moves far more than 5% of pixels.
+    expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.05, animations: 'disabled' } },
     projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
 });
