@@ -11,19 +11,21 @@
     $hard = $pct >= 1.0;
     $warn = !$hard && $pct >= 0.8;
     $primary = $hard ? 'bg-danger' : ($warn ? 'bg-warning' : 'bg-fg');
+    $state = $hard ? 'At limit' : ($warn ? 'Near limit' : null);
     $tonesMap = [
         'primary' => $primary,
         'secondary' => $hard ? 'bg-danger/40' : ($warn ? 'bg-warning/40' : 'bg-fg-subtle'),
     ];
 @endphp
 <div {{ $attributes }}>
-    <div class="flex items-center justify-between text-xs text-fg-muted">
-        <span class="font-medium text-fg">{{ $label }}</span>
+    {{-- The visible figures are the accessible text; the bar is a meter for assistive tech too. --}}
+    <div class="flex flex-wrap items-center justify-between gap-x-3 text-xs text-fg-muted">
+        <span class="flex items-center gap-1.5 font-medium text-fg">{{ $label }}@if ($state)<span class="font-normal {{ $hard ? 'text-danger-fg' : 'text-warning-fg' }}">· {{ $state }}</span>@endif</span>
         <span class="font-mono tabular-nums {{ $hard ? 'text-danger-fg font-medium' : ($warn ? 'text-warning-fg font-medium' : 'text-fg-muted') }}">
             {{ number_format($used, $decimals) }} / {{ number_format($quota) }} {{ $unit }} · {{ number_format(min($pct, 9.99) * 100, 0) }}%
         </span>
     </div>
-    <div class="mt-2 h-1.5 bg-subtle rounded-full overflow-hidden flex gap-px">
+    <div class="mt-2 flex h-1.5 gap-px overflow-hidden rounded-full bg-subtle forced-colors:border forced-colors:border-[CanvasText]" role="meter" aria-label="{{ $label }}" aria-valuemin="0" aria-valuemax="{{ $quota }}" aria-valuenow="{{ min($used, $quota) }}" aria-valuetext="{{ number_format($used, $decimals) }} of {{ number_format($quota) }} {{ $unit }}">
         @if ($segments)
             @foreach ($segments as $seg)
                 @php

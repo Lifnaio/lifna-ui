@@ -159,7 +159,7 @@ test('bar chart stacks series and shows a coloured legend with totals', function
         ->toContain('data-chart="bar"')
         ->toContain('data-chart-value>204<')
         ->toContain('data-chart-max>40<')
-        ->toContain('y="75" height="25" class="fill-line-strong"')
+        ->toContain('y="75" height="25" class="fill-line-control"')
         ->toContain('y="0" height="75" class="fill-warning"')
         ->toContain('bg-warning')
         ->toContain('>35<');

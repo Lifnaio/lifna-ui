@@ -4,9 +4,9 @@ Lifna is a developer platform people trust with production. The interface should
 
 ## 1. Ink carries the interface
 
-- Eight neutrals (`canvas`, `surface`, `subtle`, `line`, `line-strong`, `fg-subtle`, `fg-muted`, `fg`) do almost all the work.
+- Neutrals (`canvas`, `surface`, `subtle`, `line`, `line-strong`, `line-control`, `fg-subtle`, `fg-muted`, `fg`) do almost all the work. `line` and `line-strong` only separate; `line-control` outlines things you can operate and meets 3:1.
 - The primary action on a screen is ink: `<x-lifna::button>` with no variant. There is one per view, usually top right. Everything else is secondary or ghost.
-- No gradients, glows or decorative colour. The one pattern allowed is the faint dot grid behind infrastructure maps, which says "this is a canvas you can explore".
+- No gradients, glows, dot grids or decorative colour.
 
 ## 2. Colour is a signal, so it always means something
 
@@ -18,13 +18,15 @@ Lifna is a developer platform people trust with production. The interface should
 | Danger | Failed, destructive | Required fields without an error |
 | Info | A neutral notice | Links |
 
-Status is never colour alone: pair it with a word (badges) or a shape (pending is a hollow ring, running pulses).
+Status is never colour alone: pair it with a word (badges, alerts, meters) or a shape (pending is a hollow ring, warnings carry "!", later chart lines are dashed). Links are underlined.
+
+Each tone has a role per use: `DEFAULT` for dots, rings and chart marks (3:1), `-fg` for text (4.5:1), `-soft` and `-line` for tints, and `-solid` with `-on` for filled buttons (4.5:1). Never put white on a tone by hand: use its `-on`.
 
 ## 3. Two voices of type
 
 - **Inter** for people: labels, explanations, headings. Its alternate glyphs (`cv02 cv03 cv04 cv11`) are on by default.
-- **JetBrains Mono** for machines: commit hashes, branches, hosts, regions, durations, sizes and every number someone might compare. Numbers are tabular.
-- Scale: page title 20px semibold, section heading 14px semibold, body 14px, meta 12px, group labels 11px mono caps. No headings larger than 20px inside the app.
+- **JetBrains Mono** only for values someone copies or compares: commit hashes, branches, hosts, regions, durations, sizes and metrics. Not for labels, group headings or prose. Ligatures are off so `->` stays two characters. Numbers are tabular.
+- Scale: page title 20px semibold, section heading 14px semibold, body 14px, meta 12px. Group labels are 12px medium Inter. No headings larger than 20px inside the app; page titles wrap rather than truncate.
 
 ## 4. Hairlines before boxes
 
@@ -35,7 +37,7 @@ Status is never colour alone: pair it with a word (badges) or a shape (pending i
 
 ## 5. Spacing and density
 
-- A 4px grid. Controls are 32px tall (28px small, 40px large); nav rows are 32px.
+- A 4px grid. Controls are 32px tall from `sm` up and 40px with 16px text on phones (28px small, 40px large); nav rows are at least 36px. Nothing you can press is under 24×24px.
 - Pages are 24–32px from the edge, sections 24–32px apart. Dense data, generous structure.
 - Align to one left edge per column; right-align numbers.
 
@@ -51,8 +53,8 @@ Each group is a `<x-lifna::settings-section>`: what it does on the left, control
 
 ## 8. Infrastructure and charts
 
-- Infrastructure reads left to right in the order a request travels (`<x-lifna::topology>`): edge, compute, data. Each node shows its name, one mono fact and a status dot.
-- Charts are quiet: ink or grey series, thin lines, a max and zero on the axis, faint gridlines. Colour goes to the one series that matters or to errors (`danger`) and warnings.
+- Infrastructure follows how Lifna actually runs, not a generic diagram. Shared hosting gets `<x-lifna::service-health>`: one compact list of the services a site depends on, each with its state in words. Dedicated hosting gets `<x-lifna::pod-map>`: the server (Pod) with its usage, the sites on it, each site's environments (one container each) and the database and cache the environments share.
+- Charts are quiet: ink or grey series, thin lines, a max and zero on the axis with units, faint gridlines. Colour goes to the one series that matters or to errors. Titles say the unit ("Response time, milliseconds"), totals in the legend add up to the headline, series differ by more than colour (dashes, stacking order, legend order), and every chart has a data table for screen readers and can be read point by point with the arrow keys.
 
 ## 9. States are designed, not defaulted
 
@@ -63,8 +65,15 @@ Each group is a `<x-lifna::settings-section>`: what it does on the left, control
 
 ## 10. Light and dark are equals
 
-Both themes come from the same tokens and pass WCAG AA for body text (`npm test` checks it). Design and review every screen in both.
+Both themes come from the same tokens, and every pairing the components use is checked in both (`npm test`). Design and review every screen in both; the showcase can render any example in light and dark side by side.
 
-## The mark
+## 11. Product branding
 
-An ink block with an L cut out and a single violet dot: the rule of the system, drawn small. Use `<x-lifna::logo>`; add `product="Pilot"` for products.
+- Each product has an icon: a violet (`brand`, #6d28d9) rounded tile with a white Lucide symbol. Layers for **Cloud**, sparkle for **Pilot**, lightning for **Energy**. The tile is 32 units with a 7-unit radius; the symbol is drawn at 80% with a 2-unit stroke.
+- Beside it sits the lowercase **lifna** wordmark in Inter semibold, then the product name in the regular weight and the neutral text colour. No decorative dot, no generic L.
+- Use `<x-lifna::logo product="pilot">` (horizontal or `layout="stacked"`), `<x-lifna::product-icon>` alone, and `<x-lifna::product-switcher>` to move between products. `brand/*.svg` are standalone files for favicons and manifests.
+- The Lifna company logo is a separate decision and isn't defined here.
+
+## 12. Accessible by default
+
+WCAG 2.2 AA is part of the identity, not a later pass. [accessibility.md](accessibility.md) lists what the components handle and what each app still has to do.

@@ -9,75 +9,38 @@
     'method' => 'POST',
 ])
 @php
-    $btnTone = match ($confirmTone) {
-        'warning' => 'bg-warning-soft text-warning-fg border border-warning-line hover:bg-warning-soft/60',
-        'primary' => 'bg-fg text-fg-inverse hover:bg-fg/85',
-        default => 'bg-danger text-white hover:bg-danger/90',
+    $variant = match ($confirmTone) {
+        'warning' => 'warning',
+        'primary' => 'primary',
+        default => 'danger',
     };
+    $glyph = ['danger' => ['lucide:triangle-alert', 'bg-danger-soft text-danger-fg'], 'warning' => ['lucide:circle-alert', 'bg-warning-soft text-warning-fg']][$confirmTone] ?? null;
 @endphp
-<div id="{{ $id }}" class="hidden fixed inset-0 z-50 bg-black/40 dark:bg-black/60 flex items-center justify-center p-4" role="dialog"
-    aria-modal="true" aria-labelledby="{{ $id }}-title" data-confirm-backdrop>
-    <div class="bg-surface border border-line rounded-card shadow-overlay max-w-md w-full">
-        <div class="p-5">
-            <div class="flex items-start gap-3">
-                @if ($confirmTone === 'danger')
-                    <div class="w-8 h-8 rounded-full bg-danger-soft flex items-center justify-center flex-shrink-0">
-                        <iconify-icon icon="lucide:triangle-alert" class="text-danger-fg text-base"></iconify-icon>
-                    </div>
-                @elseif($confirmTone === 'warning')
-                    <div class="w-8 h-8 rounded-full bg-warning-soft flex items-center justify-center flex-shrink-0">
-                        <iconify-icon icon="lucide:circle-alert" class="text-warning-fg text-base"></iconify-icon>
-                    </div>
-                @endif
-                <div>
-                    <h3 id="{{ $id }}-title" class="text-sm font-semibold text-fg {{ in_array($confirmTone, ['danger', 'warning'], true) ? 'pt-1.5' : '' }}">{{ $title }}</h3>
-                    <p class="text-sm text-fg-muted mt-1">{{ $message }}</p>
-                    @isset($extra)
-                        <div class="mt-3">{{ $extra }}</div>
-                    @endisset
-                </div>
+{{-- Opened with openConfirmModal(id) or any element with data-lifna-open="{{ $id }}". Focus starts on Cancel, the safe choice. --}}
+<dialog id="{{ $id }}" aria-labelledby="{{ $id }}-title" aria-describedby="{{ $id }}-message" role="alertdialog"
+    class="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-card border border-line bg-surface p-0 text-fg shadow-overlay backdrop:bg-black/40 dark:backdrop:bg-black/60">
+    <div class="flex items-start gap-3 p-5">
+        @if ($glyph)
+            <div class="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full {{ $glyph[1] }}">
+                <iconify-icon icon="{{ $glyph[0] }}" class="text-base" aria-hidden="true"></iconify-icon>
             </div>
-        </div>
-        <div class="px-5 py-3 border-t border-line bg-subtle flex justify-end gap-2">
-            <button type="button" data-confirm-cancel="{{ $id }}" class="h-8 px-3 text-sm font-medium text-fg border border-line-strong bg-surface hover:bg-subtle rounded-control">
-                {{ $cancelLabel }}
-            </button>
-            <form method="POST" action="{{ $action }}" class="inline">
-                @csrf
-                @if (strtoupper($method) !== 'POST')
-                    @method($method)
-                @endif
-                {{ $form ?? '' }}
-                <button type="submit" class="h-8 px-3 text-sm font-medium {{ $btnTone }} rounded-control">
-                    {{ $confirmLabel }}
-                </button>
-            </form>
+        @endif
+        <div class="min-w-0 {{ $glyph ? 'pt-1' : '' }}">
+            <h2 id="{{ $id }}-title" class="text-base font-semibold text-fg">{{ $title }}</h2>
+            <p id="{{ $id }}-message" class="mt-1 text-sm text-fg-muted">{{ $message }}</p>
+            @isset($extra)
+                <div class="mt-3 text-sm">{{ $extra }}</div>
+            @endisset
         </div>
     </div>
-</div>
-@once
-    <script>
-        window.openConfirmModal = function(id) {
-            const m = document.getElementById(id);
-            if (!m) return;
-            m.classList.remove('hidden');
-            // Move focus to the cancel button so keyboard users land in the dialog.
-            const cancelBtn = m.querySelector('[data-confirm-cancel]');
-            if (cancelBtn) setTimeout(() => cancelBtn.focus(), 0);
-        };
-        document.addEventListener('click', function(e) {
-            const cancelId = e.target.closest?.('[data-confirm-cancel]')?.dataset?.confirmCancel;
-            if (cancelId) {
-                document.getElementById(cancelId)?.classList.add('hidden');
-                return;
-            }
-            // Click on the backdrop (the data-confirm-backdrop element itself, not its children) closes.
-            if (e.target.matches?.('[data-confirm-backdrop]')) {
-                e.target.classList.add('hidden');
-            }
-        });
-        document.addEventListener('keydown', function(e) {
-            if (e.key === 'Escape') document.querySelectorAll('[data-confirm-backdrop]:not(.hidden)').forEach(m => m.classList.add('hidden'));
-        });
-    </script>
-@endonce
+    <form method="POST" action="{{ $action }}" class="flex flex-wrap justify-end gap-2 border-t border-line bg-subtle/60 px-5 py-3">
+        @csrf
+        @if (strtoupper($method) !== 'POST')
+            @method($method)
+        @endif
+        {{ $form ?? '' }}
+        <x-lifna::button variant="secondary" type="button" data-confirm-cancel="{{ $id }}" data-lifna-initial-focus>{{ $cancelLabel }}</x-lifna::button>
+        <x-lifna::button :variant="$variant" type="submit">{{ $confirmLabel }}</x-lifna::button>
+    </form>
+</dialog>
+<x-lifna::behaviours />

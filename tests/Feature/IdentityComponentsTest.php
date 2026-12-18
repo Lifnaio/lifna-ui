@@ -2,11 +2,12 @@
 
 use Illuminate\Support\Facades\Blade;
 
-test('logo draws the mark with an accent signal dot and an optional product name', function (): void {
-    $html = Blade::render('<x-lifna::logo product="Pilot" />');
+test('logo pairs the product icon with the lowercase wordmark and a neutral product name', function (): void {
+    $html = Blade::render('<x-lifna::logo product="pilot" />');
 
-    expect($html)->toContain('fill-accent')->toContain('lifna')->toContain('Pilot');
-    expect(Blade::render('<x-lifna::logo :wordmark="false" />'))->toContain('sr-only">Lifna<');
+    expect($html)->toContain('data-product-icon="pilot"')->toContain('fill-brand')->toContain('lifna')->toContain('Pilot')
+        ->not->toContain('fill-accent')->not->toContain('rounded-full');
+    expect(Blade::render('<x-lifna::logo product="Lifna Cloud" />'))->toContain('data-product-icon="cloud"');
 });
 
 test('nav item marks the current page with the accent rail', function (): void {
@@ -14,7 +15,7 @@ test('nav item marks the current page with the accent rail', function (): void {
     $idle = Blade::render('<x-lifna::nav-item href="/runs">Runs</x-lifna::nav-item>');
 
     expect($active)->toContain('aria-current="page"')->toContain('bg-accent')->toContain('>3<');
-    expect($idle)->not->toContain('aria-current')->not->toContain('bg-accent');
+    expect($idle)->not->toContain('aria-current')->toMatch('/data-rail[^>]*class="[^"]*\\bhidden\\b/');
 });
 
 test('tabs underline the active tab in ink', function (): void {
@@ -81,20 +82,6 @@ test('stats render as one strip with trend colours that follow whether the chang
         ->toContain('text-success-fg')
         ->toContain('text-danger-fg')
         ->toContain('fsn1');
-});
-
-test('topology draws each tier with its nodes and links nodes that have a url', function (): void {
-    $html = Blade::render('<x-lifna::topology :tiers="$tiers" />', ['tiers' => [
-        ['label' => 'Edge', 'nodes' => [['name' => 'Traefik', 'icon' => 'lucide:globe', 'status' => 'success']]],
-        ['label' => 'App', 'nodes' => [['name' => 'web', 'meta' => '2 replicas', 'href' => '/svc/web', 'status' => 'pending']]],
-    ]]);
-
-    expect(substr_count($html, 'data-topology-tier'))->toBe(2);
-    expect($html)
-        ->toContain('Traefik')
-        ->toContain('href="/svc/web"')
-        ->toContain('2 replicas')
-        ->toContain('aria-label="pending"');
 });
 
 test('theme script and toggle work together through lifnaSetTheme', function (): void {

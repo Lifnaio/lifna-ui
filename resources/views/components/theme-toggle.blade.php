@@ -1,9 +1,9 @@
 {{-- Needs <x-lifna::theme-script /> in the page head. --}}
 <div {{ $attributes->merge(['class' => 'inline-flex items-center gap-px rounded-control border border-line bg-subtle p-0.5']) }} role="group" aria-label="Theme" data-theme-toggle>
     @foreach (['light' => ['lucide:sun', 'Light'], 'dark' => ['lucide:moon', 'Dark'], 'system' => ['lucide:monitor', 'System']] as $mode => [$icon, $label])
-        <button type="button" data-theme-choice="{{ $mode }}" title="{{ $label }}" aria-label="{{ $label }} theme"
-            class="flex h-6 w-7 items-center justify-center rounded-[4px] text-fg-subtle transition-colors hover:text-fg aria-pressed:bg-surface aria-pressed:text-fg aria-pressed:shadow-surface">
-            <iconify-icon icon="{{ $icon }}" class="text-sm"></iconify-icon>
+        <button type="button" data-theme-choice="{{ $mode }}" title="{{ $label }}" aria-label="{{ $label }} theme" aria-pressed="false"
+            class="flex h-7 w-8 items-center justify-center rounded-[4px] text-fg-muted transition-colors hover:text-fg aria-pressed:bg-surface aria-pressed:text-fg aria-pressed:shadow-surface forced-colors:aria-pressed:outline forced-colors:aria-pressed:outline-1">
+            <iconify-icon icon="{{ $icon }}" class="text-sm" aria-hidden="true"></iconify-icon>
         </button>
     @endforeach
 </div>

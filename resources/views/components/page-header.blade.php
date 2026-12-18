@@ -1,103 +1,73 @@
 @props([
     'title',
     'subtitle' => null,
-    'breadcrumbs' => [], // [['label' => 'Site', 'url' => '/sites/x'], …]
+    'breadcrumbs' => [], // [['label' => 'Site', 'url' => '/sites/x'], ['label' => 'Production', 'items' => [['label', 'url', 'meta', 'icon', 'active']]]]
     'icon' => null,
 ])
-<header class="mb-6">
+@php $crumbId = 'crumb-' . substr(md5($title . json_encode($breadcrumbs)), 0, 6); @endphp
+<header {{ $attributes->merge(['class' => 'mb-6']) }}>
     @if (count($breadcrumbs) > 0)
-        <nav class="flex items-center gap-1.5 text-sm text-fg-muted mb-3" aria-label="Breadcrumb">
-            @foreach ($breadcrumbs as $i => $crumb)
-                @if ($i > 0)
-                    <iconify-icon icon="lucide:slash" class="text-xs text-line-strong -rotate-12" aria-hidden="true"></iconify-icon>
-                @endif
-                @if (!empty($crumb['url']))
-                    <a href="{{ $crumb['url'] }}" class="hover:text-fg transition-colors">{{ $crumb['label'] }}</a>
-                @elseif (!empty($crumb['items']))
-                    <details data-breadcrumb-menu class="group relative">
-                        <summary
-                            class="inline-flex cursor-pointer list-none items-center gap-1 rounded-control px-1 py-0.5 text-fg transition-colors hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 [&::-webkit-details-marker]:hidden">
-                            {{ $crumb['label'] }}
-                            <iconify-icon icon="lucide:chevron-down" class="text-xs transition-transform group-open:rotate-180"></iconify-icon>
-                        </summary>
-                        <div class="absolute left-0 top-full z-50 mt-1.5 w-72 rounded-card border border-line bg-surface p-1 shadow-overlay">
-                            @foreach ($crumb['items'] as $item)
-                                <a href="{{ $item['url'] }}" @if (!empty($item['active'])) aria-current="page" @endif
-                                    class="flex w-full items-center gap-2 rounded-control px-2.5 py-1.5 text-left text-sm font-medium transition-colors hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 {{ !empty($item['active']) ? 'text-fg' : 'text-fg-muted hover:text-fg' }}">
-                                    @if (!empty($item['icon']))
-                                        <iconify-icon icon="{{ $item['icon'] }}"
-                                            class="text-base {{ !empty($item['active']) ? 'text-fg' : 'text-fg-subtle' }}"></iconify-icon>
-                                    @endif
-                                    <span class="min-w-0 flex-1">
-                                        <span class="block truncate">{{ $item['label'] }}</span>
+        <nav aria-label="Breadcrumb" class="mb-3">
+            <ol class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-fg-muted">
+                @foreach ($breadcrumbs as $i => $crumb)
+                    @php $last = $i === count($breadcrumbs) - 1; @endphp
+                    <li class="flex min-w-0 items-center gap-1.5">
+                        @if ($i > 0)
+                            <iconify-icon icon="lucide:slash" class="-rotate-12 text-xs text-line-control" aria-hidden="true"></iconify-icon>
+                        @endif
+                        @if (!empty($crumb['items']))
+                            <x-lifna::dropdown :id="$crumbId . '-' . $i">
+                                <x-slot:trigger>
+                                    <button type="button" id="{{ $crumbId }}-{{ $i }}-button" data-lifna-menu-button aria-haspopup="menu" aria-expanded="false" aria-controls="{{ $crumbId }}-{{ $i }}-menu"
+                                        @if ($last) aria-current="page" @endif
+                                        class="-mx-1 inline-flex min-h-6 items-center gap-1 rounded-control px-1 text-fg transition-colors hover:bg-subtle">
+                                        <span class="max-w-[14rem] truncate">{{ $crumb['label'] }}</span>
+                                        <iconify-icon icon="lucide:chevrons-up-down" class="flex-shrink-0 text-xs text-fg-muted" aria-hidden="true"></iconify-icon>
+                                        <span class="sr-only">, switch</span>
+                                    </button>
+                                </x-slot:trigger>
+                                @foreach ($crumb['items'] as $item)
+                                    <x-lifna::dropdown-item :href="$item['url']" :icon="$item['icon'] ?? null" :checked="!empty($item['active'])">
+                                        <span class="block truncate font-medium">{{ $item['label'] }}</span>
                                         @if (!empty($item['meta']))
-                                            <span
-                                                class="block truncate font-mono text-2xs font-normal text-fg-subtle">{{ $item['meta'] }}</span>
+                                            <span class="block truncate font-mono text-xs text-fg-muted">{{ $item['meta'] }}</span>
                                         @endif
-                                    </span>
-                                    @if (!empty($item['active']))
-                                        <iconify-icon icon="lucide:check" class="text-base text-accent-fg"></iconify-icon>
-                                    @endif
-                                </a>
-                            @endforeach
-                        </div>
-                    </details>
-                @else
-                    <span class="text-fg">{{ $crumb['label'] }}</span>
-                @endif
-            @endforeach
+                                    </x-lifna::dropdown-item>
+                                @endforeach
+                            </x-lifna::dropdown>
+                        @elseif (!empty($crumb['url']) && !$last)
+                            <a href="{{ $crumb['url'] }}" class="truncate rounded-sm transition-colors hover:text-fg hover:underline hover:underline-offset-4">{{ $crumb['label'] }}</a>
+                        @else
+                            <span class="truncate text-fg" @if ($last) aria-current="page" @endif>{{ $crumb['label'] }}</span>
+                        @endif
+                    </li>
+                @endforeach
+            </ol>
         </nav>
-        <script>
-            if (!window.lifnaBreadcrumbMenuReady) {
-                window.lifnaBreadcrumbMenuReady = true;
-
-                document.addEventListener('DOMContentLoaded', () => {
-                    const menus = Array.from(document.querySelectorAll('[data-breadcrumb-menu]'));
-                    if (menus.length === 0) return;
-
-                    const closeAll = except => {
-                        menus.forEach(menu => {
-                            if (menu !== except) menu.open = false;
-                        });
-                    };
-
-                    menus.forEach(menu => {
-                        menu.addEventListener('toggle', () => {
-                            if (menu.open) closeAll(menu);
-                        });
-                    });
-
-                    document.addEventListener('click', event => {
-                        if (!menus.some(menu => menu.contains(event.target))) closeAll();
-                    });
-
-                    document.addEventListener('keydown', event => {
-                        if (event.key === 'Escape') closeAll();
-                    });
-                });
-            }
-        </script>
     @endif
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div class="min-w-0">
+    {{-- The title keeps at least 20rem; when it can't, the actions wrap under it instead of crushing it (long titles, 200% text). --}}
+    <div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
+        <div class="min-w-0 flex-[1_1_20rem]">
             <div class="flex items-center gap-3">
                 @if ($icon)
-                    <div class="w-9 h-9 rounded-control border border-line bg-surface shadow-surface flex items-center justify-center flex-shrink-0"><iconify-icon icon="{{ $icon }}"
-                            class="text-fg-muted text-lg"></iconify-icon></div>
+                    <div class="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-control border border-line bg-surface shadow-surface" aria-hidden="true">
+                        <iconify-icon icon="{{ $icon }}" class="text-lg text-fg-muted"></iconify-icon>
+                    </div>
                 @endif
                 <div class="min-w-0">
-                    <h1 class="text-xl leading-7 font-semibold tracking-[-0.015em] text-fg truncate">{{ $title }}</h1>
+                    {{-- Long project names wrap instead of disappearing behind an ellipsis. --}}
+                    <h1 class="break-words text-xl font-semibold leading-7 tracking-[-0.015em] text-fg [overflow-wrap:anywhere]">{{ $title }}</h1>
                     @if ($subtitle)
-                        <p class="text-sm text-fg-muted mt-0.5">{{ $subtitle }}</p>
+                        <p class="mt-0.5 text-sm text-fg-muted">{{ $subtitle }}</p>
                     @endif
                 </div>
             </div>
             @isset($meta)
-                <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-fg-muted">{{ $meta }}</div>
+                <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-sm text-fg-muted">{{ $meta }}</div>
             @endisset
         </div>
         @isset($actions)
-            <div class="flex flex-wrap items-center gap-2 flex-shrink-0">{{ $actions }}</div>
+            <div class="flex flex-shrink-0 flex-wrap items-center gap-2">{{ $actions }}</div>
         @endisset
     </div>
 </header>

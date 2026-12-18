@@ -1,0 +1,74 @@
+# Upgrading to v0.2.0
+
+v0.2.0 brings the "ink and signal" identity, product branding and accessible-by-default components. Most apps upgrade by bumping the version and rebuilding CSS. The list below covers what can change how a page looks or behaves.
+
+## 1. Pin the release
+
+Apps used to track `main` (`dev-main`, `github:Lifnaio/lifna-ui#main`) or an old commit. Pin the tag in both package managers so design work in progress never lands unannounced:
+
+```json
+// composer.json
+"lifnaio/lifna-ui": "0.2.0"
+```
+
+```json
+// package.json
+"@lifnaio/ui": "github:Lifnaio/lifna-ui#v0.2.0"
+```
+
+Then `composer update lifnaio/lifna-ui`, `npm install` and rebuild your CSS. Future upgrades work the same way: bump both pins together.
+
+## 2. Breaking changes
+
+| Was | Now | What to do |
+| --- | --- | --- |
+| `<x-lifna::topology>` | Removed | Use `<x-lifna::service-health>` for shared hosting or `<x-lifna::pod-map>` for dedicated servers. Both follow Lifna's real Pod → site → environment model |
+| `<x-lifna::logo product="Pilot">` drew an ink L with a violet dot | Draws the product icon tile and the lowercase wordmark | Pass the product key: `cloud`, `pilot` or `energy`. Display names such as `"Pilot"` and `"Lifna Cloud"` still work. Remove any custom dot or L mark |
+| `<x-lifna::confirm-modal>` was a `div` overlay | A native `<dialog role="alertdialog">` that starts on Cancel | `openConfirmModal(id)` still works. Remove any CSS or JS that toggled `hidden` on the old overlay |
+| `<x-lifna::toast>` used an inline `onclick` | Dismiss is handled by the shared behaviours script | Nothing, unless you copied its markup: use `data-toast-dismiss` |
+| `<x-lifna::page-header>` breadcrumb dropdown had its own inline script | Uses `<x-lifna::dropdown>` | Nothing; under a strict CSP this now works without `unsafe-inline` |
+| `danger` and `accent` buttons were white on `bg-danger`/`bg-accent` (failed contrast in dark) | `bg-{tone}-solid text-{tone}-on` | If you styled filled buttons by hand, use the `-solid`/`-on` pair |
+| `fg-muted` and `fg-subtle` | Darker in light, lighter in dark, so both reach 4.5:1 | Nothing. Secondary text and placeholders will look slightly stronger |
+| Field borders used `line-strong` | `line-control` (3:1) | Hand-written fields: use `border-line-control` |
+| Chart tones `grey` and `faint` | `grey` is `fg-muted`, `faint` is `line-control`, so both reach 3:1 | Nothing; faint bars are a little darker |
+| Nav group labels were 11px mono caps | 12px medium Inter | Nothing |
+| Inputs were 32px everywhere | 40px with 16px text below `sm`, 32px above | Check dense phone layouts |
+| Card and empty-state headings were fixed `h3` | Same default, now with a `level` prop | Set `level` where the page outline needs it |
+| The nav item's accent rail rendered only when active | Always rendered, hidden when inactive | Only matters if your tests look for `bg-accent` |
+
+## 3. New and worth adopting
+
+- **Tokens:** every tone gains `-solid` and `-on`; there is `line-control`, `brand` and `on-brand`. The v0.1 aliases (`primary`, `muted`, `purple-*`) still work.
+- **Form wiring:** give `input`, `select` and `textarea` an `id` and pass `hint` or `error`. They render the messages and wire `aria-describedby` and `aria-invalid`.
+- **New components:** dialog and drawer, dropdown, tooltip, command palette, checkbox, radio, toggle, link, progress, table, code block, product icon, product switcher, service health, pod map, and the Pilot workspace set (task group and item, message, timeline, approval, side panel, search input).
+- **Layout helpers:** `.lifna-skip-link` for the skip link, `.lifna-stack` for tables that become lists on phones (via `<x-lifna::table>`).
+- **Brand files:** `php artisan vendor:publish --tag=lifna-brand` for favicons.
+- **CSP:** the theme and behaviours scripts read `Vite::cspNonce()`.
+
+## 4. Raw palette classes in apps
+
+Dark mode only works where a page uses tokens. Counts of raw Tailwind palette classes (`bg-slate-100`, `text-purple-700` and so on) in `resources/` and `app/` on each app's `main`, measured on 18 December 2026:
+
+| App | Occurrences | Files | Mostly |
+| --- | --- | --- | --- |
+| Lifna Core | 4,288 | 137 | slate 2,773, purple 884, red 260, amber 155 |
+| Lifna Pilot | 1,583 | 102 | slate 1,036, purple 390 |
+
+Pilot's migration (lifna-pilot PR 162) removes them and adds a test that fails on any raw palette class. Core pins an old commit, imports only `tokens.css` and needs its own migration before dark mode works there. Map them like this:
+
+| Raw | Token |
+| --- | --- |
+| `bg-white` | `bg-surface` |
+| `bg-slate-50` / `bg-gray-50` | `bg-canvas` or `bg-subtle` |
+| `border-slate-200` | `border-line` |
+| `border-slate-300` on fields | `border-line-control` |
+| `text-slate-900` / `-700` / `-500` / `-400` | `text-fg` / `text-fg-muted` / `text-fg-muted` / `text-fg-subtle` |
+| `bg-purple-700 text-white` (buttons) | `<x-lifna::button>` (ink) or `variant="accent"` |
+| `text-purple-700` (links) | `<x-lifna::link>` |
+| `bg-red-50 text-red-700` | `bg-danger-soft text-danger-fg` (same for success, warning, info) |
+
+## 5. Checking an upgrade
+
+1. Rebuild CSS and load a few pages in light and dark.
+2. Run your test suite. Tests that assert v0.1 class names (`fill-slate-300`, `bg-accent` on idle nav items) need updating.
+3. Tab through one page: the skip link, menus and dialogs should all work without a mouse.

@@ -27,7 +27,7 @@
 @endphp
 <span {{ $attributes->merge(['class' => 'relative inline-flex flex-shrink-0 ' . $sz]) }} role="img" aria-label="{{ $label ?? $tone }}">
     @if ($shouldPulse)
-        <span class="absolute inline-flex h-full w-full rounded-full {{ $cls }} opacity-60 animate-ping"></span>
+        <span class="absolute inline-flex h-full w-full rounded-full {{ $cls }} opacity-60 motion-safe:animate-ping"></span>
     @endif
-    <span class="relative inline-flex rounded-full {{ $sz }} {{ $cls }}"></span>
+    <span class="relative inline-flex rounded-full {{ $sz }} {{ $cls }} forced-colors:bg-[CanvasText]"></span>
 </span>

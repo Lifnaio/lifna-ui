@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { renderTokensCss } from '../../scripts/build-tokens.mjs';
 
@@ -20,7 +20,12 @@ test('the preset maps colours to theme variables and keeps the v0.1 names', () =
     assert.equal(colors.primary.DEFAULT, colors.accent.DEFAULT);
     assert.equal(colors.muted, colors.fg.muted);
     assert.deepEqual(preset.darkMode, ['selector', '[data-theme="dark"]']);
+    assert.equal(preset.theme.screens.lg, '64em');
     assert.equal(preset.theme.extend.fontFamily.sans[0], 'Inter');
+    assert.equal(colors.danger.solid, 'rgb(var(--lifna-danger-solid) / <alpha-value>)');
+    assert.equal(colors.danger.on, 'rgb(var(--lifna-danger-on) / <alpha-value>)');
+    assert.equal(colors.line.control, 'rgb(var(--lifna-line-control) / <alpha-value>)');
+    assert.equal(colors.brand.on, 'rgb(var(--lifna-on-brand) / <alpha-value>)');
 });
 
 test('light and dark themes define the same tokens', () => {
@@ -38,21 +43,69 @@ const contrast = (a, b) => {
     return (hi + 0.05) / (lo + 0.05);
 };
 
-for (const mode of ['light', 'dark']) {
-    test(`${mode} text meets WCAG AA on every surface`, () => {
-        const t = tokens.theme[mode];
-        for (const bg of ['canvas', 'surface', 'subtle']) {
-            for (const fg of ['fg', 'fg-muted', 'accent-fg']) {
-                assert.ok(contrast(t[fg], t[bg]) >= 4.5, `${fg} on ${bg}: ${contrast(t[fg], t[bg]).toFixed(2)}`);
+const tones = ['accent', 'success', 'warning', 'danger', 'info'];
+const ratio = (t, fg, bg) => contrast(t[fg], t[bg]);
+const atLeast = (t, fg, bg, min) => assert.ok(ratio(t, fg, bg) >= min, `${fg} on ${bg}: ${ratio(t, fg, bg).toFixed(2)} < ${min}`);
+
+test('every tone has the same six roles', () => {
+    for (const mode of ['light', 'dark']) {
+        for (const tone of tones) {
+            for (const key of [tone, `${tone}-fg`, `${tone}-soft`, `${tone}-line`, `${tone}-solid`, `${tone}-on`]) {
+                assert.match(tokens.theme[mode][key] ?? '', /^#[0-9a-f]{6}$/i, `${mode} ${key}`);
             }
         }
-        for (const name of ['success', 'warning', 'danger', 'info', 'accent']) {
-            const c = contrast(t[`${name}-fg`], t[`${name}-soft`]);
-            assert.ok(c >= 4.5, `${name}-fg on ${name}-soft: ${c.toFixed(2)}`);
+    }
+});
+
+for (const mode of ['light', 'dark']) {
+    test(`${mode}: body, secondary and placeholder text meet 4.5:1 on every surface`, () => {
+        const t = tokens.theme[mode];
+        for (const bg of ['canvas', 'surface', 'subtle']) {
+            for (const fg of ['fg', 'fg-muted', 'fg-subtle', 'accent-fg', 'danger-fg', 'success-fg', 'warning-fg', 'info-fg']) atLeast(t, fg, bg, 4.5);
         }
-        assert.ok(contrast(t['fg-inverse'], t.fg) >= 4.5, 'primary button text');
+    });
+
+    test(`${mode}: tinted badges and alerts meet 4.5:1`, () => {
+        const t = tokens.theme[mode];
+        for (const tone of tones) atLeast(t, `${tone}-fg`, `${tone}-soft`, 4.5);
+    });
+
+    test(`${mode}: filled buttons pair each solid with its on-colour at 4.5:1`, () => {
+        const t = tokens.theme[mode];
+        for (const tone of tones) atLeast(t, `${tone}-on`, `${tone}-solid`, 4.5);
+        atLeast(t, 'fg-inverse', 'fg', 4.5);
+        atLeast(t, 'on-brand', 'brand', 4.5);
+    });
+
+    test(`${mode}: field borders, status dots, focus rings and chart marks meet 3:1`, () => {
+        const t = tokens.theme[mode];
+        for (const bg of ['canvas', 'surface']) {
+            atLeast(t, 'line-control', bg, 3);
+            atLeast(t, 'accent', bg, 3);
+            for (const tone of ['success', 'warning', 'danger', 'info']) atLeast(t, tone, bg, 3);
+        }
+        // Toggle track off and on, against the card it sits on.
+        atLeast(t, 'line-control', 'surface', 3);
+        atLeast(t, 'accent-solid', 'surface', 3);
     });
 }
+
+test('components use semantic tokens, never raw palette colours or hex values', () => {
+    const dir = new URL('../../resources/views/components/', import.meta.url);
+    const raw = /\b(?:bg|text|border|fill|stroke|ring|divide|from|to|via|outline|decoration|shadow|accent|caret|placeholder)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/;
+    const offenders = [];
+    for (const file of readdirSync(dir)) {
+        const src = readFileSync(new URL(file, dir), 'utf8');
+        src.split('\n').forEach((line, i) => {
+            if (raw.test(line)) offenders.push(`${file}:${i + 1} ${line.match(raw)[0]}`);
+            // Pixel font sizes ignore the browser's text size setting (WCAG 1.4.4); use rem.
+            if (/text-\[\d+(\.\d+)?px\]/.test(line)) offenders.push(`${file}:${i + 1} px font size`);
+            // Literal colours are allowed only in standalone brand files, which must not depend on the app's CSS.
+            if (/#[0-9a-f]{6}\b/i.test(line) && file !== 'product-icon.blade.php') offenders.push(`${file}:${i + 1} hex colour`);
+        });
+    }
+    assert.deepEqual(offenders, []);
+});
 
 test('the preset compiles with Tailwind', async () => {
     const postcss = require('postcss');
@@ -72,7 +125,8 @@ test('the preset compiles with Tailwind', async () => {
     assert.match(result.css, /\.shadow-surface/);
 });
 
-test('the npm package ships the Blade components for Tailwind to scan', () => {
+test('the npm package ships the Blade components and brand files', () => {
     const pkg = require('../../package.json');
     assert.ok(pkg.files.includes('resources/views'));
+    assert.ok(pkg.files.includes('brand'));
 });

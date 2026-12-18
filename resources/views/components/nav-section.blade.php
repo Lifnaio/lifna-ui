@@ -1,7 +1,8 @@
-@props(['title' => null])
-<div {{ $attributes->merge(['class' => 'space-y-px']) }}>
+@props(['title' => null, 'id' => null])
+@php $id = $id ?? ($title ? 'nav-' . \Illuminate\Support\Str::slug($title) . '-' . substr(md5($title), 0, 4) : null); @endphp
+<div {{ $attributes->merge(['class' => 'space-y-px']) }} @if ($id) role="group" aria-labelledby="{{ $id }}" @endif>
     @if ($title)
-        <p class="px-2.5 pb-1.5 pt-4 font-mono text-2xs uppercase tracking-[0.08em] text-fg-subtle">{{ $title }}</p>
+        <p id="{{ $id }}" class="truncate px-2.5 pb-1.5 pt-4 text-xs font-medium text-fg-muted">{{ $title }}</p>
     @endif
     {{ $slot }}
 </div>

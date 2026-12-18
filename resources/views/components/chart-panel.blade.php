@@ -13,20 +13,20 @@
 @endphp
 <div {{ $attributes->merge(['class' => 'overflow-hidden rounded-card border border-line bg-surface shadow-surface']) }} data-chart-panel>
     @if ($title || isset($actions))
-        <div class="flex items-center justify-between gap-4 px-4 py-3">
-            <div class="flex min-w-0 items-center gap-2 text-sm">
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+            <div class="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-sm">
                 @if ($icon)
-                    <iconify-icon icon="{{ $icon }}" class="text-fg-subtle"></iconify-icon>
+                    <iconify-icon icon="{{ $icon }}" class="text-fg-muted" aria-hidden="true"></iconify-icon>
                 @endif
                 @if ($title)
-                    <h3 class="truncate font-medium text-fg">{{ $title }}</h3>
+                    <h3 class="font-medium text-fg">{{ $title }}</h3>
                 @endif
                 @if ($subtitle)
-                    <span class="truncate font-mono text-xs text-fg-subtle">{{ $subtitle }}</span>
+                    <span class="text-xs text-fg-muted">{{ $subtitle }}</span>
                 @endif
             </div>
             @isset($actions)
-                <div class="flex flex-shrink-0 items-center gap-2">{{ $actions }}</div>
+                <div class="flex flex-wrap items-center gap-2">{{ $actions }}</div>
             @endisset
         </div>
     @endif
@@ -40,6 +40,6 @@
         {{ $slot }}
     </div>
     @isset($footer)
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-1 bg-subtle/50 px-4 py-2.5 font-mono text-2xs text-fg-subtle">{{ $footer }}</div>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1 bg-subtle/50 px-4 py-2.5 font-mono text-xs text-fg-muted">{{ $footer }}</div>
     @endisset
 </div>

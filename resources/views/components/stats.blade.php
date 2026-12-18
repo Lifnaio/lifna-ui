@@ -8,23 +8,23 @@
             $good = $item['good'] ?? (($item['trend'] ?? null) === 'up');
             $deltaTone = isset($item['trend']) ? ($good ? 'text-success-fg' : 'text-danger-fg') : 'text-fg-subtle';
         @endphp
-        <div @class(['px-4 py-3.5', 'border-l border-line' => $i % 2 === 1, 'sm:border-l' => $i > 0, 'max-sm:border-t' => $i > 1])>
+        <div @class(['min-w-0 px-4 py-3.5', 'border-l border-line' => $i % 2 === 1, 'sm:border-l' => $i > 0, 'max-sm:border-t' => $i > 1])>
             <dt class="text-xs text-fg-muted">{{ $item['label'] }}</dt>
-            <dd class="mt-1 flex items-baseline gap-2">
+            <dd class="mt-1 flex flex-wrap items-baseline gap-x-2">
                 <span class="font-mono text-lg font-medium tabular-nums tracking-tight text-fg">{{ $item['value'] }}</span>
                 @if (isset($item['delta']))
-                    <span class="flex items-center gap-0.5 font-mono text-2xs tabular-nums {{ $deltaTone }}">
+                    <span class="flex items-center gap-0.5 font-mono text-xs tabular-nums {{ $deltaTone }}">
                         @if (($item['trend'] ?? null) === 'up')
-                            <iconify-icon icon="lucide:arrow-up-right" class="text-xs"></iconify-icon>
+                            <iconify-icon icon="lucide:arrow-up-right" class="text-xs" aria-hidden="true"></iconify-icon><span class="sr-only">Up</span>
                         @elseif (($item['trend'] ?? null) === 'down')
-                            <iconify-icon icon="lucide:arrow-down-right" class="text-xs"></iconify-icon>
+                            <iconify-icon icon="lucide:arrow-down-right" class="text-xs" aria-hidden="true"></iconify-icon><span class="sr-only">Down</span>
                         @endif
                         {{ $item['delta'] }}
                     </span>
                 @endif
             </dd>
             @if (isset($item['hint']))
-                <p class="mt-0.5 text-2xs text-fg-subtle">{{ $item['hint'] }}</p>
+                <dd class="mt-0.5 text-xs text-fg-muted">{{ $item['hint'] }}</dd>
             @endif
         </div>
     @endforeach

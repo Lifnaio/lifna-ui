@@ -1,0 +1,258 @@
+<?php
+
+use Illuminate\Support\Facades\Blade;
+
+test('an icon-only button needs a label and gets it as its accessible name', function (): void {
+    $html = Blade::render('<x-lifna::button icon="lucide:trash-2" label="Delete backup" variant="danger" />');
+
+    expect($html)->toContain('aria-label="Delete backup"')->toContain('bg-danger-solid')->toContain('text-danger-on');
+});
+
+test('a toggle button reports whether it is pressed', function (): void {
+    expect(Blade::render('<x-lifna::button :pressed="true">Bold</x-lifna::button>'))->toContain('aria-pressed="true"');
+    expect(Blade::render('<x-lifna::button :pressed="false">Bold</x-lifna::button>'))->toContain('aria-pressed="false"');
+});
+
+test('a loading button is busy, disabled and says what it is doing', function (): void {
+    $html = Blade::render('<x-lifna::button :loading="true">Saving</x-lifna::button>');
+    $iconOnly = Blade::render('<x-lifna::button icon="lucide:refresh-cw" label="Refresh" :loading="true" loadingLabel="Refreshing" />');
+
+    expect($html)->toContain('aria-busy="true"')->toContain('disabled')->toContain('Saving')->toContain('motion-safe:animate-spin');
+    expect($iconOnly)->toContain('sr-only">Refreshing<');
+});
+
+test('input links its hint and error and marks itself invalid', function (): void {
+    $html = Blade::render('<x-lifna::input id="email" hint="We send receipts here." error="Enter an email address." />');
+
+    expect($html)
+        ->toContain('id="email-hint"')
+        ->toContain('id="email-error"')
+        ->toContain('aria-describedby="email-hint email-error"')
+        ->toContain('aria-invalid="true"')
+        ->toContain('border-danger');
+});
+
+test('input without an error is not marked invalid', function (): void {
+    expect(Blade::render('<x-lifna::input id="name" hint="Lowercase only." />'))
+        ->toContain('aria-describedby="name-hint"')
+        ->not->toContain('aria-invalid')
+        ->toContain('border-line-control');
+});
+
+test('checkbox, radio and toggle are real inputs tied to their labels', function (): void {
+    $checkbox = Blade::render('<x-lifna::checkbox id="n1" name="n[]" label="A deployment fails" description="Every environment." />');
+    $radio = Blade::render('<x-lifna::radio id="r1" name="who" label="Owners only" />');
+    $toggle = Blade::render('<x-lifna::toggle id="t1" name="push" label="Deploy on push" />');
+
+    expect($checkbox)->toContain('type="checkbox"')->toContain('id="n1"')->toContain('A deployment fails')->toContain('aria-describedby="n1-description"');
+    expect($radio)->toContain('type="radio"')->toContain('Owners only');
+    expect($toggle)->toContain('type="checkbox"')->toContain('role="switch"')->toContain('Deploy on push');
+});
+
+test('dropdown follows the menu button pattern', function (): void {
+    $html = Blade::render(<<<'BLADE'
+        <x-lifna::dropdown id="env" label="Actions">
+            <x-lifna::dropdown-item href="/logs">View logs</x-lifna::dropdown-item>
+            <x-lifna::dropdown-item :disabled="true">Restore</x-lifna::dropdown-item>
+            <x-lifna::dropdown-separator />
+            <x-lifna::dropdown-item :danger="true">Delete</x-lifna::dropdown-item>
+        </x-lifna::dropdown>
+        BLADE);
+
+    expect($html)
+        ->toContain('aria-haspopup="menu"')
+        ->toContain('aria-expanded="false"')
+        ->toContain('aria-controls="env-menu"')
+        ->toContain('id="env-menu"')
+        ->toContain('role="menu"')
+        ->toContain('role="menuitem"')
+        ->toContain('aria-disabled="true"')
+        ->toContain('role="separator"')
+        ->toContain('tabindex="-1"');
+});
+
+test('dialog is a native modal dialog labelled by its title', function (): void {
+    $html = Blade::render('<x-lifna::dialog id="rename" title="Rename project" description="Used in URLs.">Body</x-lifna::dialog>');
+
+    expect($html)
+        ->toContain('<dialog')
+        ->toContain('id="rename"')
+        ->toContain('aria-labelledby="rename-title"')
+        ->toContain('aria-describedby="rename-description"')
+        ->toContain('data-lifna-close')
+        ->toContain('window.lifnaOpenDialog');
+});
+
+test('confirmation dialog is an alertdialog that starts on Cancel', function (): void {
+    $html = Blade::render('<x-lifna::confirm-modal id="del" title="Delete project?" action="/projects/1" method="DELETE" confirmLabel="Delete" />');
+
+    expect($html)
+        ->toContain('<dialog')
+        ->toContain('role="alertdialog"')
+        ->toContain('data-lifna-initial-focus')
+        ->toContain('name="_method" value="DELETE"')
+        ->toContain('bg-danger-solid');
+});
+
+test('tooltip describes the element it wraps and can be dismissed', function (): void {
+    $html = Blade::render('<x-lifna::tooltip text="Copy the commit" id="tip1"><button type="button">Copy</button></x-lifna::tooltip>');
+
+    expect($html)->toContain('role="tooltip"')->toContain('id="tip1"')->toContain('data-lifna-tooltip')->toContain('group-data-[dismissed]/tip:!hidden');
+});
+
+test('command palette is a combobox with a listbox of options', function (): void {
+    $html = Blade::render('<x-lifna::command-palette :items="[[\'label\' => \'Deploy production\', \'href\' => \'/deploy\', \'group\' => \'Actions\']]" />');
+
+    expect($html)
+        ->toContain('data-lifna-command')
+        ->toContain('role="combobox"')
+        ->toContain('aria-expanded="true"')
+        ->toContain('role="listbox"')
+        ->toContain('role="option"')
+        ->toContain('Deploy production');
+});
+
+test('product icon draws a brand tile with the product symbol and no signal dot', function (): void {
+    foreach (['cloud', 'pilot', 'energy'] as $product) {
+        $html = Blade::render('<x-lifna::product-icon :product="$p" />', ['p' => $product]);
+        expect($html)->toContain('data-product-icon="' . $product . '"')->toContain('fill-brand')->not->toContain('fill-accent');
+    }
+
+    expect(Blade::render('<x-lifna::product-icon product="pilot" :standalone="true" />'))->toContain('#6d28d9')->not->toContain('fill-brand');
+});
+
+test('logo can stack and can show the wordmark alone', function (): void {
+    expect(Blade::render('<x-lifna::logo product="energy" layout="stacked" />'))->toContain('flex-col')->toContain('Energy');
+    expect(Blade::render('<x-lifna::logo />'))->toContain('lifna')->not->toContain('data-product-icon');
+    expect(Blade::render('<x-lifna::logo product="cloud" :wordmark="false" />'))->toContain('role="img"')->toContain('aria-label="Lifna Cloud"');
+});
+
+test('product switcher marks the current product', function (): void {
+    $html = Blade::render('<x-lifna::product-switcher current="pilot" :products="[[\'product\' => \'cloud\', \'href\' => \'/c\'], [\'product\' => \'pilot\', \'href\' => \'/p\']]" />');
+
+    expect($html)->toContain('role="menuitemradio"')->toContain('aria-checked="true"')->toContain('aria-checked="false"');
+});
+
+test('alert and status badges say their tone in words, not colour alone', function (): void {
+    expect(Blade::render('<x-lifna::alert tone="danger">Backup failed.</x-lifna::alert>'))->toMatch('/sr-only">\s*Error/');
+    expect(Blade::render('<x-lifna::alert tone="danger" :live="true">Backup failed.</x-lifna::alert>'))->toContain('role="alert"');
+});
+
+test('usage meter is a meter and warns in words near the limit', function (): void {
+    $html = Blade::render('<x-lifna::usage-meter label="Storage" :used="95" :quota="100" unit="GB" />');
+
+    expect($html)->toContain('role="meter"')->toContain('aria-valuenow="95"')->toContain('aria-valuemax="100"')->toContain('Near limit');
+});
+
+test('progress is determinate with a value and indeterminate without one', function (): void {
+    expect(Blade::render('<x-lifna::progress label="Budget used" :value="8" />'))->toContain('role="progressbar"')->toContain('aria-valuenow="8"');
+    expect(Blade::render('<x-lifna::progress label="Running tests" />'))->toContain('role="progressbar"')->not->toContain('aria-valuenow')->toContain('motion-safe:animate-indeterminate');
+});
+
+test('links are underlined and external links say they open a new tab', function (): void {
+    $html = Blade::render('<x-lifna::link href="https://example.com" :external="true">Docs</x-lifna::link>');
+
+    expect($html)->toContain('underline')->toContain('target="_blank"')->toContain('rel="noopener noreferrer"')->toContain('opens in a new tab');
+});
+
+test('table has a caption, is a scrollable region and can stack on phones', function (): void {
+    $html = Blade::render('<x-lifna::table caption="Domains"><tr><td data-label="Domain">a.test</td></tr></x-lifna::table>');
+
+    expect($html)->toContain('<caption')->toContain('Domains')->toContain('role="region"')->toContain('tabindex="0"')->toContain('lifna-stack');
+    expect(Blade::render('<x-lifna::table caption="Domains" :stack="false"><tr><td>a</td></tr></x-lifna::table>'))->not->toContain('lifna-stack');
+});
+
+test('code block names its file and offers a copy button tied to the code', function (): void {
+    $html = Blade::render('<x-lifna::code-block filename="OrderTotal.php" id="c1">return $total;</x-lifna::code-block>');
+
+    expect($html)->toContain('OrderTotal.php')->toContain('id="c1"')->toContain('data-lifna-copy="c1"')->toContain('return $total;');
+});
+
+test('chart has a keyboard-readable plot, a data table alternative and dashes later lines', function (): void {
+    $html = Blade::render(<<<'BLADE'
+        <x-lifna::chart title="Response time" :labels="['10:00', '11:00']" :series="[
+            ['label' => 'p95', 'values' => [180, 200]],
+            ['label' => 'p50', 'values' => [90, 95]],
+        ]" />
+        BLADE);
+
+    expect($html)
+        ->toContain('data-chart-plot')
+        ->toContain('tabindex="0"')
+        ->toContain('<div class="sr-only">')
+        ->toContain('<table')
+        ->toContain('<th scope="col"')
+        ->toContain('stroke-dasharray');
+});
+
+test('service health lists each service with its state in words', function (): void {
+    $html = Blade::render('<x-lifna::service-health :items="[[\'name\' => \'Website\', \'status\' => \'success\', \'state\' => \'Up\', \'detail\' => \'182 ms\'], [\'name\' => \'Cron\', \'status\' => \'warning\', \'state\' => \'Late\', \'note\' => \'Last ran 3 hours ago\']]" />');
+
+    expect($html)->toContain('<ul')->toContain('Website')->toContain('Up')->toContain('Late')->toContain('Last ran 3 hours ago');
+});
+
+test('pod map shows the server, its sites, environments and shared services', function (): void {
+    $servers = [[
+        'name' => 'pod-fsn1-2', 'region' => 'fsn1', 'pool' => 'Dedicated', 'status' => 'success', 'state' => 'Healthy',
+        'usage' => [['label' => 'CPU', 'value' => 38]],
+        'sites' => [[
+            'name' => 'acme-storefront', 'domain' => 'acme.shop',
+            'environments' => [['name' => 'Production', 'branch' => 'main', 'status' => 'success', 'state' => 'Live', 'workers' => 2]],
+            'services' => [['name' => 'MySQL 8.4', 'icon' => 'lucide:database', 'meta' => '4.2 GB', 'status' => 'success']],
+        ]],
+    ]];
+    $html = Blade::render('<x-lifna::pod-map :servers="$servers" />', ['servers' => $servers]);
+
+    expect($html)
+        ->toContain('pod-fsn1-2')->toContain('Healthy')->toContain('acme-storefront')
+        ->toContain('Production')->toContain('Live')->toContain('MySQL 8.4')->toContain('Shared by these environments')
+        ->toContain('38%');
+});
+
+test('task item marks the current task and says its state', function (): void {
+    $html = Blade::render('<x-lifna::task-item title="Fix checkout rounding" status="review" state="Needs review" :active="true" :unread="true" />');
+
+    expect($html)->toContain('aria-current="page"')->toContain('Needs review')->toContain(', unread');
+});
+
+test('timeline is an ordered list and marks the current step', function (): void {
+    $html = Blade::render(<<<'BLADE'
+        <x-lifna::timeline label="Plan">
+            <x-lifna::timeline-item title="Reproduce" status="done" />
+            <x-lifna::timeline-item title="Fix" status="current" :last="true" />
+        </x-lifna::timeline>
+        BLADE);
+
+    expect($html)->toContain('<ol')->toContain('aria-label="Plan"')->toContain('aria-current="step"')->toMatch('/sr-only">\s*Done/');
+});
+
+test('approval names the revision it binds to and says when it has gone stale', function (): void {
+    $pending = Blade::render('<x-lifna::approval revision="a3f9e21" />');
+    $stale = Blade::render('<x-lifna::approval revision="e0d2c19" status="stale" :level="2" />');
+
+    expect($pending)->toContain('a3f9e21')->toContain('Waiting for your approval')->toContain('<h3');
+    expect($stale)->toContain('Approval no longer applies')->toContain('New commits arrived')->toContain('<h2');
+});
+
+test('message from the agent uses the Pilot icon, a person gets initials', function (): void {
+    expect(Blade::render('<x-lifna::message author="Lifna Pilot" role="agent">Hi</x-lifna::message>'))->toContain('data-product-icon="pilot"');
+    expect(Blade::render('<x-lifna::message author="Ada Okafor">Hi</x-lifna::message>'))->toContain('AO');
+});
+
+test('search input is labelled and is a search field', function (): void {
+    $html = Blade::render('<x-lifna::search-input id="q" label="Search tasks" shortcut="/" />');
+
+    expect($html)->toContain('type="search"')->toContain('aria-label="Search tasks"')->toContain('placeholder:text-fg-subtle');
+});
+
+test('toast region is labelled without clashing with a Notifications section', function (): void {
+    expect(Blade::render('<x-lifna::toast-region />'))->toContain('role="region"')->toContain('aria-label="Status messages"');
+});
+
+test('behaviours script runs once and carries the CSP nonce', function (): void {
+    Illuminate\Support\Facades\Vite::useCspNonce('abc123');
+    $html = Blade::render('<x-lifna::behaviours /><x-lifna::behaviours />');
+
+    expect(substr_count($html, 'window.lifnaBehaviours = true'))->toBe(1);
+    expect($html)->toContain('nonce="abc123"');
+});

@@ -17,11 +17,11 @@
 @endphp
 <span {{ $attributes->merge(['class' => "inline-flex h-5 items-center gap-1 whitespace-nowrap rounded-full border px-2 text-xs font-medium {$cls}"]) }}>
     @if ($pulse)
-        <span class="relative flex h-1.5 w-1.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-current opacity-60"></span><span
+        <span class="relative flex h-1.5 w-1.5" aria-hidden="true"><span class="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-current opacity-60"></span><span
                 class="relative inline-flex rounded-full h-1.5 w-1.5 bg-current"></span></span>
     @endif
     @if ($icon)
-        <iconify-icon icon="{{ $icon }}" class="text-xs"></iconify-icon>
+        <iconify-icon icon="{{ $icon }}" class="text-xs" aria-hidden="true"></iconify-icon>
     @endif
     {{ $slot }}
 </span>

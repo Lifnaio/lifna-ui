@@ -1,25 +1,28 @@
 @props([
-    'wordmark' => true,
+    'product' => null, // cloud | pilot | energy; null shows the lifna wordmark alone
+    'layout' => 'horizontal', // horizontal | stacked
     'size' => 'md', // sm | md | lg
-    'product' => null, // e.g. "Pilot", shown after the wordmark
+    'icon' => true, // show the product icon
+    'wordmark' => true,
 ])
 @php
-    $box = ['sm' => 'h-5 w-5', 'md' => 'h-6 w-6', 'lg' => 'h-8 w-8'][$size] ?? 'h-6 w-6';
-    $text = ['sm' => 'text-sm', 'md' => 'text-[15px]', 'lg' => 'text-lg'][$size] ?? 'text-[15px]';
+    $names = ['cloud' => 'Cloud', 'pilot' => 'Pilot', 'energy' => 'Energy'];
+    // v0.1 took display names ("Pilot", "Lifna Cloud"); accept them.
+    $key = $product ? preg_replace('/^lifna\s+/', '', strtolower(trim($product))) : null;
+    $key = array_key_exists((string) $key, $names) ? $key : null;
+    $iconPx = ['sm' => 20, 'md' => 24, 'lg' => 32][$size] ?? 24;
+    $text = ['sm' => 'text-sm', 'md' => 'text-[0.9375rem]', 'lg' => 'text-lg'][$size] ?? 'text-[0.9375rem]';
+    $stacked = $layout === 'stacked';
+    $label = 'Lifna' . ($key ? ' ' . $names[$key] : '');
 @endphp
-{{-- The mark is an ink block with an L cut out and one signal dot: the same ink-and-accent rule the whole UI follows. --}}
-<span {{ $attributes->merge(['class' => 'inline-flex items-center gap-2 text-fg']) }}>
-    <svg class="{{ $box }} flex-shrink-0" viewBox="0 0 24 24" aria-hidden="true">
-        <rect width="24" height="24" rx="6" class="fill-fg" />
-        <path d="M7 6h3v9h7v3H7z" class="fill-fg-inverse" />
-        <circle cx="16.5" cy="8.5" r="2" class="fill-accent" />
-    </svg>
+<span {{ $attributes->class(['inline-flex text-fg', 'flex-col items-center gap-1.5 text-center' => $stacked, 'items-center gap-2' => !$stacked]) }} @if (!$wordmark) role="img" aria-label="{{ $label }}" @endif>
+    @if ($icon && $key)
+        <x-lifna::product-icon :product="$key" :size="$stacked ? $iconPx * 1.5 : $iconPx" aria-hidden="true" />
+    @endif
     @if ($wordmark)
-        <span class="{{ $text }} font-semibold tracking-[-0.02em]">lifna</span>
-        @if ($product)
-            <span class="{{ $text }} font-normal text-fg-subtle">{{ $product }}</span>
-        @endif
-    @else
-        <span class="sr-only">Lifna{{ $product ? ' '.$product : '' }}</span>
+        {{-- The lowercase wordmark is set tight and confident; the product name stays neutral, never brand-coloured. --}}
+        <span class="{{ $text }} whitespace-nowrap leading-none">
+            <span class="font-semibold tracking-[-0.035em]">lifna</span>@if ($key)<span class="font-normal tracking-[-0.01em] text-fg-muted"> {{ $names[$key] }}</span>@endif
+        </span>
     @endif
 </span>
