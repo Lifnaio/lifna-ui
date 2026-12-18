@@ -11,6 +11,27 @@
         -moz-osx-font-smoothing: grayscale;
     }
 
+    /* @tailwindcss/forms paints fields white with grey borders, which glares in dark mode. Plain fields
+       an app writes without <x-lifna::input> follow the theme instead; utility classes still win. */
+    input:where(:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='reset'], [type='file'], [type='range'], [type='color'], [type='hidden'])),
+    textarea,
+    select {
+        background-color: rgb(var(--lifna-surface));
+        border-color: rgb(var(--lifna-line-strong));
+        color: rgb(var(--lifna-fg));
+    }
+
+    [type='checkbox'],
+    [type='radio'] {
+        background-color: rgb(var(--lifna-surface));
+        border-color: rgb(var(--lifna-line-strong));
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: rgb(var(--lifna-fg-subtle));
+    }
+
     ::selection {
         background: rgb(var(--lifna-accent) / 20%);
     }
