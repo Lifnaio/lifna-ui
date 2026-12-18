@@ -4,46 +4,46 @@
     'breadcrumbs' => [], // [['label' => 'Site', 'url' => '/sites/x'], …]
     'icon' => null,
 ])
-<header class="mb-8">
+<header class="mb-6">
     @if (count($breadcrumbs) > 0)
-        <nav class="flex items-center gap-2 text-sm text-slate-500 mb-2" aria-label="Breadcrumb">
+        <nav class="flex items-center gap-1.5 text-sm text-fg-muted mb-3" aria-label="Breadcrumb">
             @foreach ($breadcrumbs as $i => $crumb)
                 @if ($i > 0)
-                    <span class="text-slate-300">›</span>
+                    <iconify-icon icon="lucide:slash" class="text-xs text-line-strong -rotate-12" aria-hidden="true"></iconify-icon>
                 @endif
                 @if (!empty($crumb['url']))
-                    <a href="{{ $crumb['url'] }}" class="hover:text-slate-900 transition-colors">{{ $crumb['label'] }}</a>
+                    <a href="{{ $crumb['url'] }}" class="hover:text-fg transition-colors">{{ $crumb['label'] }}</a>
                 @elseif (!empty($crumb['items']))
                     <details data-breadcrumb-menu class="group relative">
                         <summary
-                            class="inline-flex cursor-pointer list-none items-center gap-1 rounded-md px-1 py-0.5 text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-purple-500/30 [&::-webkit-details-marker]:hidden">
+                            class="inline-flex cursor-pointer list-none items-center gap-1 rounded-control px-1 py-0.5 text-fg transition-colors hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 [&::-webkit-details-marker]:hidden">
                             {{ $crumb['label'] }}
                             <iconify-icon icon="lucide:chevron-down" class="text-xs transition-transform group-open:rotate-180"></iconify-icon>
                         </summary>
-                        <div class="absolute left-0 top-full z-50 mt-1.5 w-72 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg shadow-slate-200/80">
+                        <div class="absolute left-0 top-full z-50 mt-1.5 w-72 rounded-card border border-line bg-surface p-1 shadow-overlay">
                             @foreach ($crumb['items'] as $item)
                                 <a href="{{ $item['url'] }}" @if (!empty($item['active'])) aria-current="page" @endif
-                                    class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-purple-500/30 {{ !empty($item['active']) ? 'bg-purple-50 text-purple-900 hover:bg-purple-50' : 'text-slate-700' }}">
+                                    class="flex w-full items-center gap-2 rounded-control px-2.5 py-1.5 text-left text-sm font-medium transition-colors hover:bg-subtle focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 {{ !empty($item['active']) ? 'text-fg' : 'text-fg-muted hover:text-fg' }}">
                                     @if (!empty($item['icon']))
                                         <iconify-icon icon="{{ $item['icon'] }}"
-                                            class="text-base {{ !empty($item['active']) ? 'text-purple-700' : 'text-slate-500' }}"></iconify-icon>
+                                            class="text-base {{ !empty($item['active']) ? 'text-fg' : 'text-fg-subtle' }}"></iconify-icon>
                                     @endif
                                     <span class="min-w-0 flex-1">
                                         <span class="block truncate">{{ $item['label'] }}</span>
                                         @if (!empty($item['meta']))
                                             <span
-                                                class="block truncate text-xs font-normal {{ !empty($item['active']) ? 'text-purple-700' : 'text-slate-500' }}">{{ $item['meta'] }}</span>
+                                                class="block truncate font-mono text-2xs font-normal text-fg-subtle">{{ $item['meta'] }}</span>
                                         @endif
                                     </span>
                                     @if (!empty($item['active']))
-                                        <iconify-icon icon="lucide:check" class="text-base text-purple-700"></iconify-icon>
+                                        <iconify-icon icon="lucide:check" class="text-base text-accent-fg"></iconify-icon>
                                     @endif
                                 </a>
                             @endforeach
                         </div>
                     </details>
                 @else
-                    <span class="text-slate-700">{{ $crumb['label'] }}</span>
+                    <span class="text-fg">{{ $crumb['label'] }}</span>
                 @endif
             @endforeach
         </nav>
@@ -82,18 +82,18 @@
         <div class="min-w-0">
             <div class="flex items-center gap-3">
                 @if ($icon)
-                    <div class="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center flex-shrink-0"><iconify-icon icon="{{ $icon }}"
-                            class="text-purple-700 text-xl"></iconify-icon></div>
+                    <div class="w-9 h-9 rounded-control border border-line bg-surface shadow-surface flex items-center justify-center flex-shrink-0"><iconify-icon icon="{{ $icon }}"
+                            class="text-fg-muted text-lg"></iconify-icon></div>
                 @endif
                 <div class="min-w-0">
-                    <h1 class="text-[26px] leading-8 font-bold tracking-[-0.025em] text-slate-900 truncate">{{ $title }}</h1>
+                    <h1 class="text-xl leading-7 font-semibold tracking-[-0.015em] text-fg truncate">{{ $title }}</h1>
                     @if ($subtitle)
-                        <p class="text-sm text-slate-500 mt-0.5">{{ $subtitle }}</p>
+                        <p class="text-sm text-fg-muted mt-0.5">{{ $subtitle }}</p>
                     @endif
                 </div>
             </div>
             @isset($meta)
-                <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-600">{{ $meta }}</div>
+                <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-fg-muted">{{ $meta }}</div>
             @endisset
         </div>
         @isset($actions)

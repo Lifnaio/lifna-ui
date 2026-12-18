@@ -10,20 +10,20 @@
     $pct = $quota > 0 ? $used / $quota : 0;
     $hard = $pct >= 1.0;
     $warn = !$hard && $pct >= 0.8;
-    $primary = $hard ? 'bg-red-600' : ($warn ? 'bg-amber-500' : 'bg-purple-700');
+    $primary = $hard ? 'bg-danger' : ($warn ? 'bg-warning' : 'bg-fg');
     $tonesMap = [
         'primary' => $primary,
-        'secondary' => $hard ? 'bg-red-300' : ($warn ? 'bg-amber-300' : 'bg-purple-300'),
+        'secondary' => $hard ? 'bg-danger/40' : ($warn ? 'bg-warning/40' : 'bg-fg-subtle'),
     ];
 @endphp
 <div {{ $attributes }}>
-    <div class="flex items-center justify-between text-xs text-slate-500">
-        <span class="font-medium text-slate-700">{{ $label }}</span>
-        <span class="{{ $hard ? 'text-red-700 font-semibold' : ($warn ? 'text-amber-700 font-semibold' : 'text-slate-600') }}">
+    <div class="flex items-center justify-between text-xs text-fg-muted">
+        <span class="font-medium text-fg">{{ $label }}</span>
+        <span class="font-mono tabular-nums {{ $hard ? 'text-danger-fg font-medium' : ($warn ? 'text-warning-fg font-medium' : 'text-fg-muted') }}">
             {{ number_format($used, $decimals) }} / {{ number_format($quota) }} {{ $unit }} · {{ number_format(min($pct, 9.99) * 100, 0) }}%
         </span>
     </div>
-    <div class="mt-1.5 h-2 bg-slate-100 rounded-full overflow-hidden flex">
+    <div class="mt-2 h-1.5 bg-subtle rounded-full overflow-hidden flex gap-px">
         @if ($segments)
             @foreach ($segments as $seg)
                 @php
@@ -38,12 +38,12 @@
         @endif
     </div>
     @if ($segments)
-        <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">
+        <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-fg-muted">
             @foreach ($segments as $seg)
                 @php $cls = $tonesMap[$seg['tone'] ?? 'primary'] ?? $tonesMap['primary']; @endphp
                 <span class="flex items-center gap-1.5">
-                    <span class="inline-block w-2 h-2 rounded-sm {{ $cls }}"></span>
-                    {{ $seg['label'] }} <span class="font-medium text-slate-700">{{ number_format($seg['value'], 1) }} {{ $unit }}</span>
+                    <span class="inline-block w-2 h-2 rounded-[2px] {{ $cls }}"></span>
+                    {{ $seg['label'] }} <span class="font-mono font-medium tabular-nums text-fg">{{ number_format($seg['value'], 1) }} {{ $unit }}</span>
                 </span>
             @endforeach
         </div>

@@ -2,12 +2,12 @@
 
 use Illuminate\Support\Facades\Blade;
 
-test('button renders the primary purple by default', function (): void {
+test('button renders the ink primary by default', function (): void {
     $html = Blade::render('<x-lifna::button>Save</x-lifna::button>');
 
     expect($html)
         ->toContain('<button type="submit"')
-        ->toContain('bg-purple-700')
+        ->toContain('bg-fg text-fg-inverse')
         ->toContain('Save');
 });
 
@@ -16,7 +16,7 @@ test('button renders a link when href is set', function (): void {
 
     expect($html)
         ->toContain('<a href="/sites"')
-        ->toContain('border-slate-200')
+        ->toContain('border-line-strong')
         ->toContain('icon="lucide:plus"');
 });
 
@@ -29,12 +29,13 @@ test('button shows a spinner and disables itself while loading', function (): vo
 test('badge maps tones to colours', function (string $tone, string $class): void {
     expect(Blade::render("<x-lifna::badge tone=\"{$tone}\">x</x-lifna::badge>"))->toContain($class);
 })->with([
-    ['neutral', 'bg-slate-100'],
-    ['success', 'bg-emerald-100'],
-    ['warning', 'bg-amber-100'],
-    ['danger', 'bg-red-100'],
-    ['info', 'bg-cyan-100'],
-    ['purple', 'bg-purple-100'],
+    ['neutral', 'bg-subtle'],
+    ['success', 'bg-success-soft'],
+    ['warning', 'bg-warning-soft'],
+    ['danger', 'bg-danger-soft'],
+    ['info', 'bg-info-soft'],
+    ['accent', 'bg-accent-soft'],
+    ['purple', 'bg-accent-soft'],
 ]);
 
 test('card renders its title, subtitle and actions', function (): void {
@@ -49,7 +50,7 @@ test('card renders its title, subtitle and actions', function (): void {
         ->toContain('Backups')
         ->toContain('Daily')
         ->toContain('<span>act</span>')
-        ->toContain('ring-purple-50')
+        ->toContain('border-accent-line')
         ->toContain('Body');
 });
 
@@ -79,12 +80,12 @@ test('empty state renders its title and description', function (): void {
 test('alert uses role alert for warnings and status otherwise', function (): void {
     expect(Blade::render('<x-lifna::alert title="Careful">Body</x-lifna::alert>'))
         ->toContain('role="alert"')
-        ->toContain('bg-amber-50')
+        ->toContain('bg-warning-soft')
         ->toContain('Careful');
 
     expect(Blade::render('<x-lifna::alert tone="success">Done</x-lifna::alert>'))
         ->toContain('role="status"')
-        ->toContain('bg-emerald-50');
+        ->toContain('bg-success-soft');
 });
 
 test('toast renders its tone and auto dismiss delay', function (): void {
@@ -93,7 +94,7 @@ test('toast renders its tone and auto dismiss delay', function (): void {
     expect($html)
         ->toContain('role="alert"')
         ->toContain('data-auto-dismiss="0"')
-        ->toContain('bg-red-50');
+        ->toContain('text-danger');
 });
 
 test('confirm modal posts to its action with the method spoofed', function (): void {
@@ -106,9 +107,9 @@ test('confirm modal posts to its action with the method spoofed', function (): v
 });
 
 test('usage meter turns amber at 80 percent and red at the limit', function (): void {
-    expect(Blade::render('<x-lifna::usage-meter label="Disk" :used="50" :quota="100" />'))->toContain('bg-purple-700');
-    expect(Blade::render('<x-lifna::usage-meter label="Disk" :used="85" :quota="100" />'))->toContain('bg-amber-500');
-    expect(Blade::render('<x-lifna::usage-meter label="Disk" :used="100" :quota="100" />'))->toContain('bg-red-600');
+    expect(Blade::render('<x-lifna::usage-meter label="Disk" :used="50" :quota="100" />'))->toContain('bg-fg');
+    expect(Blade::render('<x-lifna::usage-meter label="Disk" :used="85" :quota="100" />'))->toContain('bg-warning');
+    expect(Blade::render('<x-lifna::usage-meter label="Disk" :used="100" :quota="100" />'))->toContain('bg-danger');
 });
 
 test('form fields render label, input and errors', function (): void {
@@ -122,7 +123,7 @@ test('form fields render label, input and errors', function (): void {
         ->toContain('for="email"')
         ->toContain('type="email"')
         ->toContain('aria-invalid="true"')
-        ->toContain('border-red-300')
+        ->toContain('border-danger')
         ->toContain('Required');
 });
 
@@ -140,7 +141,7 @@ test('line chart draws one thin line per series with only the max and zero on it
         ->toContain('>7<')
         ->toContain('data-chart-max>8<')
         ->toContain('points="0,100 1.333,75 2.667,0 4,87.5"')
-        ->toContain('stroke-blue-600')
+        ->toContain('stroke-info')
         ->toContain('vector-effect="non-scaling-stroke"')
         ->toContain('Wed')
         ->not->toContain('data-chart-legend');
@@ -158,9 +159,9 @@ test('bar chart stacks series and shows a coloured legend with totals', function
         ->toContain('data-chart="bar"')
         ->toContain('data-chart-value>204<')
         ->toContain('data-chart-max>40<')
-        ->toContain('y="75" height="25" class="fill-slate-300"')
-        ->toContain('y="0" height="75" class="fill-amber-500"')
-        ->toContain('bg-amber-500')
+        ->toContain('y="75" height="25" class="fill-line-strong"')
+        ->toContain('y="0" height="75" class="fill-warning"')
+        ->toContain('bg-warning')
         ->toContain('>35<');
 
     expect(substr_count($html, 'data-chart-legend'))->toBe(2);

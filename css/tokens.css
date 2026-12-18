@@ -1,4 +1,5 @@
 /* Generated from tokens/tokens.json by scripts/build-tokens.mjs. Do not edit. */
+
 :root {
     --lifna-purple-50: #faf5ff;
     --lifna-purple-100: #f3e8ff;
@@ -11,16 +12,119 @@
     --lifna-purple-800: #5b21b6;
     --lifna-purple-900: #4c1d95;
     --lifna-purple-950: #2e1065;
-    --lifna-primary: #6d28d9;
-    --lifna-primary-hover: #5b21b6;
-    --lifna-primary-soft: #f3e8ff;
-    --lifna-canvas: #f7f8fa;
-    --lifna-surface: #ffffff;
-    --lifna-border: #e2e5ec;
-    --lifna-text: #172033;
-    --lifna-muted: #596579;
     --lifna-font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-    --lifna-radius-card: 12px;
-    --lifna-radius-control: 8px;
-    --lifna-shadow-surface: 0 1px 2px rgb(15 23 42 / 4%);
+    --lifna-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    --lifna-radius-card: 10px;
+    --lifna-radius-control: 6px;
+}
+
+:root,
+[data-theme='light'] {
+    color-scheme: light;
+    --lifna-canvas: 246 246 247;
+    --lifna-surface: 255 255 255;
+    --lifna-subtle: 242 242 244;
+    --lifna-line: 228 228 232;
+    --lifna-line-strong: 208 208 214;
+    --lifna-fg: 23 23 28;
+    --lifna-fg-muted: 94 94 106;
+    --lifna-fg-subtle: 132 132 143;
+    --lifna-fg-inverse: 255 255 255;
+    --lifna-accent: 109 40 217;
+    --lifna-accent-fg: 109 40 217;
+    --lifna-accent-soft: 244 240 253;
+    --lifna-accent-line: 221 210 250;
+    --lifna-success: 26 138 80;
+    --lifna-success-fg: 22 112 63;
+    --lifna-success-soft: 237 247 241;
+    --lifna-success-line: 198 231 211;
+    --lifna-warning: 217 130 7;
+    --lifna-warning-fg: 147 87 10;
+    --lifna-warning-soft: 253 246 232;
+    --lifna-warning-line: 241 221 178;
+    --lifna-danger: 220 43 43;
+    --lifna-danger-fg: 180 35 35;
+    --lifna-danger-soft: 253 240 240;
+    --lifna-danger-line: 244 205 205;
+    --lifna-info: 37 99 235;
+    --lifna-info-fg: 29 84 196;
+    --lifna-info-soft: 239 244 254;
+    --lifna-info-line: 205 220 251;
+    --lifna-chart-grid: 236 236 239;
+    --lifna-shadow-surface: 0 1px 2px rgb(23 23 28 / 4%);
+    --lifna-shadow-overlay: 0 12px 32px -8px rgb(23 23 28 / 16%), 0 2px 6px rgb(23 23 28 / 6%);
+}
+
+[data-theme='dark'] {
+    color-scheme: dark;
+    --lifna-canvas: 12 12 14;
+    --lifna-surface: 20 20 23;
+    --lifna-subtle: 27 27 31;
+    --lifna-line: 38 38 43;
+    --lifna-line-strong: 54 54 61;
+    --lifna-fg: 236 236 239;
+    --lifna-fg-muted: 160 160 170;
+    --lifna-fg-subtle: 115 115 126;
+    --lifna-fg-inverse: 17 17 19;
+    --lifna-accent: 139 108 246;
+    --lifna-accent-fg: 181 162 255;
+    --lifna-accent-soft: 30 25 48;
+    --lifna-accent-line: 58 47 98;
+    --lifna-success: 54 178 109;
+    --lifna-success-fg: 98 210 151;
+    --lifna-success-soft: 15 32 24;
+    --lifna-success-line: 31 66 49;
+    --lifna-warning: 227 162 26;
+    --lifna-warning-fg: 240 194 84;
+    --lifna-warning-soft: 34 27 12;
+    --lifna-warning-line: 74 58 20;
+    --lifna-danger: 239 79 79;
+    --lifna-danger-fg: 251 141 141;
+    --lifna-danger-soft: 42 19 21;
+    --lifna-danger-line: 85 35 42;
+    --lifna-info: 79 140 255;
+    --lifna-info-fg: 147 184 255;
+    --lifna-info-soft: 17 27 47;
+    --lifna-info-line: 35 58 105;
+    --lifna-chart-grid: 31 31 36;
+    --lifna-shadow-surface: 0 1px 2px rgb(0 0 0 / 40%);
+    --lifna-shadow-overlay: 0 16px 40px -8px rgb(0 0 0 / 70%), 0 0 0 1px rgb(255 255 255 / 6%);
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        color-scheme: dark;
+        --lifna-canvas: 12 12 14;
+        --lifna-surface: 20 20 23;
+        --lifna-subtle: 27 27 31;
+        --lifna-line: 38 38 43;
+        --lifna-line-strong: 54 54 61;
+        --lifna-fg: 236 236 239;
+        --lifna-fg-muted: 160 160 170;
+        --lifna-fg-subtle: 115 115 126;
+        --lifna-fg-inverse: 17 17 19;
+        --lifna-accent: 139 108 246;
+        --lifna-accent-fg: 181 162 255;
+        --lifna-accent-soft: 30 25 48;
+        --lifna-accent-line: 58 47 98;
+        --lifna-success: 54 178 109;
+        --lifna-success-fg: 98 210 151;
+        --lifna-success-soft: 15 32 24;
+        --lifna-success-line: 31 66 49;
+        --lifna-warning: 227 162 26;
+        --lifna-warning-fg: 240 194 84;
+        --lifna-warning-soft: 34 27 12;
+        --lifna-warning-line: 74 58 20;
+        --lifna-danger: 239 79 79;
+        --lifna-danger-fg: 251 141 141;
+        --lifna-danger-soft: 42 19 21;
+        --lifna-danger-line: 85 35 42;
+        --lifna-info: 79 140 255;
+        --lifna-info-fg: 147 184 255;
+        --lifna-info-soft: 17 27 47;
+        --lifna-info-line: 35 58 105;
+        --lifna-chart-grid: 31 31 36;
+        --lifna-shadow-surface: 0 1px 2px rgb(0 0 0 / 40%);
+        --lifna-shadow-overlay: 0 16px 40px -8px rgb(0 0 0 / 70%), 0 0 0 1px rgb(255 255 255 / 6%);
+    }
 }

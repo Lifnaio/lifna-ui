@@ -10,36 +10,36 @@
 ])
 @php
     $btnTone = match ($confirmTone) {
-        'warning' => 'bg-amber-600 hover:bg-amber-700',
-        'primary' => 'bg-purple-700 hover:bg-purple-800',
-        default => 'bg-red-600 hover:bg-red-700',
+        'warning' => 'bg-warning-soft text-warning-fg border border-warning-line hover:bg-warning-soft/60',
+        'primary' => 'bg-fg text-fg-inverse hover:bg-fg/85',
+        default => 'bg-danger text-white hover:bg-danger/90',
     };
 @endphp
-<div id="{{ $id }}" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" role="dialog"
+<div id="{{ $id }}" class="hidden fixed inset-0 z-50 bg-black/40 dark:bg-black/60 flex items-center justify-center p-4" role="dialog"
     aria-modal="true" aria-labelledby="{{ $id }}-title" data-confirm-backdrop>
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full">
-        <div class="p-6">
+    <div class="bg-surface border border-line rounded-card shadow-overlay max-w-md w-full">
+        <div class="p-5">
             <div class="flex items-start gap-3">
                 @if ($confirmTone === 'danger')
-                    <div class="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center flex-shrink-0">
-                        <iconify-icon icon="lucide:alert-triangle" class="text-red-600 text-xl"></iconify-icon>
+                    <div class="w-8 h-8 rounded-full bg-danger-soft flex items-center justify-center flex-shrink-0">
+                        <iconify-icon icon="lucide:triangle-alert" class="text-danger-fg text-base"></iconify-icon>
                     </div>
                 @elseif($confirmTone === 'warning')
-                    <div class="w-10 h-10 rounded-full bg-amber-100 flex items-center justify-center flex-shrink-0">
-                        <iconify-icon icon="lucide:alert-circle" class="text-amber-600 text-xl"></iconify-icon>
+                    <div class="w-8 h-8 rounded-full bg-warning-soft flex items-center justify-center flex-shrink-0">
+                        <iconify-icon icon="lucide:circle-alert" class="text-warning-fg text-base"></iconify-icon>
                     </div>
                 @endif
                 <div>
-                    <h3 id="{{ $id }}-title" class="text-base font-semibold text-slate-900">{{ $title }}</h3>
-                    <p class="text-sm text-slate-600 mt-1">{{ $message }}</p>
+                    <h3 id="{{ $id }}-title" class="text-sm font-semibold text-fg {{ in_array($confirmTone, ['danger', 'warning'], true) ? 'pt-1.5' : '' }}">{{ $title }}</h3>
+                    <p class="text-sm text-fg-muted mt-1">{{ $message }}</p>
                     @isset($extra)
                         <div class="mt-3">{{ $extra }}</div>
                     @endisset
                 </div>
             </div>
         </div>
-        <div class="px-6 py-4 bg-slate-50 rounded-b-2xl flex justify-end gap-2">
-            <button type="button" data-confirm-cancel="{{ $id }}" class="px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200 rounded-lg">
+        <div class="px-5 py-3 border-t border-line bg-subtle flex justify-end gap-2">
+            <button type="button" data-confirm-cancel="{{ $id }}" class="h-8 px-3 text-sm font-medium text-fg border border-line-strong bg-surface hover:bg-subtle rounded-control">
                 {{ $cancelLabel }}
             </button>
             <form method="POST" action="{{ $action }}" class="inline">
@@ -48,7 +48,7 @@
                     @method($method)
                 @endif
                 {{ $form ?? '' }}
-                <button type="submit" class="px-4 py-2 text-sm font-semibold text-white {{ $btnTone }} rounded-lg shadow-sm">
+                <button type="submit" class="h-8 px-3 text-sm font-medium {{ $btnTone }} rounded-control">
                     {{ $confirmLabel }}
                 </button>
             </form>

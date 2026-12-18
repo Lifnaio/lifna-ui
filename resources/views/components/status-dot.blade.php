@@ -1,17 +1,20 @@
 @props([
-    'tone' => 'neutral', // neutral | success | warning | danger | running | info | purple
+    'tone' => 'neutral', // neutral | success | warning | danger | running | info | pending | purple
     'size' => 'md', // sm | md | lg
     'pulse' => null, // null = auto (true for running), or override with bool
+    'label' => null, // spoken status; defaults to the tone
 ])
 @php
+    // Pending is a hollow ring so status never relies on colour alone.
     $tones = [
-        'neutral' => 'bg-slate-400',
-        'success' => 'bg-emerald-500',
-        'warning' => 'bg-amber-500',
-        'danger' => 'bg-red-500',
-        'running' => 'bg-purple-600',
-        'info' => 'bg-blue-500',
-        'purple' => 'bg-purple-600',
+        'neutral' => 'bg-fg-subtle',
+        'success' => 'bg-success',
+        'warning' => 'bg-warning',
+        'danger' => 'bg-danger',
+        'running' => 'bg-accent',
+        'info' => 'bg-info',
+        'pending' => 'border-[1.5px] border-fg-subtle bg-transparent',
+        'purple' => 'bg-accent',
     ];
     $sizes = [
         'sm' => 'h-1.5 w-1.5',
@@ -20,9 +23,9 @@
     ];
     $cls = $tones[$tone] ?? $tones['neutral'];
     $sz = $sizes[$size] ?? $sizes['md'];
-    $shouldPulse = $pulse ?? in_array($tone, ['running', 'warning'], true);
+    $shouldPulse = $pulse ?? $tone === 'running';
 @endphp
-<span {{ $attributes->merge(['class' => 'relative inline-flex flex-shrink-0 ' . $sz]) }} role="status" aria-label="{{ $tone }}">
+<span {{ $attributes->merge(['class' => 'relative inline-flex flex-shrink-0 ' . $sz]) }} role="img" aria-label="{{ $label ?? $tone }}">
     @if ($shouldPulse)
         <span class="absolute inline-flex h-full w-full rounded-full {{ $cls }} opacity-60 animate-ping"></span>
     @endif

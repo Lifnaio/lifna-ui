@@ -1,26 +1,27 @@
 @props([
-    'tone' => 'neutral', // neutral | success | warning | danger | info | purple
+    'tone' => 'neutral', // neutral | success | warning | danger | info | accent (purple is an alias)
     'icon' => null,
     'pulse' => false,
 ])
 @php
     $tones = [
-        'neutral' => 'bg-slate-100 text-slate-700',
-        'success' => 'bg-emerald-100 text-emerald-800',
-        'warning' => 'bg-amber-100 text-amber-800',
-        'danger' => 'bg-red-100 text-red-800',
-        'info' => 'bg-cyan-100 text-cyan-800',
-        'purple' => 'bg-purple-100 text-purple-800',
+        'neutral' => 'bg-subtle text-fg-muted border-line',
+        'success' => 'bg-success-soft text-success-fg border-success-line',
+        'warning' => 'bg-warning-soft text-warning-fg border-warning-line',
+        'danger' => 'bg-danger-soft text-danger-fg border-danger-line',
+        'info' => 'bg-info-soft text-info-fg border-info-line',
+        'accent' => 'bg-accent-soft text-accent-fg border-accent-line',
     ];
+    $tones['purple'] = $tones['accent'];
     $cls = $tones[$tone] ?? $tones['neutral'];
 @endphp
-<span {{ $attributes->merge(['class' => "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium {$cls}"]) }}>
+<span {{ $attributes->merge(['class' => "inline-flex h-5 items-center gap-1 whitespace-nowrap rounded-full border px-2 text-xs font-medium {$cls}"]) }}>
     @if ($pulse)
         <span class="relative flex h-1.5 w-1.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-current opacity-60"></span><span
                 class="relative inline-flex rounded-full h-1.5 w-1.5 bg-current"></span></span>
     @endif
     @if ($icon)
-        <iconify-icon icon="{{ $icon }}" class="text-sm"></iconify-icon>
+        <iconify-icon icon="{{ $icon }}" class="text-xs"></iconify-icon>
     @endif
     {{ $slot }}
 </span>

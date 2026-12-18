@@ -1,8 +1,8 @@
 @props(['invalid' => false])
 <input
     {{ $attributes->merge(['type' => 'text'])->class([
-        'block w-full rounded-lg shadow-sm text-sm',
-        'border-slate-300 focus:border-purple-700 focus:ring-purple-700' => !$invalid,
-        'border-red-300 text-red-900 focus:border-red-600 focus:ring-red-600' => $invalid,
+        'block h-8 w-full rounded-control border bg-surface px-2.5 text-sm text-fg shadow-surface placeholder:text-fg-subtle transition-colors focus:outline-none disabled:bg-subtle disabled:text-fg-subtle',
+        'border-line-strong focus:border-accent focus:ring-2 focus:ring-accent/20' => !$invalid,
+        'border-danger text-danger-fg focus:border-danger focus:ring-2 focus:ring-danger/20' => $invalid,
     ]) }}
     @if ($invalid) aria-invalid="true" @endif>

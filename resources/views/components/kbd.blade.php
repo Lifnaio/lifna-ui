@@ -1,0 +1,1 @@
+<kbd {{ $attributes->merge(['class' => 'inline-flex h-5 min-w-5 items-center justify-center rounded border border-line border-b-line-strong bg-surface px-1 font-mono text-2xs text-fg-muted']) }}>{{ $slot }}</kbd>

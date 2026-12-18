@@ -11,18 +11,18 @@
         default => 'sm:grid-cols-2',
     };
 @endphp
-<div {{ $attributes->merge(['class' => 'overflow-hidden rounded-xl border border-slate-200 bg-slate-50 shadow-sm shadow-slate-200/50']) }} data-chart-panel>
+<div {{ $attributes->merge(['class' => 'overflow-hidden rounded-card border border-line bg-surface shadow-surface']) }} data-chart-panel>
     @if ($title || isset($actions))
-        <div class="flex items-center justify-between gap-4 px-4 py-2.5">
+        <div class="flex items-center justify-between gap-4 px-4 py-3">
             <div class="flex min-w-0 items-center gap-2 text-sm">
                 @if ($icon)
-                    <iconify-icon icon="{{ $icon }}" class="text-slate-400"></iconify-icon>
+                    <iconify-icon icon="{{ $icon }}" class="text-fg-subtle"></iconify-icon>
                 @endif
                 @if ($title)
-                    <h3 class="truncate font-medium text-slate-900">{{ $title }}</h3>
+                    <h3 class="truncate font-medium text-fg">{{ $title }}</h3>
                 @endif
                 @if ($subtitle)
-                    <span class="truncate text-slate-500">{{ $subtitle }}</span>
+                    <span class="truncate font-mono text-xs text-fg-subtle">{{ $subtitle }}</span>
                 @endif
             </div>
             @isset($actions)
@@ -32,14 +32,14 @@
     @endif
     {{-- Charts inside a panel share its border, so their own frame is dropped and the 1px gaps become dividers. --}}
     <div @class([
-        'grid gap-px bg-slate-200 *:rounded-none *:border-0 *:shadow-none',
+        'grid gap-px bg-line *:rounded-none *:border-0 *:shadow-none',
         $grid,
-        'border-t border-slate-200' => $title || isset($actions),
-        'border-b border-slate-200' => isset($footer),
+        'border-t border-line' => $title || isset($actions),
+        'border-b border-line' => isset($footer),
     ])>
         {{ $slot }}
     </div>
     @isset($footer)
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2.5 text-xs text-slate-500">{{ $footer }}</div>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-1 bg-subtle/50 px-4 py-2.5 font-mono text-2xs text-fg-subtle">{{ $footer }}</div>
     @endisset
 </div>
