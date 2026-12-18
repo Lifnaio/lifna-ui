@@ -1,5 +1,6 @@
 {{-- Put this first in <head>: it sets data-theme before the first paint so a dark page never flashes white. --}}
-<script>
+{{-- Apps with a strict CSP set Vite::useCspNonce(); the inline script then carries that nonce so it is allowed to run. --}}
+<script @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
     (function() {
         var media = window.matchMedia('(prefers-color-scheme: dark)');
         var apply = function() {

@@ -8,7 +8,7 @@
     @endforeach
 </div>
 @once
-    <script>
+    <script @if (\Illuminate\Support\Facades\Vite::cspNonce()) nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}" @endif>
         (function() {
             var sync = function() {
                 var mode = document.documentElement.dataset.themePreference || 'system';

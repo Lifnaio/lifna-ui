@@ -111,3 +111,14 @@ test('theme script and toggle work together through lifnaSetTheme', function ():
 test('kbd renders its key', function (): void {
     expect(Blade::render('<x-lifna::kbd>⌘K</x-lifna::kbd>'))->toContain('<kbd')->toContain('⌘K');
 });
+
+test('theme scripts carry the CSP nonce when the app sets one', function (): void {
+    Illuminate\Support\Facades\Vite::useCspNonce('abc123');
+
+    expect(Blade::render('<x-lifna::theme-script />'))->toContain('<script  nonce="abc123"');
+    expect(Blade::render('<x-lifna::theme-toggle />'))->toContain('nonce="abc123"');
+});
+
+test('theme scripts have no nonce attribute without a CSP nonce', function (): void {
+    expect(Blade::render('<x-lifna::theme-script />'))->not->toContain('nonce=');
+});
