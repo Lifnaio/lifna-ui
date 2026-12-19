@@ -20,7 +20,7 @@ Lifna is a developer platform people trust with production. The interface should
 
 Status is never colour alone: pair it with a word (badges, alerts, meters) or a shape (pending is a hollow ring, warnings carry "!", later chart lines are dashed). Links are underlined.
 
-Each tone has a role per use: `DEFAULT` for dots, rings and chart marks (3:1), `-fg` for text (4.5:1), `-soft` and `-line` for tints, and `-solid` with `-on` for filled buttons (4.5:1). Never put white on a tone by hand: use its `-on`.
+Each tone has a role per use: `DEFAULT` for dots, rings and chart marks (3:1), `-fg` for text (4.5:1), `-soft` and `-line` for tints, and `-solid` with `-on` for filled buttons (4.5:1). Never put white on a tone by hand: use its `-on`. Hover and pressed states have their own tokens (`-solid-hover`, `-solid-active`, `-soft-active`, `ink-hover`, `ink-active`, `subtle-active`); never fade a filled control with opacity, which lets the surface through and can drop its text below 4.5:1.
 
 ## 3. Two voices of type
 

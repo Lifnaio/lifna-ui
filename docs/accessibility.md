@@ -2,21 +2,21 @@
 
 Target: WCAG 2.2 level AA. The components handle what they can, so apps get it by default. Passing the automated checks below is not proof of compliance: it means no known failures in what the tools can see. Each app still needs its own review with real assistive technology.
 
-Last assessed: 18 December 2026, v0.2.0 candidate (lifna-ui PR 6).
+Last assessed: 19 December 2026, v0.2.0 candidate (lifna-ui PR 6).
 
 ## What the components do for you
 
 | Area | Built in |
 | --- | --- |
-| Contrast (1.4.3, 1.4.11) | Every text pairing used by a component reaches 4.5:1 and every boundary or graphic that identifies a control or a state reaches 3:1, in both themes. `npm test` computes each pairing from `tokens.json`, so a token change that breaks one fails CI. Filled buttons use `-solid` with `-on`, never white chosen by hand |
+| Contrast (1.4.3, 1.4.11) | Every text pairing used by a component reaches 4.5:1 and every boundary or graphic that identifies a control or a state reaches 3:1, in both themes. `npm test` computes each pairing from `tokens.json`, so a token change that breaks one fails CI. Filled buttons use `-solid` with `-on`, never white chosen by hand. Hover and pressed states have their own tokens instead of opacity, and a browser test measures every interactive element's rendered text in its default, hover, pressed and focused states |
 | Not colour alone (1.4.1) | Badges, alerts, meters, timeline steps and approvals say their state in words. Links are underlined. Chart series differ by dash or stacking order as well as colour; warnings carry "!" |
-| Keyboard (2.1.1, 2.1.2) | Menus follow the WAI-ARIA menu button pattern (arrows, Home/End, type-ahead, Escape, Tab closes). Dialogs and drawers are native modal `<dialog>`s: focus moves in, Tab wraps inside, Escape closes, focus returns to the opener. Confirmations start on Cancel. The command palette is a combobox. Charts read point by point with the arrow keys. Tooltips show on focus and Escape hides them. No traps |
+| Keyboard (2.1.1, 2.1.2) | Menus follow the WAI-ARIA menu button pattern (arrows, Home/End, type-ahead, Escape, Tab closes). Disabled items are skipped and can't be activated by mouse, keyboard, script or synthetic events, even when the app has its own handler on them. A menu that is empty or only has disabled items still opens, takes focus, says so and closes from the keyboard. Dialogs and drawers are native modal `<dialog>`s: focus moves in, Tab wraps inside the top dialog, Escape closes one layer at a time, and focus returns to the opener, or to the dialog underneath, or to `<main>` if the opener is gone. If the focused element is removed from a menu or dialog, focus moves to a neighbour instead of dropping to the page. Confirmations start on Cancel. The command palette is a combobox. Charts read point by point with the arrow keys. Tooltips show on focus and Escape hides them. No traps |
 | Focus visible and not obscured (2.4.7, 2.4.11) | A 2px accent ring with offset on every control, 3:1 against both themes. `scroll-margin` keeps a focused element clear of sticky headers and footers |
 | Bypass blocks (2.4.1) | `.lifna-skip-link` style for a "Skip to content" link |
 | Names, roles, values (4.1.2) | Icon-only buttons require `label`. Toggle buttons expose `aria-pressed`, toggles are `role="switch"`, menus `menu`/`menuitem`, meters `meter`, progress `progressbar`, the current nav item and breadcrumb `aria-current` |
 | Labels and errors (1.3.1, 3.3.1, 3.3.2) | `hint` and `error` on fields render the text and link it with `aria-describedby`; errors set `aria-invalid` and carry an icon and words. Required and optional are said in text |
 | Structure (1.3.1, 2.4.6) | Landmarks, breadcrumbs as an ordered list, tables with captions and column headers, headings with a `level` prop so they fit any page outline |
-| Status messages (4.1.3) | Toasts and live alerts announce through a polite live region (`window.lifnaAnnounce`); auto-dismiss pauses on hover and focus |
+| Status messages (4.1.3), timing (2.2.1) | Toasts are announced through live regions that already exist (polite for success, assertive for errors), which screen readers pick up more reliably than a newly inserted `role="status"`. Success toasts leave after six seconds on one timer that pauses while hovered, focused or the tab is hidden; errors stay until dismissed. Dismissing a focused toast moves focus to the next one or to `<main>` |
 | Target size (2.5.8) | Everything you can press is at least 24×24px; fields are 40px tall on phones |
 | Reflow and zoom (1.4.4, 1.4.10) | No sideways scrolling at 320px (400% zoom). Breakpoints are in `em`, so doubling the browser's text size steps the layout down instead of overflowing. Font sizes are in rem. Tables can turn into labelled lists on phones. Page titles wrap; actions move under the title rather than crush it |
 | Text spacing (1.4.12) | Content survives the WCAG text-spacing overrides without clipping |
@@ -39,11 +39,16 @@ Last assessed: 18 December 2026, v0.2.0 candidate (lifna-ui PR 6).
 | Check | Tool | Where |
 | --- | --- | --- |
 | Contrast of every token pairing, token roles, no raw palette classes or px font sizes in components | Node test runner | `tests/js/tokens.test.mjs` |
-| Rendered markup and ARIA wiring for every component | Pest + Testbench | `tests/Feature/` (64 tests) |
+| Every token pairing including hover, pressed and soft-pressed states | Node test runner | `tests/js/tokens.test.mjs` |
+| Rendered markup and ARIA wiring for every component | Pest + Testbench | `tests/Feature/` (68 tests) |
+| Rendered contrast of every interactive element in default, hover, pressed and focused states, both themes | Playwright (Chromium DevTools protocol) | `tests/browser/states.spec.mjs` |
+| Disabled menu items (mouse, keyboard, script, app handlers), empty and all-disabled menus, nested dialogs, palette over a dialog, palette with no results, focus recovery after removal, toast timing and announcements | Playwright | `tests/browser/interaction.spec.mjs` |
 | axe-core (WCAG 2.0–2.2 A/AA and best practice) on every showcase view in light and dark, at phone width, and with menus, dialogs and the palette open | Playwright + axe-core 4.14 | `tests/browser/a11y.spec.mjs` |
 | Keyboard: skip link, menus, dialog focus trap and return, confirm starts on Cancel, palette, mobile drawer, chart arrows, tooltips, visible focus on every control | Playwright | `tests/browser/keyboard.spec.mjs` |
 | No overflow at 320, 390 and 768px; text spacing; 200% zoom; 200% browser text size; 24px targets; reduced motion; theme follow, persist and no flash | Playwright | `tests/browser/layout.spec.mjs` |
 | Visual regression of six representative pages in both themes | Playwright screenshots | `tests/browser/visual.spec.mjs` |
+
+CI runs the axe, keyboard, layout and interaction suites in Chromium, Firefox and WebKit. The state-contrast test and visual comparison run in Chromium. A VoiceOver smoke test (`tests/browser/voiceover.spec.mjs`, Guidepup) runs on a macOS runner in a separate workflow and prints what VoiceOver said.
 
 ## Manual assessment, 18 December 2026
 
