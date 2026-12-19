@@ -141,8 +141,8 @@ Every component renders semantic HTML, works with the keyboard and has a visible
 | `<x-lifna::stats>` | One strip of headline figures · `items` `[['label', 'value', 'delta', 'trend' up/down, 'good', 'hint']]` |
 | `<x-lifna::chart>` | `type` line, bar (stacked) · `series` `[['label', 'values', 'tone']]`, tones ink, accent, grey, faint, info, success, warning, danger · `labels`, `title`, `level`, `value`, `stats`, `totals`, `max`, `format`, `height`, `description`, `wide`. Arrow keys read it point by point; a hidden table carries the data; lines after the first are dashed |
 | `<x-lifna::chart-panel>` | Joins charts into one bordered panel · `title`, `subtitle`, `icon`, `columns` · `actions`, `footer` slots |
-| `<x-lifna::service-health>` | Compact health list for shared hosting · `items` `[['name', 'icon', 'status', 'state', 'detail', 'note', 'href']]` |
-| `<x-lifna::pod-map>` | Dedicated hosting: each server with usage, its sites, their environments and the services they share · `servers` (see the component's header) |
+| `<x-lifna::health-summary>` | Compact health list, attention first · `items` `[['name', 'icon', 'status', 'state', 'detail', 'note', 'href']]`, `title`, `attention` (statuses that count), `healthyLabel`, `attentionLabel` (`:count`), `reviewLabel`, `level` |
+| `<x-lifna::resource-tree>` | Any three-level inventory (groups → items → children, plus resources the children share), with status and usage bars · `groups` (see the component's header), `level`, `warnAt`, `dangerAt`. Every list label comes from the data |
 | `<x-lifna::usage-meter>` | `role="meter"` with "Near limit"/"At limit" in words · `label`, `used`, `quota`, `unit`, `decimals`, `segments` |
 | `<x-lifna::progress>` | `label`, `value` (none = indeterminate), `max`, `showValue`, `tone` |
 | `<x-lifna::code-block>` | `filename`, `language`, `id`, `copy`, `maxHeight` |
@@ -160,14 +160,14 @@ Every component renders semantic HTML, works with the keyboard and has a visible
 | `<x-lifna::empty-state>`, `<x-lifna::skeleton>` | `icon`, `title`, `description`, `level` · `action` slot · skeleton `label` |
 | `<x-lifna::card>` | `title`, `subtitle`, `level`, `padding`, `tone` · `actions` slot. Only for real objects |
 
-**Pilot workspace**
+**Work and conversation**
 
 | Component | Key props |
 | --- | --- |
-| `<x-lifna::task-group>`, `<x-lifna::task-item>` | Collapsible group · `title`, `count`, `open` · item `href`, `title`, `status`, `state`, `meta`, `time`, `active`, `unread` |
-| `<x-lifna::message>` | `author`, `role` person, agent, system, `time`, `initials` |
-| `<x-lifna::timeline>`, `<x-lifna::timeline-item>` | Ordered steps · `label` · `title`, `status` done, current, pending, failed, warning, skipped, `time`, `last` |
-| `<x-lifna::approval>` | Bound to one revision · `title`, `revision`, `status` pending, approved, changes, stale, `by`, `level` · `actions` slot |
+| `<x-lifna::task-group>`, `<x-lifna::task-item>` | Collapsible group · `title`, `count`, `open` · item `href`, `title`, `status`, `state`, `states` (add or rename states: `['key' => ['label', 'tone']]`), `meta`, `time`, `active`, `unread` |
+| `<x-lifna::message>` | `author`, `role` person, assistant, system, `time`, `initials`, `icon` · `avatar` slot for any image or brand mark |
+| `<x-lifna::timeline>`, `<x-lifna::timeline-item>` | Ordered steps · `label` · `title`, `status` done, current, pending, failed, warning, skipped, `label` (spoken status), `time`, `last` |
+| `<x-lifna::approval-panel>` | Shows a decision the app supplies; owns no approval logic · `title`, `status` pending, approved, changes, stale or your own via `states`, `by`, `subject`, `subjectLabel`, `description`, `level` · `actions` slot |
 | `<x-lifna::side-panel>` | Contextual panel · `title`, `id` |
 | `<x-lifna::theme-script>`, `<x-lifna::theme-toggle>` | Light, dark or system theme, remembered per browser, no flash, follows the OS live in system mode |
 

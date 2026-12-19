@@ -1,34 +1,42 @@
 @props([
-    'title' => 'Service health',
-    // [['name' => 'Website', 'icon' => 'lucide:globe', 'status' => 'success', 'state' => 'Up', 'detail' => '182 ms · acme.shop', 'note' => 'Shown when it needs attention', 'href' => null], …]
+    'title' => 'Health',
+    // [['name' => 'Website', 'icon' => 'lucide:globe', 'status' => 'success', 'state' => 'Up', 'detail' => '182 ms', 'note' => 'Shown when it needs attention', 'href' => null], …]
     'items' => [],
     'level' => 2,
+    'attention' => ['warning', 'danger'], // statuses that count as needing attention
+    'healthyLabel' => 'Everything is working',
+    'attentionLabel' => null, // e.g. ':count need attention'; :count is replaced
+    'reviewLabel' => 'Review', // link text for a note's href
 ])
 @php
     $dot = ['success' => 'bg-success', 'warning' => 'bg-warning', 'danger' => 'bg-danger', 'running' => 'bg-accent', 'neutral' => 'bg-fg-subtle', 'pending' => 'border-[1.5px] border-fg-subtle'];
     $text = ['success' => 'text-success-fg', 'warning' => 'text-warning-fg', 'danger' => 'text-danger-fg', 'running' => 'text-accent-fg', 'neutral' => 'text-fg-muted', 'pending' => 'text-fg-muted'];
     $soft = ['warning' => 'bg-warning-soft', 'danger' => 'bg-danger-soft'];
-    $attention = array_values(array_filter($items, fn ($i) => in_array($i['status'] ?? '', ['warning', 'danger'], true)));
+    $flagged = array_values(array_filter($items, fn ($i) => in_array($i['status'] ?? '', $attention, true)));
     $h = 'h' . max(2, min(6, (int) $level));
+    $count = count($flagged);
+    $attentionText = $attentionLabel !== null
+        ? str_replace(':count', (string) $count, $attentionLabel)
+        : $count . ' ' . ($count === 1 ? 'needs' : 'need') . ' attention';
     $id = 'health-' . substr(md5($title . json_encode($items)), 0, 6);
 @endphp
-{{-- Shared hosting: what a site owner needs to know, in their terms, without servers or containers. --}}
-<section aria-labelledby="{{ $id }}" {{ $attributes->merge(['class' => 'overflow-hidden rounded-card border border-line bg-surface shadow-surface']) }} data-service-health>
+{{-- A compact health list: each thing someone depends on, its state in words, and what needs attention first. --}}
+<section aria-labelledby="{{ $id }}" {{ $attributes->merge(['class' => 'overflow-hidden rounded-card border border-line bg-surface shadow-surface']) }} data-health-summary>
     <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-line px-4 py-3">
         <{{ $h }} id="{{ $id }}" class="text-sm font-semibold text-fg">{{ $title }}</{{ $h }}>
-        @if ($attention)
-            <span class="flex items-center gap-1.5 text-sm text-warning-fg"><iconify-icon icon="lucide:triangle-alert" aria-hidden="true"></iconify-icon>{{ count($attention) }} {{ count($attention) === 1 ? 'needs' : 'need' }} attention</span>
+        @if ($flagged)
+            <span class="flex items-center gap-1.5 text-sm text-warning-fg"><iconify-icon icon="lucide:triangle-alert" aria-hidden="true"></iconify-icon>{{ $attentionText }}</span>
         @else
-            <span class="flex items-center gap-1.5 text-sm text-success-fg"><iconify-icon icon="lucide:circle-check" aria-hidden="true"></iconify-icon>Everything is working</span>
+            <span class="flex items-center gap-1.5 text-sm text-success-fg"><iconify-icon icon="lucide:circle-check" aria-hidden="true"></iconify-icon>{{ $healthyLabel }}</span>
         @endif
     </div>
-    @foreach ($attention as $a)
+    @foreach ($flagged as $a)
         @if (!empty($a['note']))
-            <div class="flex items-start gap-3 border-b border-line {{ $soft[$a['status']] }} px-4 py-2.5 text-sm">
-                <span class="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full {{ $dot[$a['status']] }}" aria-hidden="true"></span>
+            <div class="flex items-start gap-3 border-b border-line {{ $soft[$a['status']] ?? 'bg-subtle' }} px-4 py-2.5 text-sm">
+                <span class="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full {{ $dot[$a['status']] ?? $dot['neutral'] }}" aria-hidden="true"></span>
                 <p class="min-w-0 flex-1 text-fg"><span class="font-medium">{{ $a['name'] }}:</span> <span class="text-fg-muted">{{ $a['note'] }}</span></p>
                 @if (!empty($a['href']))
-                    <a href="{{ $a['href'] }}" class="flex-shrink-0 text-sm font-medium text-fg underline decoration-fg/30 underline-offset-[3px] hover:decoration-current">Review</a>
+                    <a href="{{ $a['href'] }}" class="flex-shrink-0 text-sm font-medium text-fg underline decoration-fg/30 underline-offset-[3px] hover:decoration-current">{{ $reviewLabel }}<span class="sr-only">: {{ $a['name'] }}</span></a>
                 @endif
             </div>
         @endif

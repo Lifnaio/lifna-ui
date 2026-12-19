@@ -1,6 +1,7 @@
 @props([
     'title',
     'status' => 'pending', // done | current | pending | failed | warning | skipped
+    'label' => null, // spoken status word, overriding the default for the status, e.g. "Passed"
     'time' => null,
     'last' => false,
 ])
@@ -14,6 +15,7 @@
         'skipped' => ['lucide:minus', 'border border-line-control bg-subtle text-fg-muted', 'Skipped'],
     ];
     [$glyph, $cls, $word] = $marks[$status] ?? $marks['pending'];
+    $word = $label ?? $word;
 @endphp
 <li {{ $attributes->merge(['class' => 'relative flex gap-3 pb-5 last:pb-0']) }} @if ($status === 'current') aria-current="step" @endif>
     @unless ($last)

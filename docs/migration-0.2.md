@@ -22,7 +22,7 @@ Then `composer update lifnaio/lifna-ui`, `npm install` and rebuild your CSS. Fut
 
 | Was | Now | What to do |
 | --- | --- | --- |
-| `<x-lifna::topology>` | Removed | Use `<x-lifna::service-health>` for shared hosting or `<x-lifna::pod-map>` for dedicated servers. Both follow Lifna's real Pod → site → environment model |
+| `<x-lifna::topology>` | Removed | Use `<x-lifna::health-summary>` for a flat health list or `<x-lifna::resource-tree>` for nested resources. Both take generic data and labels |
 | `<x-lifna::logo product="Pilot">` drew an ink L with a violet dot | Draws the product icon tile and the lowercase wordmark | Pass the product key: `cloud`, `pilot` or `energy`. Display names such as `"Pilot"` and `"Lifna Cloud"` still work. Remove any custom dot or L mark |
 | `<x-lifna::confirm-modal>` was a `div` overlay | A native `<dialog role="alertdialog">` that starts on Cancel | `openConfirmModal(id)` still works. Remove any CSS or JS that toggled `hidden` on the old overlay |
 | `<x-lifna::toast>` used an inline `onclick` | Dismiss is handled by the shared behaviours script | Nothing, unless you copied its markup: use `data-toast-dismiss` |

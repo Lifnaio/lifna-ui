@@ -37,7 +37,8 @@
                     <p>Discounted baskets are a penny out at checkout when a percentage voucher meets a fixed shipping discount. Can you find out why and fix it?</p>
                 </x-lifna::message>
 
-                <x-lifna::message author="Lifna Pilot" role="agent" time="10:44">
+                <x-lifna::message author="Lifna Pilot" role="assistant" time="10:44">
+                    <x-slot:avatar><x-lifna::product-icon product="pilot" size="lg" /></x-slot:avatar>
                     <p>Found it. <code class="rounded bg-subtle px-1 font-mono text-[0.8125rem]">OrderTotal::apply()</code> rounds each adjustment before summing, so two half-pennies become a whole one. Here's the plan:</p>
                     <div class="rounded-card border border-line bg-surface p-4">
                         <x-lifna::timeline label="Implementation plan">
@@ -55,16 +56,16 @@
 +    return round($total, 2, PHP_ROUND_HALF_EVEN);</x-lifna::code-block>
                 </x-lifna::message>
 
-                <x-lifna::approval title="Open the pull request and deploy to staging" revision="a3f9e21" status="pending">
+                <x-lifna::approval-panel title="Open the pull request and deploy to staging" subject="a3f9e21" subjectLabel="For revision" description="New commits will need a fresh approval." status="pending">
                     1 file changed, 3 additions, 2 deletions. Tests passed. Nothing goes to production without a separate approval.
                     <x-slot:actions>
                         <x-lifna::button icon="lucide:check" type="button">Approve</x-lifna::button>
                         <x-lifna::button variant="secondary" icon="lucide:message-square" type="button">Request changes</x-lifna::button>
                         <x-lifna::button variant="ghost" type="button" class="sm:ml-auto">View diff</x-lifna::button>
                     </x-slot:actions>
-                </x-lifna::approval>
+                </x-lifna::approval-panel>
 
-                <x-lifna::approval title="Deploy PIL-470 to production" revision="e0d2c19" status="stale" by="approved by Sam Reyes yesterday" />
+                <x-lifna::approval-panel title="Deploy PIL-470 to production" subject="e0d2c19" subjectLabel="For revision" description="New commits arrived after it was approved, so it needs a fresh look." status="stale" by="approved by Sam Reyes yesterday" />
 
                 <form class="bottom-0 [@media(min-height:40em)]:sticky -mx-4 border-t border-line bg-canvas px-4 py-3 md:mx-0 md:rounded-card md:border md:bg-surface md:shadow-surface focus-within:ring-2 focus-within:ring-accent" aria-label="Reply to Pilot">
                     <label for="reply" class="sr-only">Message Pilot</label>

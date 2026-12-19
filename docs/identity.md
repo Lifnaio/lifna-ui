@@ -54,7 +54,7 @@ Each group is a `<x-lifna::settings-section>`: what it does on the left, control
 
 ## 8. Infrastructure and charts
 
-- Infrastructure follows how Lifna actually runs, not a generic diagram. Shared hosting gets `<x-lifna::service-health>`: one compact list of the services a site depends on, each with its state in words. Dedicated hosting gets `<x-lifna::pod-map>`: the server (Pod) with its usage, the sites on it, each site's environments (one container each) and the database and cache the environments share.
+- Infrastructure views stay plain: `<x-lifna::health-summary>` is one compact list of the things someone depends on, each with its state in words; `<x-lifna::resource-tree>` draws a nested inventory as nested lists, with usage as thin bars. The app supplies every name and label, so neither knows what a server, site or environment is.
 - Charts are quiet: ink or grey series, thin lines, a max and zero on the axis with units, faint gridlines. Colour goes to the one series that matters or to errors. Titles say the unit ("Response time, milliseconds"), totals in the legend add up to the headline, series differ by more than colour (dashes, stacking order, legend order), and every chart has a data table for screen readers and can be read point by point with the arrow keys.
 
 ## 9. States are designed, not defaulted
