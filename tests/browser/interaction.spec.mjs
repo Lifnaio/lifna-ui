@@ -219,7 +219,7 @@ test.describe('the shared script leaves other code alone', () => {
     test.beforeEach(async ({ page }) => {
         await open(page, 'components');
         await page.evaluate(() => {
-            document.querySelector('main').insertAdjacentHTML('beforeend', `
+            document.getElementById('main').insertAdjacentHTML('beforeend', `
                 <button type="button" id="app-open">Open app dialog</button>
                 <dialog id="app-dialog"><button type="button" id="app-inside">Inside</button></dialog>
                 <div role="menu" id="app-menu"><button role="menuitem" aria-disabled="true" id="app-item">App item</button></div>
