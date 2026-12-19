@@ -17,7 +17,7 @@
     $glyph = ['danger' => ['lucide:triangle-alert', 'bg-danger-soft text-danger-fg'], 'warning' => ['lucide:circle-alert', 'bg-warning-soft text-warning-fg']][$confirmTone] ?? null;
 @endphp
 {{-- Opened with openConfirmModal(id) or any element with data-lifna-open="{{ $id }}". Focus starts on Cancel, the safe choice. --}}
-<dialog id="{{ $id }}" aria-labelledby="{{ $id }}-title" aria-describedby="{{ $id }}-message" role="alertdialog"
+<dialog id="{{ $id }}" data-lifna-dialog aria-labelledby="{{ $id }}-title" aria-describedby="{{ $id }}-message" role="alertdialog"
     class="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-card border border-line bg-surface p-0 text-fg shadow-overlay backdrop:bg-black/40 dark:backdrop:bg-black/60">
     <div class="flex items-start gap-3 p-5">
         @if ($glyph)

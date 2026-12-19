@@ -66,6 +66,10 @@ Done with Playwright 1.63's headless Chromium on Linux, using the showcase.
 | Light and dark side by side for every component | Reviewed in the showcase compare mode. No pairing below the targets |
 | Long content (long project names, branches, commit messages) | Wraps without overflow in headers, tables, task lists and the pod map |
 
+## Living alongside other code
+
+The shared script (`behaviours.blade.php`) only acts on markup this package rendered: dialogs with `data-lifna-dialog`, menus with `data-lifna-menu`, items with `data-lifna-item`, and the palette with `data-lifna-command`. An app's own `<dialog>`, `role="menu"` widget or third-party component is never closed, refocused, wrapped or blocked by it. A key the app has already handled (`event.preventDefault()`) is left alone, so an app that owns ⌘K wins, and `:shortcut="false"` turns the palette's shortcut off entirely. The script defines `lifnaOpenDialog` and `lifnaAnnounce`, and keeps the v0.1 name `openConfirmModal` only when the app hasn't defined its own. `tests/browser/interaction.spec.mjs` checks each of these.
+
 ## Not verified, and known limitations
 
 - **Screen readers.** VoiceOver on macOS is covered by a smoke test (`tests/browser/voiceover.spec.mjs`, run by `.github/workflows/voiceover.yml` on a macOS 15 runner through Guidepup, in Playwright's WebKit). It checks the skip link, a menu button and its items ("menu pop-up button", "menu item"), a dialog's name and first field, an error toast announced without moving focus, chart points read with the arrow keys, and the command palette's field and result count. It found one real bug: the live region was created on first use, and VoiceOver ignored it, so both regions now exist from page load. The palette check needed one retry on the first passing run, so treat it as slightly timing-sensitive. The test asserts on phrases, not full output, and can't judge whether the speech is pleasant or well ordered. VoiceOver on iOS, NVDA, JAWS and TalkBack have not been tried; iOS VoiceOver can't be automated and needs a person with a device.

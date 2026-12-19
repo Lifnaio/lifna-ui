@@ -100,7 +100,7 @@ Every component renders semantic HTML, works with the keyboard and has a visible
 | `<x-lifna::button>` | `variant` primary (ink), secondary, ghost, accent, danger, warning · `size` sm, md, lg · `icon`, `iconRight`, `href`, `type` · `label` (required for icon-only; becomes the accessible name) · `pressed` (toggle button) · `loading`, `loadingLabel` |
 | `<x-lifna::link>` | Underlined, so it doesn't rely on colour · `href`, `external` (new tab, and says so), `subtle` (ink) |
 | `<x-lifna::dropdown>`, `-item`, `-separator` | Menu button (WAI-ARIA pattern: arrows, Home/End, type-ahead, Escape returns focus) · `id`, `label` or `ariaLabel`, `icon`, `align`, `variant` · item `href`, `icon`, `danger`, `disabled`, `checked`, `meta` |
-| `<x-lifna::command-palette>` | ⌘K/Ctrl K combobox · `items` `[['label', 'href', 'group', 'icon', 'hint', 'shortcut']]`. Open with `data-lifna-open="lifna-command"` |
+| `<x-lifna::command-palette>` | ⌘K/Ctrl K combobox · `items` `[['label', 'href', 'group', 'icon', 'hint', 'shortcut']]`, `placeholder`, `label`, `resultLabel`/`resultsLabel` (`:count`), `moveHint`, `openHint`, `shortcut` (false if the app owns ⌘K). Open with `data-lifna-open="lifna-command"` |
 | `<x-lifna::page-header>` | `title`, `subtitle`, `icon`, `breadcrumbs` (an `<ol>`; the last crumb can be a dropdown with `items`) · `meta`, `actions` slots |
 | `<x-lifna::tabs>`, `<x-lifna::tab>` | Section tabs; scroll sideways on phones and keep the active one in view · `href`, `active`, `icon`, `count`, `countLabel` |
 | `<x-lifna::nav-section>`, `<x-lifna::nav-item>` | Sidebar navigation; the active item gets the accent rail · `title` · `href`, `icon`, `active`, `count`, `countLabel`, `shortcut` |
