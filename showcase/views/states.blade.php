@@ -23,6 +23,19 @@
             </div>
         </x-sc::example>
 
+        <x-sc::example title="Not yet known" description="Health only reads as working when every item has reported healthy. Before that it says it's waiting, and with nothing to report it says so rather than guessing. Apps can also pass their own verdict.">
+            <x-slot:code>@verbatim<x-lifna::health-summary title="Store services" :items="$items" />
+<x-lifna::health-summary title="Store services" :items="$items" summary="unknown" />@endverbatim</x-slot:code>
+            <div class="grid gap-4 lg:grid-cols-2">
+                <x-lifna::health-summary title="Store services" :level="3" :items="[
+                    ['name' => 'Checkout', 'icon' => 'lucide:shopping-cart', 'status' => 'success', 'state' => 'Working'],
+                    ['name' => 'Stock sync', 'icon' => 'lucide:refresh-cw', 'status' => 'pending', 'state' => 'Checking'],
+                    ['name' => 'Reviews', 'icon' => 'lucide:star'],
+                ]" />
+                <x-lifna::health-summary title="New store" :level="3" :items="[]" />
+            </div>
+        </x-sc::example>
+
         <x-sc::example title="Success and error" description="A toast for things that happened elsewhere; an inline alert for things on this page. Success toasts leave after six seconds, paused while hovered, focused or the tab is hidden. Errors stay until dismissed and are announced straight away.">
             <div class="grid gap-4 md:grid-cols-2">
                 <div class="space-y-2">
