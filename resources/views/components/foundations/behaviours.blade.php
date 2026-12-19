@@ -163,26 +163,49 @@
                 pop.style.right = 'auto';
                 pop.style.bottom = 'auto';
                 pop.style.width = w + 'px';
+                pop._lifnaWidth = natural.width;
                 pop._lifnaAnchor = anchorEl;
                 pop._lifnaCssMax = cssMax;
                 if (floating.indexOf(pop) === -1) floating.push(pop);
                 reposition(pop);
             };
+            // The part of the page people can actually see: the visual viewport shrinks for a phone's on-screen keyboard
+            // and pinch zoom, while window.innerHeight doesn't.
+            var visibleArea = function() {
+                var v = window.visualViewport;
+                return v ? { left: v.offsetLeft, top: v.offsetTop, right: v.offsetLeft + v.width, bottom: v.offsetTop + v.height }
+                    : { left: 0, top: 0, right: doc.documentElement.clientWidth, bottom: window.innerHeight };
+            };
+            // The trigger's rectangle clipped by every scrolling or clipping ancestor and the viewport; null when none of it shows.
+            var shownRect = function(el) {
+                var r = el.getBoundingClientRect(), box = { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, area = visibleArea();
+                for (var p = el.parentElement; p && p !== doc.body && p !== doc.documentElement; p = p.parentElement) {
+                    if (getComputedStyle(p).overflow === 'visible') continue;
+                    var c = p.getBoundingClientRect();
+                    box = { left: Math.max(box.left, c.left), top: Math.max(box.top, c.top), right: Math.min(box.right, c.right), bottom: Math.min(box.bottom, c.bottom) };
+                }
+                box = { left: Math.max(box.left, area.left), top: Math.max(box.top, area.top), right: Math.min(box.right, area.right), bottom: Math.min(box.bottom, area.bottom) };
+                return box.right > box.left && box.bottom > box.top ? r : null;
+            };
             var reposition = function(pop) {
-                var a = pop._lifnaAnchor.getBoundingClientRect();
-                var vw = doc.documentElement.clientWidth, vh = window.innerHeight, gap = 4, edge = 8;
-                var below = vh - a.bottom - gap - edge, above = a.top - gap - edge;
+                var a = shownRect(pop._lifnaAnchor);
+                // Scrolled out of sight: close rather than float over unrelated content, and keep the page where it is.
+                if (!a) { closePopup(pop); return; }
+                var area = visibleArea(), gap = 4, edge = 8;
+                var below = area.bottom - a.bottom - gap - edge, above = a.top - area.top - gap - edge, room = area.bottom - area.top - edge * 2;
                 pop.style.maxHeight = '';
                 var h = Math.min(pop.scrollHeight + 2, pop._lifnaCssMax);
                 var up = h > below && above > below;
-                pop.style.maxHeight = Math.max(96, Math.min(pop._lifnaCssMax, up ? above : below)) + 'px';
+                // On a tiny screen use whatever room the chosen side has, but never more than the screen itself.
+                pop.style.maxHeight = Math.max(0, Math.min(pop._lifnaCssMax, room, Math.max(Math.min(96, room), up ? above : below))) + 'px';
                 h = pop.getBoundingClientRect().height;
+                pop.style.width = Math.min(pop._lifnaWidth, area.right - area.left - edge * 2) + 'px';
                 var w = pop.getBoundingClientRect().width;
                 var end = pop.dataset.alignPreferred === 'end';
                 var left = end ? a.right - w : a.left;
-                if (left + w > vw - edge) left = vw - edge - w;
-                if (left < edge) left = edge;
+                left = Math.max(area.left + edge, Math.min(left, area.right - edge - w));
                 var top = up ? a.top - gap - h : a.bottom + gap;
+                top = Math.max(area.top + edge, Math.min(top, area.bottom - edge - h));
                 if (up) pop.setAttribute('data-side', 'top'); else pop.removeAttribute('data-side');
                 pop.style.left = left + 'px';
                 pop.style.top = top + 'px';
@@ -190,6 +213,14 @@
                 var r = pop.getBoundingClientRect();
                 if (Math.abs(r.left - left) > 0.5) pop.style.left = (2 * left - r.left) + 'px';
                 if (Math.abs(r.top - top) > 0.5) pop.style.top = (2 * top - r.top) + 'px';
+            };
+            var closePopup = function(pop) {
+                var root = pop.closest('[data-lifna-combobox]');
+                if (root) { cbClose(root, true); return; }
+                var btn = doc.querySelector('[aria-controls="' + pop.id + '"]');
+                var had = pop.contains(doc.activeElement);
+                if (btn) closeMenu(btn, false);
+                if (had && btn) btn.focus({ preventScroll: true });
             };
             var unfloat = function(pop) {
                 ['position', 'margin', 'right', 'bottom', 'width', 'left', 'top', 'maxHeight'].forEach(function(p) { pop.style[p] = ''; });
@@ -200,6 +231,10 @@
                 floating.forEach(reposition);
             };
             window.addEventListener('resize', refloat);
+            if (window.visualViewport) {
+                window.visualViewport.addEventListener('resize', refloat);
+                window.visualViewport.addEventListener('scroll', refloat);
+            }
             window.addEventListener('scroll', refloat, { capture: true, passive: true });
             var openMenu = function(button, focusLast) {
                 closeAllMenus(button);
@@ -596,31 +631,36 @@
 
                 // Escape closes only the uppermost overlay: an open listbox, then a visible tooltip, then an open menu,
                 // then the top dialog or drawer. Native dialogs would close on their own, so the key is consumed here.
+                // Overlays we don't own (an app's own modal or a third-party widget, even one opened above ours) keep
+                // their keys: we only act when focus is in our own layer, menu or tooltip, or nowhere at all.
+                var nowhere = el === doc.body || el === doc.documentElement;
+                var modalOf = el.closest && el.closest('dialog[open], [aria-modal="true"]');
+                var foreign = !!modalOf && !isOurDialog(modalOf) && !layers.some(function(l) { return l.el === modalOf; });
                 if (e.key === 'Escape') {
                     var cbRoot = el.closest && el.closest('[data-lifna-combobox]');
                     if (cbRoot && !cbParts(cbRoot).list.hidden) return; // the combobox handler below closes it
                     var tips = Array.prototype.filter.call(doc.querySelectorAll('[data-lifna-tooltip]:not([data-dismissed])'), function(t) {
                         var tip = t.querySelector('[role="tooltip"]');
-                        return (t.matches(':hover') || t.matches(':focus-within')) && tip && getComputedStyle(tip).visibility !== 'hidden' && getComputedStyle(tip).display !== 'none' && tip.getClientRects().length;
+                        return (t.contains(el) || (!foreign && t.matches(':hover'))) && (t.matches(':hover') || t.matches(':focus-within')) && tip && getComputedStyle(tip).display !== 'none' && tip.getClientRects().length;
                     });
                     if (tips.length) { e.preventDefault(); tips.forEach(function(t) { t.setAttribute('data-dismissed', ''); }); return; }
                     var openBtn = shownMenuButton();
-                    if (openBtn) { e.preventDefault(); closeMenu(openBtn, true); return; }
+                    if (openBtn && (nowhere || openBtn === el || menuFor(openBtn).contains(el))) { e.preventDefault(); closeMenu(openBtn, true); return; }
                     // A collapsed rail's label tooltip is a tooltip too.
-                    if (tip && !tip.hidden) { e.preventDefault(); hideTip(); return; }
+                    if (tip && !tip.hidden && !foreign) { e.preventDefault(); hideTip(); return; }
                     var layer = topLayer();
-                    if (layer) { e.preventDefault(); layer.close(true); return; }
+                    if (layer && (nowhere || layer.el.contains(el))) { e.preventDefault(); layer.close(true); return; }
                 }
 
                 // Native modal dialogs let Tab leave for the browser toolbar; wrap instead, as the APG dialog pattern expects.
                 if (e.key === 'Tab') {
                     var modal = topDialog();
-                    if (modal) {
+                    if (modal && (nowhere || modal.contains(el))) {
                         var stops = Array.prototype.filter.call(modal.querySelectorAll(focusable), function(n) { return n.getAttribute('tabindex') !== '-1' && (n.offsetParent !== null || n === doc.activeElement); });
                         if (stops.length) {
                             var first = stops[0], last = stops[stops.length - 1];
-                            if (e.shiftKey && (el === first || !modal.contains(el))) { e.preventDefault(); last.focus(); return; }
-                            if (!e.shiftKey && (el === last || !modal.contains(el))) { e.preventDefault(); first.focus(); return; }
+                            if (e.shiftKey && (el === first || nowhere)) { e.preventDefault(); last.focus(); return; }
+                            if (!e.shiftKey && (el === last || nowhere)) { e.preventDefault(); first.focus(); return; }
                         }
                     }
                 }
@@ -764,6 +804,9 @@
                     else { var sel = cbOptions(p.list, true).filter(function(o) { return o.getAttribute('aria-selected') === 'true'; })[0]; p.input.value = sel ? sel.dataset.label : ''; }
                     cbOptions(p.list, true).forEach(function(o) { o.hidden = false; });
                     p.list.querySelectorAll('[data-combobox-group]').forEach(function(g) { g.hidden = false; });
+                    // With every option back, "no matches" only stays when there really are no options.
+                    var empty = p.list.querySelector('[data-combobox-empty]');
+                    if (empty) empty.hidden = cbOptions(p.list, true).length > 0 || p.list.getAttribute('aria-busy') === 'true';
                 }
             };
             var cbChoose = function(root, option) {

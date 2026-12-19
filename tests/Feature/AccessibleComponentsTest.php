@@ -211,7 +211,7 @@ test('resource tree renders any three-level inventory with the labels it is give
 
     expect($html)
         ->toContain('eu-central-1')->toContain('Healthy')->toContain('aria-label="Projects in eu-central-1"')->toContain('storefront')
-        ->toContain('aria-label="Stages"')->toContain('2 replicas')->toContain('Shared by these stages')->toContain('aria-label="Up"')
+        ->toContain('aria-label="Stages"')->toContain('2 replicas')->toContain('Shared by these stages')->toMatch('/<\/iconify-icon>Up<\/span>/')
         ->toContain('38%')->toContain('<span class="font-mono">4 vCPU</span>')
         ->not->toContain('bg-danger" style="width: 91%');
 });

@@ -23,8 +23,10 @@
     'density' => 'comfortable', // comfortable | compact
 ])
 @php
-    $dot = ['success' => 'bg-success', 'warning' => 'bg-warning', 'danger' => 'bg-danger', 'running' => 'bg-accent', 'info' => 'bg-info', 'neutral' => 'bg-fg-subtle', 'pending' => 'border-[1.5px] border-fg-subtle'];
     $text = ['success' => 'text-success-fg', 'warning' => 'text-warning-fg', 'danger' => 'text-danger-fg', 'running' => 'text-accent-fg', 'info' => 'text-info-fg', 'neutral' => 'text-fg-muted', 'pending' => 'text-fg-muted'];
+    // Each status has its own shape as well as its colour, so healthy, idle, pending and the rest differ without colour.
+    $glyph = ['success' => 'lucide:circle-check', 'warning' => 'lucide:triangle-alert', 'danger' => 'lucide:circle-x', 'running' => 'lucide:circle-dot', 'info' => 'lucide:info', 'neutral' => 'lucide:circle-minus', 'pending' => 'lucide:circle-dashed'];
+    $mark = fn (string $s, string $extra = '') => '<iconify-icon icon="' . ($glyph[$s] ?? $glyph['neutral']) . '" class="flex-shrink-0 text-sm ' . ($text[$s] ?? 'text-fg-muted') . ' ' . $extra . '" aria-hidden="true"></iconify-icon>';
     $h = (int) max(2, min(5, (int) $level));
     // A meta entry is a string, or ['text', 'mono' => true] for a value people copy or compare.
     $metaText = fn ($m) => is_array($m) ? ($m[0] ?? $m['text'] ?? '') : $m;
@@ -68,7 +70,7 @@
                         </h{{ $h }}>
                         <p class="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-fg-muted">
                             @if (isset($group['status']) || isset($group['state']))
-                                <span class="flex items-center gap-1.5 font-medium {{ $text[$status] ?? '' }}"><span class="h-2 w-2 rounded-full {{ $dot[$status] ?? $dot['neutral'] }} forced-colors:bg-[CanvasText]" aria-hidden="true"></span>{{ $group['state'] ?? ucfirst($status) }}</span>
+                                <span class="flex items-center gap-1.5 font-medium {{ $text[$status] ?? '' }}">{!! $mark($status) !!}{{ $group['state'] ?? ucfirst($status) }}</span>
                             @endif
                             @foreach ((array) ($group['meta'] ?? []) as $m)
                                 <span @class(['font-mono' => $metaMono($m)])>{{ $metaText($m) }}</span>
@@ -120,7 +122,7 @@
                                                     $cardPad,
                                                     'transition-colors hover:border-line-control hover:bg-subtle active:bg-subtle-active' => $tag === 'a',
                                                 ])>
-                                                <span class="h-2 w-2 flex-shrink-0 rounded-full {{ $dot[$cs] ?? $dot['neutral'] }} forced-colors:bg-[CanvasText]" aria-hidden="true"></span>
+                                                {!! $mark($cs) !!}
                                                 <span class="min-w-0 flex-1">
                                                     <span class="flex items-baseline justify-between gap-2">
                                                         <span class="line-clamp-2 min-w-0 text-sm text-fg [overflow-wrap:anywhere]">{{ $child['name'] }}<span class="sr-only">, {{ $child['state'] ?? ucfirst($cs) }}</span></span>
@@ -154,11 +156,11 @@
                                             <iconify-icon icon="{{ $res['icon'] ?? 'lucide:box' }}" class="flex-shrink-0 text-fg-muted" aria-hidden="true"></iconify-icon>
                                             <span class="min-w-0 flex-1 truncate text-fg">{{ $res['name'] }}</span>
                                             @if (!empty($res['meta']))<span class="font-mono text-xs text-fg-muted">{{ $res['meta'] }}</span>@endif
-                                            @if (in_array($rs, ['success', 'neutral'], true))
-                                                <span class="h-2 w-2 flex-shrink-0 rounded-full {{ $dot[$rs] ?? $dot['neutral'] }} forced-colors:bg-[CanvasText]" role="img" aria-label="{{ $res['state'] ?? ucfirst($rs) }}"></span>
+                                            @if (in_array($rs, ['success', 'neutral'], true) && empty($res['state']))
+                                                <span class="inline-flex" role="img" aria-label="{{ ucfirst($rs) }}">{!! $mark($rs) !!}</span>
                                             @else
-                                                {{-- Anything that isn't fine says so in words. --}}
-                                                <span class="flex flex-shrink-0 items-center gap-1.5 text-xs {{ $text[$rs] ?? 'text-fg-muted' }}"><span class="h-2 w-2 rounded-full {{ $dot[$rs] ?? $dot['neutral'] }} forced-colors:bg-[CanvasText]" aria-hidden="true"></span>{{ $res['state'] ?? ucfirst($rs) }}</span>
+                                                {{-- Anything that isn't fine says so in words too. --}}
+                                                <span class="flex flex-shrink-0 items-center gap-1.5 text-xs {{ $text[$rs] ?? 'text-fg-muted' }}">{!! $mark($rs) !!}{{ $res['state'] ?? ucfirst($rs) }}</span>
                                             @endif
                                         </li>
                                     @endforeach
