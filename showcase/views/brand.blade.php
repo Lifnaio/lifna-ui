@@ -226,7 +226,7 @@
                     ['ok' => true, 'text' => 'The tile alone where space is tight, with an accessible name.', 'demo' => 'tile'],
                     ['ok' => false, 'text' => "Don't colour the product name or wordmark purple.", 'demo' => 'purple'],
                     ['ok' => false, 'text' => "Don't stretch, rotate or recolour the tile.", 'demo' => 'stretch'],
-                    ['ok' => false, 'text' => "Don't add an L mark, a dot or a gradient.", 'demo' => 'gradient'],
+                    ['ok' => false, 'text' => "Don't add gradients, effects or extra marks.", 'demo' => 'gradient'],
                 ];
             @endphp
             @foreach ($rules as $rule)
@@ -241,7 +241,7 @@
                                 @break
                             @case('stretch') <x-lifna-brand::product-icon product="pilot" size="lg" class="scale-x-150 -rotate-12" /> @break
                             @case('gradient')
-                                <span class="inline-flex h-8 w-8 items-center justify-center rounded-[22%] bg-gradient-to-br from-[#a855f7] to-[#4f46e5]"><span class="h-1.5 w-1.5 rounded-full bg-[#fff]"></span></span>
+                                <x-lifna-brand::product-icon product="cloud" size="lg" class="rounded-[22%] bg-gradient-to-br from-[#a855f7] to-[#4f46e5] [&_rect]:fill-transparent" />
                                 @break
                         @endswitch
                     </div>

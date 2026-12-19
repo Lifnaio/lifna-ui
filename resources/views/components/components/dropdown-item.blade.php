@@ -11,6 +11,8 @@
     'meta' => null, // right-aligned hint, e.g. a shortcut or a count
 ])
 @php
+    // A status always has a word, so the dot's colour is never the only signal.
+    $statusLabel ??= $status ? ucfirst($status) : null;
     $role = $checked === null ? 'menuitem' : ($multiple ? 'menuitemcheckbox' : 'menuitemradio');
     $dots = ['success' => 'bg-success', 'warning' => 'bg-warning', 'danger' => 'bg-danger', 'running' => 'bg-accent', 'info' => 'bg-info', 'neutral' => 'bg-fg-subtle', 'pending' => 'border-[1.5px] border-fg-subtle'];
     $cls = 'group/item flex w-full min-h-9 items-center gap-2.5 rounded-control px-2.5 py-1.5 text-left text-sm outline-none transition-colors [@media(pointer:coarse)]:min-h-11 ' .
