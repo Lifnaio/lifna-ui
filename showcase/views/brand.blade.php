@@ -11,7 +11,7 @@
         ],
         'fjord' => [
             'name' => 'Fjord',
-            'note' => 'Two peaks meeting still water. Reads as structure and depth; the most architectural of the three.',
+            'note' => 'Two peaks meeting still water: structure and depth, the most architectural of the three.',
             'svg' => '<path d="M3 16l5-7 4 5.5 3-3.5 6 5"/><path d="M6 20h12"/>',
         ],
         'sprout' => [
@@ -110,7 +110,7 @@
         </div>
     </x-sc::example>
 
-    <x-sc::example title="Monochrome" description="For one-colour print, embossing, documents and anywhere purple isn't available. Mono uses an ink tile that inverts with the theme; outline follows the surrounding text colour, so it works on any single colour." :compare="true">
+    <x-sc::example title="Monochrome" description="For one-colour print, embossing and documents. Mono is an ink tile that inverts with the theme; outline follows the text colour, so it works on any single colour." :compare="true">
         <x-slot:code>@verbatim<x-lifna-brand::logo product="pilot" tone="mono" />
 <x-lifna-brand::product-icon product="cloud" tone="outline" size="lg" />@endverbatim</x-slot:code>
         <div class="space-y-5">
