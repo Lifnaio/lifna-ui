@@ -115,7 +115,7 @@ test('components live in layer folders and keep flat tag names', function (): vo
     $loose = glob($root . '/*.blade.php');
     $layers = array_map('basename', glob($root . '/*', GLOB_ONLYDIR));
     sort($layers);
-    $expected = \Lifnaio\LifnaUi\LifnaUiServiceProvider::LAYERS;
+    $expected = Lifnaio\LifnaUi\LifnaUiServiceProvider::LAYERS;
     sort($expected);
 
     expect($loose)->toBe([])
@@ -145,6 +145,6 @@ test('generic logo, product icon and switcher take any brand', function (): void
 
     expect($logo)->toContain('acme')->toContain('Billing')->toContain('lucide:receipt')->toContain('bg-brand')->not->toContain('lifna<');
     expect($iconOnly)->toContain('role="img"')->toContain('aria-label="Acme Billing"');
-    expect($tile)->toContain('aria-label="Billing"')->toContain("M1 1h2")->toContain('fill-brand');
+    expect($tile)->toContain('aria-label="Billing"')->toContain('M1 1h2')->toContain('fill-brand');
     expect($switcher)->toContain('change app')->toContain('Support')->toMatch('/role="menuitemradio"[^>]*aria-checked="true"/');
 });

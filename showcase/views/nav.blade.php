@@ -12,6 +12,8 @@
     <x-lifna::nav-item href="#brand" icon="lucide:palette" data-view-link="brand">Brand</x-lifna::nav-item>
     <x-lifna::nav-item href="#foundations" icon="lucide:swatch-book" data-view-link="foundations">Foundations</x-lifna::nav-item>
     <x-lifna::nav-item href="#components" icon="lucide:component" data-view-link="components">Components</x-lifna::nav-item>
+    <x-lifna::nav-item href="#patterns" icon="lucide:blocks" data-view-link="patterns">Patterns</x-lifna::nav-item>
     <x-lifna::nav-item href="#states" icon="lucide:shapes" data-view-link="states">States</x-lifna::nav-item>
+    <x-lifna::nav-item href="#reference" icon="lucide:book-open" data-view-link="reference">API reference</x-lifna::nav-item>
     <x-lifna::nav-item href="#accessibility" icon="lucide:accessibility" data-view-link="accessibility">Accessibility</x-lifna::nav-item>
 </x-lifna::nav-section>
