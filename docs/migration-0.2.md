@@ -43,7 +43,7 @@ Then `composer update lifnaio/lifna-ui`, `npm install` and rebuild your CSS. Fut
 
 - **Tokens:** every tone gains `-solid`, `-solid-hover`, `-solid-active`, `-soft-active` and `-on`; there is `line-control`, `subtle-active`, `ink-hover`, `ink-active`, `brand` and `on-brand`. The v0.1 aliases (`primary`, `muted`, `purple-*`) still work.
 - **Form wiring:** give `input`, `select` and `textarea` an `id` and pass `hint` or `error`. They render the messages and wire `aria-describedby` and `aria-invalid`.
-- **New components:** dialog and drawer, dropdown, tooltip, command palette, checkbox, radio, toggle, link, progress, table, code block, product icon, product switcher, service health, pod map, and the Pilot workspace set (task group and item, message, timeline, approval, side panel, search input).
+- **New components:** dialog and drawer, dropdown, tooltip, command palette, checkbox, radio, toggle, link, progress, table, code block, product icon, product switcher, health summary, resource tree, and work and conversation components (task group and item, message, timeline, approval panel, side panel, search input).
 - **Layout helpers:** `.lifna-skip-link` for the skip link, `.lifna-stack` for tables that become lists on phones (via `<x-lifna::table>`).
 - **Brand files:** `php artisan vendor:publish --tag=lifna-brand` for favicons.
 - **CSP:** the theme and behaviours scripts read `Vite::cspNonce()`.
@@ -59,7 +59,7 @@ Dark mode only works where a page uses tokens. Counts of raw Tailwind palette cl
 
 Pilot's migration (lifna-pilot PR 162) removes them and adds a test that fails on any raw palette class.
 
-Core pins v0.1 commits (Composer `2286692`, npm `00b81bf`), imports only `tokens.css` and the preset, and uses none of the Blade components or token classes. Bumping it to v0.2.0 changes almost nothing visible on its own: breakpoints are the same at the default text size, and the theme variables are unused. Dark mode and the components arrive only as Core's views move onto the tokens, which is its own migration. Map them like this:
+Core pins v0.1 commits (Composer `2286692`, npm `00b81bf`), imports `tokens.css` and the preset, and uses lifna-ui's components under their bare names (`<x-button>`, about 700 tags, mostly button, card and badge). Bumping it to v0.2.0 restyles those components; the raw-class views around them stay as they are until they move onto tokens, which is Core's own migration (lifna-core `docs/lifna-ui-migration.md`). Map them like this:
 
 | Raw | Token |
 | --- | --- |
@@ -83,4 +83,4 @@ Core pins v0.1 commits (Composer `2286692`, npm `00b81bf`), imports only `tokens
 1. **Pin every app to what it runs today, before PR 6 merges.** Pilot tracked `main`, so lifna-pilot PR 163 pins it to `f938abb` (v0.1, the current `main`). Core already pins v0.1 commits.
 2. Merge lifna-ui PR 6, then tag `v0.2.0` on the merge commit.
 3. Pilot: PR 162 switches to Composer `0.2.0` and npm `github:Lifnaio/lifna-ui#v0.2.0`, regenerates both lockfiles and runs the full suite.
-4. Core: a separate PR bumps to the same pins, keeps the page in the light theme (`data-theme="light"` on `<html>`) until its views are migrated, and then moves views onto tokens area by area, with dark mode turned on last.
+4. Core: a separate PR (lifna-core PR 92) bumps to the same pins and keeps the page in the light theme (`data-theme="light"` on `<html>`) until its views are migrated. Its shared components change look at once, so compare screenshots of the main pages before merging. Views then move onto tokens area by area, with dark mode turned on last.
