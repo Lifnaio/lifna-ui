@@ -148,3 +148,28 @@ test('generic logo, product icon and switcher take any brand', function (): void
     expect($tile)->toContain('aria-label="Billing"')->toContain('M1 1h2')->toContain('fill-brand');
     expect($switcher)->toContain('change app')->toContain('Support')->toMatch('/role="menuitemradio"[^>]*aria-checked="true"/');
 });
+
+test('product icons and logos have one-colour tones for print and busy backgrounds', function (): void {
+    $mono = Blade::render('<x-lifna-brand::product-icon product="pilot" tone="mono" />');
+    $outline = Blade::render('<x-lifna-brand::logo product="cloud" tone="outline" />');
+    $exported = Blade::render('<x-lifna-brand::product-icon product="energy" tone="mono" :standalone="true" />');
+    $unknown = Blade::render('<x-lifna::product-icon label="x" icon="lucide:box" tone="neon" />');
+
+    expect($mono)->toContain('data-tone="mono"')->toContain('fill-fg')->toContain('stroke-fg-inverse')->not->toContain('fill-brand');
+    expect($outline)->toContain('data-tone="outline"')->toContain('stroke-current')->not->toContain('fill-brand');
+    expect($exported)->toContain('fill="#17171c"')->toContain('stroke="#ffffff"')->not->toContain('fill-fg');
+    expect($unknown)->toContain('data-tone="brand"')->toContain('bg-brand');
+});
+
+test('generated brand files match the components', function (): void {
+    $dir = __DIR__ . '/../../brand/';
+    foreach (['cloud', 'pilot', 'energy'] as $product) {
+        expect($dir . "{$product}.svg")->toBeFile()
+            ->and(file_get_contents($dir . "{$product}.svg"))->toContain('#6d28d9')
+            ->and(file_get_contents($dir . "{$product}-mono.svg"))->toContain('#17171c')
+            ->and(file_get_contents($dir . "app/{$product}.svg"))->toContain('width="512"')->toContain(Lifnaio\LifnaUi\Brand::SYMBOLS[$product]);
+        foreach (["{$product}-32.png", "app/{$product}-180.png", "app/{$product}-192.png", "app/{$product}-512.png"] as $png) {
+            expect(getimagesize($dir . $png)[0])->toBe((int) (preg_match('/-(\d+)\.png$/', $png, $m) ? $m[1] : 0));
+        }
+    }
+});

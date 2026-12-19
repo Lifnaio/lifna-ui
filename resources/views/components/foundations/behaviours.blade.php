@@ -112,6 +112,10 @@
                     if (b !== except) closeMenu(b, false);
                 });
             };
+            // Menus rendered open for documentation can sit in hidden views; only one people can see counts as open.
+            var shownMenuButton = function() {
+                return Array.prototype.find.call(doc.querySelectorAll('[data-lifna-menu-button][aria-expanded="true"]'), function(b) { return b.getClientRects().length > 0; }) || null;
+            };
             // Open below and from the preferred edge; flip up, or across, when the viewport has no room there.
             var place = function(menu) {
                 menu.removeAttribute('data-side');
@@ -336,7 +340,7 @@
                     var tt = el.closest && el.closest('[data-lifna-tooltip]');
                     doc.querySelectorAll('[data-lifna-tooltip]:hover').forEach(function(t) { t.setAttribute('data-dismissed', ''); });
                     if (tt) tt.setAttribute('data-dismissed', '');
-                    var openBtn = doc.querySelector('[data-lifna-menu-button][aria-expanded="true"]');
+                    var openBtn = shownMenuButton();
                     if (openBtn) { e.preventDefault(); closeMenu(openBtn, true); return; }
                 }
 
@@ -566,7 +570,7 @@
                 if (!lastFocus || lastFocus.isConnected || (doc.activeElement && doc.activeElement !== doc.body)) return;
                 var gone = lastFocus;
                 lastFocus = null;
-                var openMenuBtn = doc.querySelector('[data-lifna-menu-button][aria-expanded="true"]');
+                var openMenuBtn = shownMenuButton();
                 var dialog = topDialog();
                 if (openMenuBtn) {
                     var items = menuItems(menuFor(openMenuBtn));

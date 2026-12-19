@@ -22,7 +22,7 @@
         "build:tokens": "node scripts/build-tokens.mjs",
         "test": "node --test tests/js/*.test.mjs",
         "build:showcase": "node scripts/build-showcase.mjs",
-        "build:brand": "php scripts/build-brand.php",
+        "build:brand": "php scripts/build-brand.php && node scripts/build-brand-png.mjs",
         "test:browser": "playwright test --project=chromium --trace off",
         "test:voiceover": "playwright test -c playwright.voiceover.config.mjs"
     },
