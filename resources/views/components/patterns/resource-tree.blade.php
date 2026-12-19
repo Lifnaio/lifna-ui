@@ -123,7 +123,7 @@
                                                 <span class="h-2 w-2 flex-shrink-0 rounded-full {{ $dot[$cs] ?? $dot['neutral'] }} forced-colors:bg-[CanvasText]" aria-hidden="true"></span>
                                                 <span class="min-w-0 flex-1">
                                                     <span class="flex items-baseline justify-between gap-2">
-                                                        <span class="min-w-0 truncate text-sm text-fg">{{ $child['name'] }}<span class="sr-only">, {{ $child['state'] ?? ucfirst($cs) }}</span></span>
+                                                        <span class="line-clamp-2 min-w-0 text-sm text-fg [overflow-wrap:anywhere]">{{ $child['name'] }}<span class="sr-only">, {{ $child['state'] ?? ucfirst($cs) }}</span></span>
                                                         @if (!empty($child['state']))
                                                             <span class="flex-shrink-0 text-xs {{ $text[$cs] ?? 'text-fg-muted' }}" aria-hidden="true">{{ $child['state'] }}</span>
                                                         @endif

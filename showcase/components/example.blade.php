@@ -15,7 +15,7 @@
         <p class="mb-4 max-w-2xl text-sm text-fg-muted">{{ $description }}</p>
     @endif
     @if ($compare)
-        <div class="grid gap-px overflow-hidden rounded-card border border-line bg-line md:grid-cols-2">
+        <div class="grid gap-px overflow-hidden rounded-card border border-line bg-line xl:grid-cols-2">
             @foreach (['light', 'dark'] as $mode)
                 <div data-theme="{{ $mode }}" class="min-w-0 bg-canvas text-fg {{ $pad ? 'p-5' : '' }}">
                     <p class="mb-3 text-xs font-medium text-fg-muted">{{ ucfirst($mode) }}</p>

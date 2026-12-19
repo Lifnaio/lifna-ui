@@ -65,7 +65,7 @@
     </x-sc::example>
 
     @php $ticketStates = ['new' => ['label' => 'New', 'tone' => 'info'], 'waiting' => ['label' => 'Waiting on customer', 'tone' => 'pending'], 'blocked' => ['label' => 'Blocked by supplier', 'tone' => 'danger'], 'solved' => ['label' => 'Solved', 'tone' => 'success']]; @endphp
-    <x-sc::example title="Task list with custom states" description="The app names its own states and their tones; groups are native disclosures. Long titles wrap, references stay copyable in mono.">
+    <x-sc::example title="Task list with custom states" description="The app names its own states and their tones; groups are native disclosures. Long titles wrap, references stay copyable in mono. Shown at a sidebar's width.">
         <div class="max-w-sm space-y-2">
             <x-lifna::task-group title="Assigned to me" :count="3">
                 <x-lifna::task-item href="#ex-task-list-with-custom-states" title="Refund for a damaged parcel that arrived two weeks after the promised delivery date" status="new" :states="$ticketStates" meta="SUP-2210" time="3m" :unread="true" :active="true" />
