@@ -4,7 +4,7 @@
         <x-lifna::app-header :mobile-only="true">
             <x-slot:start>
                 <x-lifna::nav-toggle for="pilot-side" label="Open tasks and navigation" />
-                <x-lifna::logo product="pilot" />
+                <x-lifna-brand::logo product="pilot" />
             </x-slot:start>
             <x-slot:end>
                 <x-lifna::button variant="ghost" icon="lucide:plus" label="New task" type="button" class="!h-10 !w-10" />
@@ -16,7 +16,7 @@
         <x-lifna::app-sidebar id="pilot-side" label="Tasks" width="lg">
             <x-slot:header>
                 <div class="flex items-center justify-between gap-2">
-                    <x-lifna::product-switcher id="ps-product" current="pilot" :products="$products" class="min-w-0" />
+                    <x-lifna-brand::product-switcher id="ps-product" current="pilot" :products="$products" class="min-w-0" />
                     <x-lifna::button size="sm" icon="lucide:plus" type="button">New task</x-lifna::button>
                 </div>
                 <x-lifna::workspace-switcher id="ps-repo" current="acme-storefront" kind="project" :workspaces="[

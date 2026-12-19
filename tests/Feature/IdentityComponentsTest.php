@@ -3,11 +3,11 @@
 use Illuminate\Support\Facades\Blade;
 
 test('logo pairs the product icon with the lowercase wordmark and a neutral product name', function (): void {
-    $html = Blade::render('<x-lifna::logo product="pilot" />');
+    $html = Blade::render('<x-lifna-brand::logo product="pilot" />');
 
     expect($html)->toContain('data-product-icon="pilot"')->toContain('fill-brand')->toContain('lifna')->toContain('Pilot')
         ->not->toContain('fill-accent')->not->toContain('rounded-full');
-    expect(Blade::render('<x-lifna::logo product="Lifna Cloud" />'))->toContain('data-product-icon="cloud"');
+    expect(Blade::render('<x-lifna-brand::logo product="Lifna Cloud" />'))->toContain('data-product-icon="cloud"');
 });
 
 test('nav item marks the current page with the accent rail', function (): void {
@@ -108,4 +108,43 @@ test('theme scripts carry the CSP nonce when the app sets one', function (): voi
 
 test('theme scripts have no nonce attribute without a CSP nonce', function (): void {
     expect(Blade::render('<x-lifna::theme-script />'))->not->toContain('nonce=');
+});
+
+test('components live in layer folders and keep flat tag names', function (): void {
+    $root = __DIR__ . '/../../resources/views/components';
+    $loose = glob($root . '/*.blade.php');
+    $layers = array_map('basename', glob($root . '/*', GLOB_ONLYDIR));
+    sort($layers);
+    $expected = \Lifnaio\LifnaUi\LifnaUiServiceProvider::LAYERS;
+    sort($expected);
+
+    expect($loose)->toBe([])
+        ->and($layers)->toBe($expected)
+        ->and(Blade::render('<x-lifna::button>Save</x-lifna::button>'))->toContain('Save')
+        ->and(Blade::render('<x-lifna::health-summary :items="[]" />'))->toContain('data-health-summary');
+});
+
+test('the generic components carry no Lifna brand', function (): void {
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/../../resources/views/components', FilesystemIterator::SKIP_DOTS));
+    $offenders = [];
+    foreach ($files as $file) {
+        $code = preg_replace('/\{\{--.*?--\}\}|\/\/[^\n]*|\/\*.*?\*\//s', '', (string) file_get_contents($file->getPathname()));
+        if (preg_match('/lifna-brand|Brand::|\b(Cloud|Pilot|Energy)\b|>\s*lifna\s*</', $code, $m)) {
+            $offenders[] = $file->getFilename() . ': ' . $m[0];
+        }
+    }
+
+    expect($offenders)->toBe([]);
+});
+
+test('generic logo, product icon and switcher take any brand', function (): void {
+    $logo = Blade::render('<x-lifna::logo wordmark="acme" product="Billing" icon="lucide:receipt" />');
+    $iconOnly = Blade::render('<x-lifna::logo label="Acme Billing" icon="lucide:receipt" />');
+    $tile = Blade::render('<x-lifna::product-icon label="Billing" symbol="<path d=\'M1 1h2\'/>" />');
+    $switcher = Blade::render('<x-lifna::product-switcher wordmark="acme" switch-label="change app" :items="[[\'name\' => \'Billing\', \'href\' => \'/b\', \'icon\' => \'lucide:receipt\', \'current\' => true], [\'name\' => \'Support\', \'href\' => \'/s\']]" />');
+
+    expect($logo)->toContain('acme')->toContain('Billing')->toContain('lucide:receipt')->toContain('bg-brand')->not->toContain('lifna<');
+    expect($iconOnly)->toContain('role="img"')->toContain('aria-label="Acme Billing"');
+    expect($tile)->toContain('aria-label="Billing"')->toContain("M1 1h2")->toContain('fill-brand');
+    expect($switcher)->toContain('change app')->toContain('Support')->toMatch('/role="menuitemradio"[^>]*aria-checked="true"/');
 });

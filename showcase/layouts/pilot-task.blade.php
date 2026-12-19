@@ -28,7 +28,7 @@
             <p>Discounted baskets are a penny out at checkout when a percentage voucher meets a fixed shipping discount. Can you find out why and fix it?</p>
         </x-lifna::message>
         <x-lifna::message author="Lifna Pilot" role="assistant" time="10:58">
-            <x-slot:avatar><x-lifna::product-icon product="pilot" size="lg" /></x-slot:avatar>
+            <x-slot:avatar><x-lifna-brand::product-icon product="pilot" size="lg" /></x-slot:avatar>
             <p>Found it: each adjustment was rounded before summing. I now round once, after the sum. 412 checkout tests pass.</p>
             <x-lifna::code-block filename="src/Order/OrderTotal.php">-        $total += round($adjustment->amount(), 2);
 +        $total += $adjustment->amount();

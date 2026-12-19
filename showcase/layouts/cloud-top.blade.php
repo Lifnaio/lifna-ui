@@ -4,7 +4,7 @@
         <x-lifna::app-header>
             <x-slot:start>
                 <x-lifna::nav-toggle for="cloud-top-nav" />
-                <x-lifna::product-switcher id="ct-product" current="cloud" :products="$products" />
+                <x-lifna-brand::product-switcher id="ct-product" current="cloud" :products="$products" />
                 <span class="hidden text-line-control md:inline" aria-hidden="true">/</span>
                 <x-lifna::workspace-switcher id="ct-team" variant="inline" current="Acme Studio" :workspaces="$teams" class="hidden md:block">
                     <x-lifna::dropdown-item href="#demo-settings-hybrid" icon="lucide:users">Manage teams</x-lifna::dropdown-item>

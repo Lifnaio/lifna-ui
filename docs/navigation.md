@@ -28,7 +28,7 @@ The showcase has full-page previews of each: Cloud A (top navigation), Cloud B (
 | `<x-lifna::nav-item>`, `<x-lifna::nav-section>` | Links with the accent rail, grouped under a heading. The same items work in a sidebar, a top nav and a drawer | `href`, `icon`, `active`, `count`, `countLabel` |
 | `<x-lifna::breadcrumbs>` | An ordered trail; a crumb with `items` becomes a switcher. `page-header` uses it | `items` |
 | `<x-lifna::workspace-switcher>` | Which team, organisation, project or repository you are in | `current`, `workspaces`, `kind`, `variant` field/inline · slot for actions such as Create a team |
-| `<x-lifna::product-switcher>` | Moves between Lifna products | `current`, `products` |
+| `<x-lifna::product-switcher>` | Moves between products; Lifna's own apps use `<x-lifna-brand::product-switcher>` | `items` (name, href, icon or symbol, description, current), `wordmark`, `switchLabel` |
 | `<x-lifna::command-trigger>`, `<x-lifna::command-palette>` | ⌘K or Ctrl+K search and jump | `for`, `variant` field/icon · `items` |
 | `<x-lifna::tabs>`, `<x-lifna::tab>` | Sections of one object | `label` · `href`, `active`, `count` |
 | `<x-lifna::split-view>` | Master-detail: a list beside the open item; one pane at a time below 64em, chosen by the app | `listLabel`, `listWidth`, `detail`, `backHref`, `backLabel` · `list`, `empty` slots |
@@ -58,4 +58,4 @@ All of this lives in `<x-lifna::behaviours>`, which the components include once 
 
 ## Adding a product
 
-A new product needs no change here: choose a layout per area, fill the slots, and pass its own items. Add a product to `product-icon` and `product-switcher` only when it gets its own icon.
+A new product needs no change here: choose a layout per area, fill the slots, and pass its own items, including its own entry in the product switcher. All of these components live in `resources/views/components/layouts/` and know nothing about any particular product.

@@ -73,7 +73,7 @@
         <x-lifna::app-header>
             <x-slot:start>
                 <x-lifna::nav-toggle for="main-nav" />
-                <x-lifna::product-switcher current="cloud" :products="$products" />
+                <x-lifna::product-switcher :items="$products" />
             </x-slot:start>
             <x-lifna::top-nav id="main-nav">
                 @foreach ($navigation as $item) {{-- the app builds this, after its own permission checks --}}
@@ -97,7 +97,7 @@
                     class="!static !h-[21rem] rounded-card border border-line lg:border">
                     <x-slot:header>
                         <div class="flex items-center justify-between gap-2">
-                            <x-lifna::logo product="cloud" />
+                            <x-lifna-brand::logo product="cloud" />
                             <x-lifna::nav-toggle :for="$id" action="collapse" />
                         </div>
                     </x-slot:header>
@@ -115,7 +115,7 @@
         </div>
         <x-slot:code>@verbatim<x-lifna::app-sidebar id="main-nav" :collapsible="true" :collapsed="$user->prefersCollapsedSidebar" persist="cloud.sidebar">
     <x-slot:header>
-        <x-lifna::product-switcher current="cloud" :products="$products" />
+        <x-lifna::product-switcher :items="$products" />
         <x-lifna::nav-toggle for="main-nav" action="collapse" />
     </x-slot:header>
     <x-lifna::nav-section title="acme-storefront">
@@ -166,7 +166,7 @@
 
     <x-sc::example title="Workspace and product switchers" description="Menu buttons that say where you are and offer the alternatives as checked menu items. The lists, and actions such as Create a team, come from the app.">
         <div class="flex flex-wrap items-start gap-6">
-            <x-lifna::product-switcher id="nav-ex-product" current="pilot" :products="[
+            <x-lifna-brand::product-switcher id="nav-ex-product" current="pilot" :products="[
                 ['product' => 'cloud', 'href' => '#navigation', 'description' => 'Hosting for Drupal and Laravel'],
                 ['product' => 'pilot', 'href' => '#navigation', 'description' => 'Development tasks to pull requests'],
             ]" />

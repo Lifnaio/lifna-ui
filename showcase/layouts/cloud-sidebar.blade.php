@@ -4,7 +4,7 @@
         <x-lifna::app-header :mobile-only="true">
             <x-slot:start>
                 <x-lifna::nav-toggle for="cloud-side" />
-                <x-lifna::logo product="cloud" />
+                <x-lifna-brand::logo product="cloud" />
             </x-slot:start>
             <x-slot:end>
                 <x-lifna::command-trigger variant="icon" />
@@ -16,7 +16,7 @@
         <x-lifna::app-sidebar id="cloud-side" :collapsible="true" persist="lifna.showcase.cloud-sidebar">
             <x-slot:header>
                 <div class="flex items-center justify-between gap-2">
-                    <x-lifna::product-switcher id="cs-product" current="cloud" :products="$products" class="min-w-0" />
+                    <x-lifna-brand::product-switcher id="cs-product" current="cloud" :products="$products" class="min-w-0" />
                     <x-lifna::nav-toggle for="cloud-side" action="collapse" />
                 </div>
                 <x-lifna::workspace-switcher id="cs-team" current="Acme Studio" :workspaces="$teams">

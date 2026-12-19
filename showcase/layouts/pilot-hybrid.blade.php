@@ -4,7 +4,7 @@
         <x-lifna::app-header>
             <x-slot:start>
                 <x-lifna::nav-toggle for="pilot-top-nav" />
-                <x-lifna::product-switcher id="ph-product" current="pilot" :products="$products" />
+                <x-lifna-brand::product-switcher id="ph-product" current="pilot" :products="$products" />
                 <span class="hidden text-line-control md:inline" aria-hidden="true">/</span>
                 <x-lifna::workspace-switcher id="ph-repo" variant="inline" current="acme-storefront" kind="project" class="hidden md:block" :workspaces="[
                     ['name' => 'acme-storefront', 'href' => '#demo-pilot-hybrid', 'meta' => 'Acme Studio · 4 open tasks', 'current' => true],

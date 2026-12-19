@@ -18,7 +18,7 @@
 
     {{-- Phones and small tablets: a top bar, with the navigation in a drawer that manages focus. --}}
     <header class="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-line bg-surface px-4 lg:hidden">
-        <x-lifna::logo product="cloud" />
+        <x-lifna-brand::logo product="cloud" />
         <div class="flex items-center gap-1">
             <x-lifna::button variant="ghost" icon="lucide:search" label="Search and jump" type="button" data-lifna-open="lifna-command" class="!h-10 !w-10" />
             <x-lifna::button variant="ghost" icon="lucide:menu" label="Open navigation" type="button" data-lifna-open="mobile-nav" class="!h-10 !w-10" />
@@ -37,7 +37,7 @@
     <div class="flex">
         <aside class="sticky top-0 hidden h-screen w-64 flex-shrink-0 flex-col border-r border-line bg-canvas lg:flex" aria-label="Sidebar">
             <div class="flex h-14 items-center justify-between gap-2 px-4">
-                <x-lifna::product-switcher current="cloud" :products="[
+                <x-lifna-brand::product-switcher current="cloud" :products="[
                     ['product' => 'cloud', 'href' => '#overview', 'description' => 'Hosting for Drupal and Laravel'],
                     ['product' => 'pilot', 'href' => '#pilot', 'description' => 'Development tasks to pull requests'],
                     ['product' => 'energy', 'href' => '#brand', 'description' => 'Coming later'],

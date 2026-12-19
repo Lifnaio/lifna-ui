@@ -14,7 +14,7 @@
         <x-lifna::app-header>
             <x-slot:start>
                 <x-lifna::nav-toggle :for="$demo . '-nav'" />
-                <x-lifna::product-switcher :id="$demo . '-product'" current="cloud" :products="$products" />
+                <x-lifna-brand::product-switcher :id="$demo . '-product'" current="cloud" :products="$products" />
             </x-slot:start>
             <x-lifna::top-nav :id="$demo . '-nav'" class="lg:ml-4">
                 <x-lifna::nav-item href="#demo-cloud-top" icon="lucide:folder-kanban" :active="true">Projects</x-lifna::nav-item>

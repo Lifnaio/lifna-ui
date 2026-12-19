@@ -145,7 +145,7 @@ test('command trigger opens the palette and advertises its shortcut', function (
 
 test('lifna-ui ships no application routes or product navigation', function (): void {
     foreach (['app-shell', 'app-header', 'app-sidebar', 'top-nav', 'nav-toggle', 'workspace-switcher', 'command-trigger', 'breadcrumbs', 'split-view', 'side-panel'] as $component) {
-        $source = file_get_contents(__DIR__ . '/../../resources/views/components/' . $component . '.blade.php');
+        $source = file_get_contents(__DIR__ . '/../../resources/views/components/layouts/' . $component . '.blade.php');
         expect($source)->not->toMatch('/route\(|url\(|href="\//')->not->toMatch('/@can|Gate::|->can\(/');
     }
 });
