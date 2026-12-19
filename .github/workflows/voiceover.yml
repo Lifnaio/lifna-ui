@@ -28,6 +28,6 @@ jobs:
       - run: npm ci
       - run: npm run build:showcase
       - run: npx --yes @guidepup/setup@0.30.0 setup --ci
-      - run: npx --yes @guidepup/setup@0.30.0 install --ci
+      - run: npx --yes @guidepup/setup@0.30.0 install
       - run: npx playwright install webkit
       - run: npx playwright test -c playwright.voiceover.config.mjs
