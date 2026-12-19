@@ -272,7 +272,8 @@ test.describe('searchable select', () => {
         await expect(field).toHaveAttribute('aria-expanded', 'true');
         await expect(page.getByRole('option', { name: /Helsinki/ })).toBeVisible();
         await expect(page.getByRole('option', { name: /Nuremberg/ })).toBeHidden();
-        await expect(field).toHaveAttribute('aria-activedescendant', /hel1/);
+        const activeId = await field.getAttribute('aria-activedescendant');
+        await expect(page.locator(`[id="${activeId}"]`)).toHaveAttribute('data-value', 'hel1');
         await page.keyboard.press('Enter');
         await expect(field).toHaveValue('Helsinki');
         await expect(field).toHaveAttribute('aria-expanded', 'false');
@@ -326,4 +327,91 @@ test('a menu near the bottom of the screen opens upwards', async ({ page }) => {
     await expect(page.locator('#demo-menu-menu')).toHaveAttribute('data-side', 'top');
     const box = await page.locator('#demo-menu-menu').boundingBox();
     expect(box.y).toBeGreaterThanOrEqual(0);
+});
+
+test.describe('release refinements', () => {
+    test('Escape closes only the uppermost overlay, including layers other code registers', async ({ page }) => {
+        await open(page, 'components');
+        await page.evaluate(() => {
+            const el = document.createElement('div');
+            el.id = 'custom-layer';
+            document.body.appendChild(el);
+            window.lifnaOverlays.push(el, () => { el.dataset.closed = '1'; window.lifnaOverlays.remove(el); });
+        });
+        await page.keyboard.press('Control+k');
+        await expect(page.locator('dialog[data-lifna-command]')).toHaveAttribute('open', '');
+        await page.keyboard.press('Escape');
+        await expect(page.locator('dialog[data-lifna-command]')).not.toHaveAttribute('open', '');
+        await expect(page.locator('#custom-layer')).not.toHaveAttribute('data-closed', '1');
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#custom-layer')).toHaveAttribute('data-closed', '1');
+    });
+
+    test('choosing a palette item closes the palette; actions dispatch lifna:command', async ({ page }) => {
+        await open(page, 'components');
+        await page.keyboard.press('Control+k');
+        await page.keyboard.type('dark theme');
+        await page.keyboard.press('Enter');
+        await expect(page.locator('dialog[data-lifna-command]')).not.toHaveAttribute('open', '');
+        await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+        await page.keyboard.press('Control+k');
+        await expect(page.locator('dialog[data-lifna-command] [role="combobox"]')).toHaveValue('');
+        await page.getByRole('option', { name: 'Brand' }).click();
+        await expect(page.locator('dialog[data-lifna-command]')).not.toHaveAttribute('open', '');
+        await expect(page).toHaveURL(/#brand$/);
+    });
+
+    test('a menu inside a clipping container floats over it and stays in the viewport', async ({ page }) => {
+        await open(page, 'components', { width: 390, height: 700 });
+        await page.evaluate(() => {
+            const w = document.getElementById('demo-menu-button').parentElement;
+            const box = document.createElement('div');
+            box.style.cssText = 'overflow:hidden;height:48px;position:relative';
+            w.parentElement.insertBefore(box, w);
+            box.appendChild(w);
+            w.style.marginLeft = '260px';
+        });
+        await page.locator('#demo-menu-button').click();
+        const menu = page.locator('#demo-menu-menu');
+        await expect(menu).toBeVisible();
+        const box = await menu.boundingBox();
+        expect(box.x).toBeGreaterThanOrEqual(8);
+        expect(box.x + box.width).toBeLessThanOrEqual(390 - 8 + 0.5);
+        expect(box.height).toBeGreaterThan(100);
+        // The first item is really on top, not clipped: a click there reaches it.
+        const first = menu.locator('[role^="menuitem"]').first();
+        const fb = await first.boundingBox();
+        expect(await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y).closest('#demo-menu-menu'), [fb.x + 10, fb.y + fb.height / 2])).toBe(true);
+    });
+
+    test('clearing a searchable select clears what it posts, and a form reset restores everything', async ({ page }) => {
+        await open(page, 'menus');
+        await page.evaluate(() => {
+            const root = document.querySelector('[data-lifna-combobox]:has(#cb-region-input)');
+            document.querySelector('#cb-region-listbox').hidden = true;
+            // The docs render some menus open; a real page has at most the one people opened.
+            document.querySelectorAll('[data-lifna-menu-button][aria-expanded="true"]').forEach(b => b.setAttribute('aria-expanded', 'false'));
+            const form = document.createElement('form');
+            form.id = 'cb-form';
+            root.parentElement.insertBefore(form, root);
+            form.appendChild(root);
+            const reset = document.createElement('button');
+            reset.type = 'reset'; reset.id = 'cb-reset'; reset.textContent = 'Reset';
+            form.appendChild(reset);
+        });
+        const field = page.locator('#cb-region-input');
+        const posted = () => page.evaluate(() => new FormData(document.getElementById('cb-form')).getAll('region'));
+        expect(await posted()).toEqual(['fsn1']);
+        await field.focus();
+        await page.keyboard.press('Escape');
+        await expect(field).toHaveValue('');
+        expect(await posted()).toEqual([]);
+        await field.fill('hel');
+        await page.keyboard.press('Enter');
+        expect(await posted()).toEqual(['hel1']);
+        await page.locator('#cb-reset').click();
+        await expect(field).toHaveValue('Falkenstein');
+        expect(await posted()).toEqual(['fsn1']);
+        await expect(page.locator('#cb-region-listbox [aria-selected="true"]')).toHaveAttribute('data-value', 'fsn1');
+    });
 });

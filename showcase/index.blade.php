@@ -128,6 +128,8 @@
         ['label' => 'Pilot A: persistent task sidebar', 'href' => '#demo-pilot-sidebar', 'group' => 'Layout previews', 'icon' => 'lucide:panel-left'],
         ['label' => 'Pilot B: hybrid', 'href' => '#demo-pilot-hybrid', 'group' => 'Layout previews', 'icon' => 'lucide:layout-dashboard'],
         ['label' => 'Master-detail with a context panel', 'href' => '#demo-cloud-split', 'group' => 'Layout previews', 'icon' => 'lucide:columns-3'],
+        ['label' => 'Use the light theme', 'action' => 'theme-light', 'group' => 'Theme', 'icon' => 'lucide:sun'],
+        ['label' => 'Use the dark theme', 'action' => 'theme-dark', 'group' => 'Theme', 'icon' => 'lucide:moon'],
     ]" />
 
     <x-lifna::toast-region id="toasts" />
@@ -139,6 +141,10 @@
     </template>
 
     <script>
+        // Palette items without an href dispatch lifna:command; the app decides what each action does.
+        document.addEventListener('lifna:command', function(e) {
+            if (e.detail.action === 'theme-light' || e.detail.action === 'theme-dark') window.lifnaSetTheme(e.detail.action.slice(6));
+        });
         {
             const views = document.querySelectorAll('[data-view]');
             const chrome = document.querySelector('[data-showcase-chrome]');

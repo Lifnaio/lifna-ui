@@ -3,7 +3,7 @@
     'id' => null,
     'label' => 'Breadcrumb',
 ])
-@php $id ??= 'crumb-' . substr(md5(json_encode($items)), 0, 6); @endphp
+@php $id ??= \Lifnaio\LifnaUi\Id::make('crumb'); @endphp
 {{-- The trail is the app's to build; the last crumb is the current page, and a crumb with items becomes a switcher. --}}
 <nav aria-label="{{ $label }}" {{ $attributes }}>
     <ol class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-fg-muted">

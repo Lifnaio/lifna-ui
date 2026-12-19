@@ -188,3 +188,21 @@ test('the context panel is a column on wide screens and a right-hand drawer on p
     await page.keyboard.press('Escape');
     await expect(opener).toBeFocused();
 });
+
+test('Escape closes the uppermost overlay first: a menu inside the drawer, then the drawer', async ({ page }) => {
+    await open(page, 'demo-cloud-top', phone);
+    const opener = page.getByRole('button', { name: 'Open navigation' });
+    await opener.click();
+    const drawer = page.locator('#cloud-top-nav');
+    const switcher = drawer.getByRole('button', { name: /switch team/ });
+    await switcher.click();
+    await expect(drawer.getByRole('menu')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(drawer.getByRole('menu')).toBeHidden();
+    await expect(drawer).toHaveAttribute('data-open', '');
+    await expect(switcher).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(drawer).not.toHaveAttribute('data-open', '');
+    await expect(opener).toBeFocused();
+    expect(await page.evaluate(() => window.lifnaOverlays.top())).toBeNull();
+});

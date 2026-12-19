@@ -4,7 +4,7 @@
     'breadcrumbs' => [], // [['label' => 'Site', 'url' => '/sites/x'], ['label' => 'Production', 'items' => [['label', 'url', 'meta', 'icon', 'active']]]]
     'icon' => null,
 ])
-@php $crumbId = 'crumb-' . substr(md5($title . json_encode($breadcrumbs)), 0, 6); @endphp
+@php $crumbId = \Lifnaio\LifnaUi\Id::make('crumb'); @endphp
 <header {{ $attributes->merge(['class' => 'mb-6']) }}>
     @if (count($breadcrumbs) > 0)
         <x-lifna::breadcrumbs :items="$breadcrumbs" :id="$crumbId" class="mb-3" />

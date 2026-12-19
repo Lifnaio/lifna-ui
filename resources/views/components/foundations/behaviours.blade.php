@@ -59,12 +59,27 @@
             /* ── Dialogs and drawers: native <dialog> gives the focus trap, Escape and an inert page. ── */
             // Dialogs stack: a confirmation can open from a drawer, the palette from anywhere. The last one opened is on top.
             var openers = new WeakMap();
-            var stack = [];
+            // One stack for every package overlay that Escape closes: native dialogs (palette, confirmations, side
+            // panels) and anything else that registers, such as inert-based navigation drawers. Last pushed is on top.
+            var layers = [];
             var isOurDialog = function(d) { return d instanceof HTMLDialogElement && (d.hasAttribute('data-lifna-dialog') || openers.has(d)); };
-            var topDialog = function() {
-                stack = stack.filter(function(d) { return d.isConnected && d.open; });
-                return stack[stack.length - 1] || doc.querySelector('dialog[open][data-lifna-dialog]:modal');
+            var liveLayers = function() {
+                layers = layers.filter(function(l) { return l.el.isConnected && (!(l.el instanceof HTMLDialogElement) || l.el.open); });
+                return layers;
             };
+            window.lifnaOverlays = {
+                // close(restoreFocus) is called when Escape reaches this layer; remove() when it closes any other way.
+                push: function(el, close) { this.remove(el); layers.push({ el: el, close: close }); },
+                remove: function(el) { layers = layers.filter(function(l) { return l.el !== el; }); },
+                top: function() { var l = liveLayers(); return l.length ? l[l.length - 1].el : null; },
+            };
+            var topLayer = function() {
+                var l = liveLayers();
+                if (l.length) return l[l.length - 1];
+                var d = doc.querySelector('dialog[open][data-lifna-dialog]:modal');
+                return d ? { el: d, close: function() { d.close(); } } : null;
+            };
+            var topDialog = function() { var l = topLayer(); return l ? l.el : null; };
             var focusInto = function(d) {
                 var first = d.querySelector('[autofocus]') || d.querySelector('[data-lifna-initial-focus]') || d.querySelector(focusable);
                 if (!first) { d.setAttribute('tabindex', '-1'); first = d; }
@@ -76,7 +91,7 @@
                 closeAllMenus(null);
                 openers.set(d, opener || doc.activeElement);
                 d.showModal();
-                stack.push(d);
+                window.lifnaOverlays.push(d, function() { d.close(); });
                 focusInto(d);
             };
             // v0.1 name, kept for apps that call it; never replaces a function the app defined itself.
@@ -84,7 +99,10 @@
             doc.addEventListener('close', function(e) {
                 var d = e.target;
                 if (!isOurDialog(d)) return;
-                stack = stack.filter(function(x) { return x !== d; });
+                window.lifnaOverlays.remove(d);
+                // Each time the palette opens it starts from an empty search.
+                var q = d.hasAttribute('data-lifna-command') && d.querySelector('[role="combobox"]');
+                if (q && q.value) { q.value = ''; filterCommand(d); }
                 var opener = openers.get(d);
                 var under = topDialog();
                 // Give focus back to the opener if it still exists and isn't stuck behind another open dialog.
@@ -104,6 +122,7 @@
                 var menu = menuFor(button);
                 if (!menu || menu.hidden) return;
                 menu.hidden = true;
+                unfloat(menu);
                 button.setAttribute('aria-expanded', 'false');
                 if (restore) { if (button.isConnected) button.focus(); else focusFallback(menu); }
             };
@@ -128,13 +147,67 @@
                 if (menu.dataset.align === 'start' && r.right > vw - 8) menu.dataset.align = 'end';
                 else if (menu.dataset.align === 'end' && r.left < 8) menu.dataset.align = 'start';
             };
+            // Menus and listboxes opened by people float in fixed position against their trigger, so a scrolling table,
+            // a card with overflow hidden or a dialog never clips them, and they always stay inside the viewport.
+            var floating = [];
+            var float = function(pop, anchorEl) {
+                unfloat(pop);
+                if (!pop.dataset.alignPreferred) pop.dataset.alignPreferred = pop.dataset.align || 'start';
+                var natural = pop.getBoundingClientRect();
+                if (!natural.width) return;
+                var vw = doc.documentElement.clientWidth, vh = window.innerHeight, gap = 4, edge = 8;
+                var w = Math.min(natural.width, vw - edge * 2);
+                var cssMax = parseFloat(getComputedStyle(pop).maxHeight) || Infinity;
+                pop.style.position = 'fixed';
+                pop.style.margin = '0';
+                pop.style.right = 'auto';
+                pop.style.bottom = 'auto';
+                pop.style.width = w + 'px';
+                pop._lifnaAnchor = anchorEl;
+                pop._lifnaCssMax = cssMax;
+                if (floating.indexOf(pop) === -1) floating.push(pop);
+                reposition(pop);
+            };
+            var reposition = function(pop) {
+                var a = pop._lifnaAnchor.getBoundingClientRect();
+                var vw = doc.documentElement.clientWidth, vh = window.innerHeight, gap = 4, edge = 8;
+                var below = vh - a.bottom - gap - edge, above = a.top - gap - edge;
+                pop.style.maxHeight = '';
+                var h = Math.min(pop.scrollHeight + 2, pop._lifnaCssMax);
+                var up = h > below && above > below;
+                pop.style.maxHeight = Math.max(96, Math.min(pop._lifnaCssMax, up ? above : below)) + 'px';
+                h = pop.getBoundingClientRect().height;
+                var w = pop.getBoundingClientRect().width;
+                var end = pop.dataset.alignPreferred === 'end';
+                var left = end ? a.right - w : a.left;
+                if (left + w > vw - edge) left = vw - edge - w;
+                if (left < edge) left = edge;
+                var top = up ? a.top - gap - h : a.bottom + gap;
+                if (up) pop.setAttribute('data-side', 'top'); else pop.removeAttribute('data-side');
+                pop.style.left = left + 'px';
+                pop.style.top = top + 'px';
+                // A transformed ancestor (an animating dialog) makes fixed relative to it; correct by what actually landed.
+                var r = pop.getBoundingClientRect();
+                if (Math.abs(r.left - left) > 0.5) pop.style.left = (2 * left - r.left) + 'px';
+                if (Math.abs(r.top - top) > 0.5) pop.style.top = (2 * top - r.top) + 'px';
+            };
+            var unfloat = function(pop) {
+                ['position', 'margin', 'right', 'bottom', 'width', 'left', 'top', 'maxHeight'].forEach(function(p) { pop.style[p] = ''; });
+                floating = floating.filter(function(f) { return f !== pop; });
+            };
+            var refloat = function() {
+                floating = floating.filter(function(p) { return p.isConnected && !p.hidden && p._lifnaAnchor.isConnected; });
+                floating.forEach(reposition);
+            };
+            window.addEventListener('resize', refloat);
+            window.addEventListener('scroll', refloat, { capture: true, passive: true });
             var openMenu = function(button, focusLast) {
                 closeAllMenus(button);
                 var menu = menuFor(button);
                 if (!menu) return;
                 menu.hidden = false;
                 button.setAttribute('aria-expanded', 'true');
-                place(menu);
+                float(menu, button);
                 var items = menuItems(menu);
                 var current = menu.querySelector('[aria-checked="true"], [aria-current]');
                 var target = current && items.indexOf(current) > -1 ? current : (focusLast ? items[items.length - 1] : items[0]);
@@ -284,6 +357,7 @@
                 var state = { id: id, opener: opener || doc.activeElement, inerted: [], backdrop: backdrop, overflow: openDrawers.length ? drawers.get(openDrawers[0]).overflow : doc.documentElement.style.overflow };
                 drawers.set(d, state);
                 openDrawers.push(d);
+                window.lifnaOverlays.push(d, function(restore) { releaseDrawer(d, restore); });
                 applyInert(state, d);
                 placeBackdrop(state, d);
                 doc.documentElement.style.overflow = 'hidden';
@@ -302,6 +376,7 @@
                 state.backdrop.remove();
                 drawers.delete(d);
                 openDrawers.splice(openDrawers.indexOf(d), 1);
+                window.lifnaOverlays.remove(d);
                 if (!openDrawers.length) doc.documentElement.style.overflow = state.overflow;
                 if (d.isConnected) syncDrawer(d, false);
                 else doc.querySelectorAll('[data-lifna-drawer-open="' + state.id + '"]').forEach(function(b) { b.setAttribute('aria-expanded', 'false'); });
@@ -443,6 +518,18 @@
                     return;
                 }
 
+                // Choosing a palette item closes the palette (unless it asks to stay open), then runs it: a link
+                // navigates as usual, a button dispatches lifna:command for the app to handle.
+                var command = el.closest('[data-lifna-command] [role="option"]');
+                if (command) {
+                    var palette = command.closest('dialog');
+                    if (!command.hasAttribute('data-keep-open') && palette.open) palette.close();
+                    if (command.hasAttribute('data-command-action')) {
+                        palette.dispatchEvent(new CustomEvent('lifna:command', { bubbles: true, detail: { action: command.dataset.commandAction, option: command } }));
+                    }
+                    return;
+                }
+
                 var mb = el.closest('[data-lifna-menu-button]');
                 if (mb) { mb.getAttribute('aria-expanded') === 'true' ? closeMenu(mb, false) : openMenu(mb, false); return; }
                 var toggle = ourItem(el);
@@ -507,19 +594,27 @@
                     if (palette) { e.preventDefault(); closeAllDrawers(false); palette.open ? palette.close() : window.lifnaOpenDialog(palette.id); return; }
                 }
 
+                // Escape closes only the uppermost overlay: an open listbox, then a visible tooltip, then an open menu,
+                // then the top dialog or drawer. Native dialogs would close on their own, so the key is consumed here.
                 if (e.key === 'Escape') {
-                    var tt = el.closest && el.closest('[data-lifna-tooltip]');
-                    doc.querySelectorAll('[data-lifna-tooltip]:hover').forEach(function(t) { t.setAttribute('data-dismissed', ''); });
-                    if (tt) tt.setAttribute('data-dismissed', '');
+                    var cbRoot = el.closest && el.closest('[data-lifna-combobox]');
+                    if (cbRoot && !cbParts(cbRoot).list.hidden) return; // the combobox handler below closes it
+                    var tips = Array.prototype.filter.call(doc.querySelectorAll('[data-lifna-tooltip]:not([data-dismissed])'), function(t) {
+                        var tip = t.querySelector('[role="tooltip"]');
+                        return (t.matches(':hover') || t.matches(':focus-within')) && tip && getComputedStyle(tip).visibility !== 'hidden' && getComputedStyle(tip).display !== 'none' && tip.getClientRects().length;
+                    });
+                    if (tips.length) { e.preventDefault(); tips.forEach(function(t) { t.setAttribute('data-dismissed', ''); }); return; }
                     var openBtn = shownMenuButton();
                     if (openBtn) { e.preventDefault(); closeMenu(openBtn, true); return; }
-                    hideTip();
-                    if (openDrawers.length && !topDialog()) { e.preventDefault(); window.lifnaCloseDrawer(openDrawers[openDrawers.length - 1], true); return; }
+                    // A collapsed rail's label tooltip is a tooltip too.
+                    if (tip && !tip.hidden) { e.preventDefault(); hideTip(); return; }
+                    var layer = topLayer();
+                    if (layer) { e.preventDefault(); layer.close(true); return; }
                 }
 
                 // Native modal dialogs let Tab leave for the browser toolbar; wrap instead, as the APG dialog pattern expects.
                 if (e.key === 'Tab') {
-                    var modal = topDialog() || openDrawers[openDrawers.length - 1];
+                    var modal = topDialog();
                     if (modal) {
                         var stops = Array.prototype.filter.call(modal.querySelectorAll(focusable), function(n) { return n.getAttribute('tabindex') !== '-1' && (n.offsetParent !== null || n === doc.activeElement); });
                         if (stops.length) {
@@ -568,7 +663,7 @@
                     var active = d.querySelector('[role="option"][aria-selected="true"]:not([hidden])'), ai = opts.indexOf(active);
                     if (e.key === 'ArrowDown') { e.preventDefault(); setCommandActive(d, opts[Math.min(opts.length - 1, ai + 1)]); }
                     else if (e.key === 'ArrowUp') { e.preventDefault(); setCommandActive(d, opts[Math.max(0, ai - 1)]); }
-                    else if (e.key === 'Enter') { e.preventDefault(); if (active) { d.close(); active.click(); } }
+                    else if (e.key === 'Enter') { e.preventDefault(); if (active) active.click(); }
                 }
             });
 
@@ -610,6 +705,9 @@
                 if (option) { p.input.setAttribute('aria-activedescendant', option.id); option.scrollIntoView({ block: 'nearest' }); }
                 else p.input.removeAttribute('aria-activedescendant');
             };
+            var cbSelected = function(root) {
+                return cbOptions(cbParts(root).list, true).filter(function(o) { return o.getAttribute('aria-selected') === 'true'; });
+            };
             var cbSync = function(root) {
                 // Mirror the selection into the field, the summary and hidden form inputs.
                 var p = cbParts(root), chosen = cbOptions(p.list, true).filter(function(o) { return o.getAttribute('aria-selected') === 'true'; });
@@ -642,6 +740,7 @@
                 var empty = p.list.querySelector('[data-combobox-empty]');
                 if (empty) empty.hidden = any || p.list.getAttribute('aria-busy') === 'true';
                 cbSetActive(root, cbOptions(p.list)[0] || null);
+                if (!p.list.hidden && p.list._lifnaAnchor) reposition(p.list);
             };
             var cbOpen = function(root) {
                 var p = cbParts(root);
@@ -649,13 +748,14 @@
                 closeAllMenus(null);
                 p.list.hidden = false;
                 p.input.setAttribute('aria-expanded', 'true');
-                place(p.list);
+                float(p.list, p.input);
                 var current = cbOptions(p.list).filter(function(o) { return o.getAttribute('aria-selected') === 'true'; })[0];
                 cbSetActive(root, current || cbOptions(p.list)[0] || null);
             };
             var cbClose = function(root, restore) {
                 var p = cbParts(root);
                 p.list.hidden = true;
+                unfloat(p.list);
                 p.input.setAttribute('aria-expanded', 'false');
                 cbSetActive(root, null);
                 // Leaving without choosing puts the field back to the current selection and shows every option again.
@@ -695,7 +795,12 @@
                 else if (e.key === ' ' && root.hasAttribute('data-multiple') && !p.list.hidden && active && p.input.value === '') { e.preventDefault(); cbChoose(root, active); }
                 else if (e.key === 'Escape') {
                     if (!p.list.hidden) { e.preventDefault(); cbClose(root, true); }
-                    else if (!root.hasAttribute('data-multiple') && p.input.value) { e.preventDefault(); p.input.value = ''; }
+                    // Clearing the field clears the choice too, so the form never posts a value the field doesn't show.
+                    else if (!root.hasAttribute('data-multiple') && (p.input.value || cbSelected(root).length)) {
+                        e.preventDefault();
+                        cbOptions(p.list, true).forEach(function(o) { o.setAttribute('aria-selected', 'false'); });
+                        cbSync(root);
+                    }
                 } else if (e.key === 'Tab' && !p.list.hidden) { cbClose(root, true); }
             });
             doc.addEventListener('input', function(e) {
@@ -714,6 +819,17 @@
                 var option = e.target.closest('[role="option"]');
                 if (option) { cbChoose(root, option); cbParts(root).input.focus(); return; }
                 if (e.target.closest('[role="combobox"]')) { var p = cbParts(root); p.list.hidden ? cbOpen(root) : null; }
+            });
+            // A form reset puts the field back to its rendered value natively; put the selection and posted values back too.
+            doc.addEventListener('reset', function(e) {
+                var form = e.target;
+                setTimeout(function() {
+                    form.querySelectorAll('[data-lifna-combobox]').forEach(function(root) {
+                        cbOptions(cbParts(root).list, true).forEach(function(o) { o.setAttribute('aria-selected', o.hasAttribute('data-initial') ? 'true' : 'false'); });
+                        cbClose(root, true);
+                        cbSync(root);
+                    });
+                }, 0);
             });
             // Pressing an option mustn't take focus from the field, or the popup would close before the click lands.
             doc.addEventListener('mousedown', function(e) {

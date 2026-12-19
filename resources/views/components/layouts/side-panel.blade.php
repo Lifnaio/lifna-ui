@@ -1,10 +1,10 @@
 @props([
     'title',
-    'id' => null,
+    'id' => null, // pass one with drawer, so a nav-toggle can name it; otherwise generated
     'drawer' => false, // a column beside the page from 64em, a drawer from the right below it; open it with nav-toggle
     'width' => '20rem',
 ])
-@php $id ??= 'panel-' . \Illuminate\Support\Str::slug($title); @endphp
+@php $id ??= \Lifnaio\LifnaUi\Id::make('panel'); @endphp
 {{-- A contextual panel beside the main content, holding whatever the app puts in it. Non-modal from 64em: the page stays usable. --}}
 <aside id="{{ $id }}" aria-labelledby="{{ $id }}-title" @if ($drawer) data-lifna-drawer data-side="right" style="--lifna-panel-width: {{ $width }}" @endif
     {{ $attributes->class(['flex min-w-0 flex-col border-line bg-surface', 'lifna-context-panel lg:border-l' => $drawer]) }}>

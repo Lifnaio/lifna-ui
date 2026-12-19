@@ -2,8 +2,9 @@
     'current' => 'cloud',
     // [['product' => 'cloud', 'href' => 'https://…', 'description' => 'Hosting'], …]
     'products' => [],
-    'id' => 'product-switcher',
+    'id' => null, // generated when omitted, so two switchers on one page never share ids
 ])
+@php $id ??= \Lifnaio\LifnaUi\Id::make('product-switcher'); @endphp
 @use('Lifnaio\LifnaUi\Brand')
 @php
     $items = collect($products)->map(fn ($p) => [

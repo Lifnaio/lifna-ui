@@ -197,3 +197,19 @@ test('side panel can become a right-hand drawer with its own close button', func
         ->toContain('Close deployment details');
     expect(markup('<x-lifna::side-panel title="Task">x</x-lifna::side-panel>'))->not->toContain('data-lifna-drawer')->not->toContain('data-lifna-drawer-close');
 });
+
+test('layout components rendered twice on one page never repeat an id', function (): void {
+    $html = Blade::render(<<<'BLADE'
+        @foreach ([1, 2] as $i)
+            <x-lifna::breadcrumbs :items="[['label' => 'Team', 'url' => '/t'], ['label' => 'Settings']]" />
+            <x-lifna::page-header title="General" :breadcrumbs="[['label' => 'Team', 'url' => '/t']]" />
+            <x-lifna::nav-section title="Team"><x-lifna::nav-item href="/m">Members</x-lifna::nav-item></x-lifna::nav-section>
+            <x-lifna::side-panel title="Details">Body</x-lifna::side-panel>
+            <x-lifna::workspace-switcher current="Acme Studio" :workspaces="[['name' => 'Acme Studio', 'href' => '/a', 'current' => true]]" />
+        @endforeach
+        BLADE);
+
+    preg_match_all('/\sid="([^"]+)"/', markup($html), $m);
+    expect($m[1])->not->toBeEmpty()
+        ->and(array_diff_assoc($m[1], array_unique($m[1])))->toBe([]);
+});

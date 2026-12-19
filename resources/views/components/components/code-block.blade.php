@@ -5,7 +5,7 @@
     'copy' => true,
     'maxHeight' => 'max-h-96',
 ])
-@php $id ??= 'code-' . substr(md5($filename . microtime()), 0, 8); @endphp
+@php $id ??= \Lifnaio\LifnaUi\Id::make('code'); @endphp
 <figure {{ $attributes->merge(['class' => 'overflow-hidden rounded-card border border-line bg-subtle/50']) }}>
     @if ($filename || $language || $copy)
         <figcaption class="flex items-center justify-between gap-3 border-b border-line px-3 py-1.5">

@@ -1,5 +1,5 @@
 @props([
-    'id' => 'workspace-switcher',
+    'id' => null, // generated when left out
     'current', // display name of the current team, organisation, project or repository
     'initials' => null, // defaults to the first letters of the first two words
     'kind' => 'team', // spoken in the button name: "switch team", "switch repository"
@@ -11,6 +11,7 @@
     'loading' => false, // show a loading row while the app fetches the list
 ])
 @php
+    $id ??= \Lifnaio\LifnaUi\Id::make('workspace');
     $initialsFor = fn ($name) => strtoupper(collect(preg_split('/[\s\-_]+/', trim($name)))->filter()->take(2)->map(fn ($w) => mb_substr($w, 0, 1))->join(''));
     $field = $variant === 'field';
 @endphp
