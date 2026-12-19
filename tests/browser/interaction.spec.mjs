@@ -204,7 +204,10 @@ test.describe('toasts', () => {
     });
 
     test('success messages are announced politely, and page examples are not announced at all', async ({ page }) => {
-        await expect(page.locator('[data-lifna-live]')).toHaveCount(0);
+        // Both regions exist from page load (VoiceOver ignores regions created at the moment they speak), and stay empty.
+        await expect(page.locator('[data-lifna-live]')).toHaveCount(2);
+        await expect(page.locator('[data-lifna-live="polite"]')).toHaveText('');
+        await expect(page.locator('[data-lifna-live="assertive"]')).toHaveText('');
         await page.getByRole('button', { name: 'Show a success toast' }).click();
         await page.clock.runFor(200);
         await expect(page.locator('[data-lifna-live="polite"]')).toContainText('Backup started');
