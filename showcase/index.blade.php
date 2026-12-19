@@ -79,7 +79,7 @@
         </aside>
 
         <main id="main" tabindex="-1" class="min-w-0 flex-1 focus:outline-none">
-            @foreach (['overview', 'shared', 'servers', 'project-settings', 'pilot', 'navigation', 'brand', 'foundations', 'components', 'states', 'accessibility'] as $view)
+            @foreach (['overview', 'shared', 'servers', 'project-settings', 'pilot', 'navigation', 'brand', 'foundations', 'components', 'patterns', 'states', 'reference', 'accessibility'] as $view)
                 <div data-view="{{ $view }}" @if ($view !== 'overview') hidden @endif>
                     @include('showcase::views.' . $view)
                 </div>
@@ -120,6 +120,8 @@
         ['label' => 'Pilot B: hybrid', 'href' => '#demo-pilot-hybrid', 'group' => 'Layout previews', 'icon' => 'lucide:layout-dashboard'],
         ['label' => 'Master-detail with a context panel', 'href' => '#demo-cloud-split', 'group' => 'Layout previews', 'icon' => 'lucide:columns-3'],
         ['label' => 'Components', 'href' => '#components', 'group' => 'Design system', 'icon' => 'lucide:component'],
+        ['label' => 'Patterns', 'href' => '#patterns', 'group' => 'Design system', 'icon' => 'lucide:blocks'],
+        ['label' => 'API reference', 'href' => '#reference', 'group' => 'Design system', 'icon' => 'lucide:book-open'],
         ['label' => 'Foundations', 'href' => '#foundations', 'group' => 'Design system', 'icon' => 'lucide:swatch-book'],
         ['label' => 'Brand', 'href' => '#brand', 'group' => 'Design system', 'icon' => 'lucide:palette'],
         ['label' => 'Accessibility', 'href' => '#accessibility', 'group' => 'Design system', 'icon' => 'lucide:accessibility'],
