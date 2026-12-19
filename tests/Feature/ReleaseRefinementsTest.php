@@ -32,7 +32,8 @@ test('status shown with a dot always comes with a word', function (): void {
     ]]]);
 
     expect($item)->toContain('Warning');
-    expect($tree)->toMatch('/aria-hidden="true">Danger</')->toMatch('/<\/span>Warning<\/span>/');
+    expect($tree)->toMatch('/aria-hidden="true">Danger</')->toMatch('/<\/iconify-icon>Warning<\/span>/')
+        ->toContain('lucide:circle-check')->toContain('lucide:triangle-alert')->toContain('lucide:circle-x');
 });
 
 test('generated ids are unique, even for identical components', function (): void {

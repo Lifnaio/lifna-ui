@@ -415,3 +415,134 @@ test.describe('release refinements', () => {
         await expect(page.locator('#cb-region-listbox [aria-selected="true"]')).toHaveAttribute('data-value', 'fsn1');
     });
 });
+
+test.describe('final targeted fixes', () => {
+    test('an app-owned modal opened above a Lifna dialog keeps its own Escape and Tab', async ({ page }) => {
+        await open(page, 'components');
+        await page.getByRole('button', { name: 'Open dialog' }).click();
+        const lifna = page.locator('dialog[data-lifna-dialog][open]').first();
+        await expect(lifna).toBeVisible();
+        await page.evaluate(() => {
+            const d = document.createElement('dialog');
+            d.id = 'app-modal';
+            d.innerHTML = '<input id="app-a" aria-label="A"><button id="app-b" type="button">B</button>';
+            document.body.appendChild(d);
+            window.appKeys = [];
+            d.addEventListener('keydown', e => window.appKeys.push(e.key + (e.defaultPrevented ? ':prevented' : '')));
+            d.showModal();
+            document.getElementById('app-a').focus();
+        });
+        await page.keyboard.press('Tab');
+        await expect(page.locator('#app-b')).toBeFocused();
+        await page.keyboard.press('Tab');
+        expect(await page.evaluate(() => !!document.activeElement.closest('#app-modal') || document.activeElement === document.body)).toBe(true);
+        await page.locator('#app-a').focus();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#app-modal')).not.toHaveAttribute('open', '');
+        await expect(lifna).toBeVisible();
+        expect(await page.evaluate(() => window.appKeys)).not.toContain('Escape:prevented');
+    });
+
+    test('a third-party aria-modal above a registered drawer layer keeps its keys', async ({ page }) => {
+        await open(page, 'components');
+        await page.evaluate(() => {
+            const drawer = document.createElement('div');
+            drawer.id = 'pkg-drawer';
+            drawer.innerHTML = '<button type="button">In drawer</button>';
+            document.body.appendChild(drawer);
+            window.lifnaOverlays.push(drawer, () => { drawer.dataset.closed = '1'; window.lifnaOverlays.remove(drawer); });
+            const widget = document.createElement('div');
+            widget.id = 'widget';
+            widget.setAttribute('role', 'dialog');
+            widget.setAttribute('aria-modal', 'true');
+            widget.innerHTML = '<input id="w-a" aria-label="Widget field"><button type="button" id="w-b">OK</button>';
+            document.body.appendChild(widget);
+            window.widgetKeys = [];
+            document.addEventListener('keydown', e => { if (widget.contains(e.target)) window.widgetKeys.push(e.key + (e.defaultPrevented ? ':prevented' : '')); });
+            document.getElementById('w-b').focus();
+        });
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('Tab');
+        await expect(page.locator('#pkg-drawer')).not.toHaveAttribute('data-closed', '1');
+        expect(await page.evaluate(() => window.widgetKeys)).toEqual(['Escape', 'Tab']);
+        // Focus back in the package's own layer: Escape reaches it again.
+        await page.locator('#pkg-drawer button').focus();
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#pkg-drawer')).toHaveAttribute('data-closed', '1');
+    });
+
+    test('closing a searchable select clears its "no matches" message', async ({ page }) => {
+        await open(page, 'menus');
+        await page.evaluate(() => document.querySelector('#cb-region-listbox').hidden = true);
+        const field = page.locator('#cb-region-input');
+        await field.fill('zzzz');
+        const empty = page.locator('#cb-region-listbox [data-combobox-empty]');
+        await expect(empty).toBeVisible();
+        await page.keyboard.press('Escape');
+        await page.keyboard.press('ArrowDown');
+        await expect(page.locator('#cb-region-listbox')).toBeVisible();
+        await expect(empty).toBeHidden();
+        await expect(page.locator('#cb-region-listbox').getByRole('option', { name: /Falkenstein/ })).toBeVisible();
+    });
+
+    test('a menu fits a very small viewport', async ({ page }) => {
+        await open(page, 'components', { width: 320, height: 240 });
+        await page.evaluate(() => document.querySelectorAll('.sticky, [class*=":sticky"]').forEach(s => s.style.position = 'static'));
+        await page.locator('#demo-menu-button').scrollIntoViewIfNeeded();
+        await page.locator('#demo-menu-button').click();
+        const box = await page.locator('#demo-menu-menu').boundingBox();
+        expect(box.y).toBeGreaterThanOrEqual(0);
+        expect(box.y + box.height).toBeLessThanOrEqual(240 + 0.5);
+        expect(box.x).toBeGreaterThanOrEqual(0);
+        expect(box.x + box.width).toBeLessThanOrEqual(320 + 0.5);
+    });
+
+    test('a list shrinks above an on-screen keyboard and stays inside what is visible', async ({ page }) => {
+        await open(page, 'menus', { width: 390, height: 844 });
+        await page.evaluate(() => document.querySelector('#cb-region-listbox').hidden = true);
+        const field = page.locator('#cb-region-input');
+        await field.scrollIntoViewIfNeeded();
+        await page.evaluate(() => { const r = document.getElementById('cb-region-input').getBoundingClientRect(); window.scrollBy(0, r.top - 120); });
+        await field.click();
+        await page.keyboard.press('ArrowDown');
+        // A phone keyboard takes the bottom half of the screen.
+        await page.setViewportSize({ width: 390, height: 420 });
+        await page.waitForTimeout(100);
+        const list = await page.locator('#cb-region-listbox').boundingBox();
+        expect(list.y + list.height).toBeLessThanOrEqual(420 + 0.5);
+        expect(list.y).toBeGreaterThanOrEqual(0);
+    });
+
+    test('a menu closes when its trigger scrolls out of a scrolling container, and focus stays put', async ({ page }) => {
+        await open(page, 'components', { width: 1280, height: 800 });
+        await page.evaluate(() => {
+            const w = document.getElementById('demo-menu-button').parentElement;
+            const box = document.createElement('div');
+            box.id = 'scroller';
+            box.style.cssText = 'height:120px;overflow:auto';
+            w.parentElement.insertBefore(box, w);
+            const inner = document.createElement('div');
+            inner.style.height = '600px';
+            box.appendChild(inner);
+            inner.appendChild(w);
+        });
+        await page.locator('#demo-menu-button').scrollIntoViewIfNeeded();
+        await page.locator('#demo-menu-button').focus();
+        await page.keyboard.press('Enter');
+        await expect(page.locator('#demo-menu-menu')).toBeVisible();
+        const before = await page.evaluate(() => window.scrollY);
+        await page.evaluate(() => { document.getElementById('scroller').scrollTop = 400; });
+        await expect(page.locator('#demo-menu-menu')).toBeHidden();
+        await expect(page.locator('#demo-menu-button')).toBeFocused();
+        expect(await page.evaluate(() => window.scrollY)).toBe(before);
+    });
+
+    test('a menu closes when the page scrolls its trigger off screen', async ({ page }) => {
+        await open(page, 'components', { width: 1280, height: 600 });
+        await page.locator('#demo-menu-button').scrollIntoViewIfNeeded();
+        await page.locator('#demo-menu-button').click();
+        await expect(page.locator('#demo-menu-menu')).toBeVisible();
+        await page.evaluate(() => window.scrollBy(0, 2000));
+        await expect(page.locator('#demo-menu-menu')).toBeHidden();
+    });
+});
