@@ -231,48 +231,98 @@
                 s.dispatchEvent(new CustomEvent('lifna:sidebar', { bubbles: true, detail: { id: id, collapsed: !!collapsed } }));
             };
 
+            // A morph resets data-collapsed to what the server rendered; put back this browser's remembered choice.
+            var reconcileSidebars = function() {
+                doc.querySelectorAll('[data-lifna-sidebar][data-collapsible]').forEach(function(sb) {
+                    if (sb.dataset.persist) {
+                        try { var v = localStorage.getItem(sb.dataset.persist); if (v === 'collapsed' || v === 'expanded') { var c = v === 'collapsed' ? 'true' : 'false'; if (sb.dataset.collapsed !== c) sb.dataset.collapsed = c; } } catch (e) {}
+                    }
+                    syncSidebar(sb);
+                });
+            };
+
             /* ── Drawers: below 64em a sidebar or top nav slides over the page; everything else goes inert until it closes. ── */
             var drawers = new WeakMap();
             var openDrawers = [];
             var syncDrawer = function(d, open) {
                 doc.querySelectorAll('[data-lifna-drawer-open="' + d.id + '"]').forEach(function(b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); });
             };
+            // Siblings up the ancestor chain go inert while a drawer is open. Recomputed on every DOM change, because
+            // Livewire morphs can swap those siblings or strip the inert attribute the server never rendered.
+            var inertAround = function(d) {
+                var list = [];
+                for (var node = d; node.parentElement && node !== doc.body; node = node.parentElement) {
+                    Array.prototype.forEach.call(node.parentElement.children, function(sib) {
+                        if (sib === node || sib.classList.contains('lifna-drawer-backdrop') || /^(SCRIPT|STYLE|TEMPLATE|DIALOG)$/.test(sib.tagName)) return;
+                        list.push(sib);
+                    });
+                }
+                return list;
+            };
+            var applyInert = function(state, d) {
+                var want = d ? inertAround(d) : [];
+                // Only write when it changes: the observer watches inert, so a redundant write would wake it again.
+                state.inerted.forEach(function(n) { if (want.indexOf(n) === -1 && n.inert) n.inert = false; });
+                state.inerted = want.filter(function(n) { if (n.inert && state.inerted.indexOf(n) === -1) return false; if (!n.inert) n.inert = true; return true; });
+            };
+            var placeBackdrop = function(state, d) {
+                if (!state.backdrop.isConnected || state.backdrop.nextElementSibling !== d) d.parentElement.insertBefore(state.backdrop, d);
+            };
+            // Where focus goes when the drawer that held it is closed, replaced or removed.
+            var drawerFallback = function(state) {
+                if (state.opener && state.opener.isConnected && state.opener.getClientRects().length) return state.opener;
+                var again = state.id && Array.prototype.find.call(doc.querySelectorAll('[data-lifna-drawer-open="' + state.id + '"]'), function(b) { return b.getClientRects().length; });
+                return again || doc.querySelector('[data-lifna-shell] > div > main, main');
+            };
             window.lifnaOpenDrawer = function(id, opener) {
                 var d = doc.getElementById(id);
                 if (!d || d.hasAttribute('data-open') || wide.matches) return;
-                var inerted = [];
-                for (var node = d; node.parentElement && node !== doc.body; node = node.parentElement) {
-                    Array.prototype.forEach.call(node.parentElement.children, function(sib) {
-                        if (sib === node || sib.inert || /^(SCRIPT|STYLE|TEMPLATE|DIALOG)$/.test(sib.tagName)) return;
-                        sib.inert = true;
-                        inerted.push(sib);
-                    });
-                }
                 var backdrop = doc.createElement('div');
                 backdrop.className = 'lifna-drawer-backdrop';
                 backdrop.setAttribute('aria-hidden', 'true');
-                backdrop.addEventListener('click', function() { window.lifnaCloseDrawer(id, true); });
-                d.parentElement.insertBefore(backdrop, d);
-                drawers.set(d, { opener: opener || doc.activeElement, inerted: inerted, backdrop: backdrop, overflow: doc.documentElement.style.overflow });
+                backdrop.addEventListener('click', function() { window.lifnaCloseDrawer(d, true); });
+                var state = { id: id, opener: opener || doc.activeElement, inerted: [], backdrop: backdrop, overflow: openDrawers.length ? drawers.get(openDrawers[0]).overflow : doc.documentElement.style.overflow };
+                drawers.set(d, state);
                 openDrawers.push(d);
+                applyInert(state, d);
+                placeBackdrop(state, d);
                 doc.documentElement.style.overflow = 'hidden';
                 d.setAttribute('data-open', '');
                 syncDrawer(d, true);
                 var target = d.querySelector('[data-lifna-initial-focus]') || d.querySelector('nav [aria-current="page"]') || d.querySelector('nav ' + focusable.split(', ').join(', nav ')) || d.querySelector(focusable);
                 if (target) target.focus();
             };
-            window.lifnaCloseDrawer = function(id, restore) {
-                var d = typeof id === 'string' ? doc.getElementById(id) : id;
-                var state = d && drawers.get(d);
+            // Undo everything an open drawer changed. Safe on a drawer that is no longer in the document.
+            var releaseDrawer = function(d, restore) {
+                var state = drawers.get(d);
                 if (!state) return;
-                d.removeAttribute('data-open');
-                state.inerted.forEach(function(n) { n.inert = false; });
+                var hadFocus = d.contains(doc.activeElement) || !doc.activeElement || doc.activeElement === doc.body;
+                if (d.isConnected) d.removeAttribute('data-open');
+                applyInert(state, null);
                 state.backdrop.remove();
-                doc.documentElement.style.overflow = state.overflow;
                 drawers.delete(d);
                 openDrawers.splice(openDrawers.indexOf(d), 1);
-                syncDrawer(d, false);
-                if (restore && state.opener && doc.contains(state.opener)) state.opener.focus();
+                if (!openDrawers.length) doc.documentElement.style.overflow = state.overflow;
+                if (d.isConnected) syncDrawer(d, false);
+                else doc.querySelectorAll('[data-lifna-drawer-open="' + state.id + '"]').forEach(function(b) { b.setAttribute('aria-expanded', 'false'); });
+                // On a phone a closed drawer's contents are hidden, so focus left inside it (or lost with it) moves out.
+                if (restore || (hadFocus && !wide.matches)) { var to = drawerFallback(state); if (to) to.focus({ preventScroll: !restore }); }
+            };
+            window.lifnaCloseDrawer = function(id, restore) {
+                var d = typeof id === 'string' ? doc.getElementById(id) : id;
+                if (d && drawers.has(d)) releaseDrawer(d, restore);
+            };
+            // Livewire (or any script) may remove or replace an open drawer, drop its data-open, or re-render its
+            // neighbours. Bring the page back in line: a drawer that is gone or closed releases the page; one still
+            // open keeps its backdrop and inert siblings.
+            var reconcileDrawers = function() {
+                openDrawers.slice().forEach(function(d) {
+                    var state = drawers.get(d);
+                    if (!d.isConnected || !d.hasAttribute('data-open') || wide.matches) { releaseDrawer(d, false); return; }
+                    applyInert(state, d);
+                    placeBackdrop(state, d);
+                    if (doc.documentElement.style.overflow !== 'hidden') doc.documentElement.style.overflow = 'hidden';
+                });
             };
             var closeAllDrawers = function(restore) { openDrawers.slice().forEach(function(d) { window.lifnaCloseDrawer(d, restore); }); };
             var onWide = function() { if (wide.matches) closeAllDrawers(false); };
@@ -705,11 +755,14 @@
                     focusFallback(null);
                 }
             };
-            new MutationObserver(function() {
+            new MutationObserver(function(records) {
+                if (openDrawers.length) reconcileDrawers();
+                if (records.some(function(r) { return r.attributeName === 'data-collapsed' || r.type === 'childList' && Array.prototype.some.call(r.addedNodes, function(n) { return n.nodeType === 1 && (n.matches('[data-lifna-sidebar]') || n.querySelector('[data-lifna-sidebar]')); }); })) reconcileSidebars();
+                if (records.every(function(r) { return r.type === 'attributes'; })) return;
                 initTooltips();
                 doc.querySelectorAll('[data-toast]:not([data-started])').forEach(startToast);
                 recoverFocus();
-            }).observe(doc.documentElement, { childList: true, subtree: true });
+            }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-open', 'inert', 'data-collapsed'] });
         })();
     </script>
 @endonce
