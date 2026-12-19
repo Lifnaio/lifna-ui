@@ -242,6 +242,15 @@
         }
 
         /* Horizontal navigation: the accent rail moves under the item, level with the header's bottom edge. */
+        /* A context panel is a sticky column on the right, like a sidebar on the left. */
+        .lifna-context-panel {
+            position: sticky;
+            top: var(--lifna-shell-top);
+            height: calc(100dvh - var(--lifna-shell-top));
+            width: var(--lifna-panel-width, 20rem);
+            flex-shrink: 0;
+        }
+
         .lifna-top-nav [data-nav-item] {
             min-height: 3.5rem;
             border-radius: 0;
@@ -285,6 +294,14 @@
             /* Hidden, not just moved, so a closed drawer is out of the tab order and the accessibility tree. */
             visibility: hidden;
             transition: transform 0.2s ease, visibility 0s linear 0.2s;
+        }
+
+        [data-lifna-drawer][data-side='right'] {
+            left: auto;
+            right: 0;
+            border-right: 0;
+            border-left: 1px solid rgb(var(--lifna-line));
+            transform: translateX(100%);
         }
 
         [data-lifna-drawer][data-open] {

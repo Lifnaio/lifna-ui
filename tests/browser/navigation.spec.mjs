@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import { open, axe } from './helpers.mjs';
 
 // The full-page layout previews: each is a real app shell built from the navigation components.
-const demos = ['demo-cloud-top', 'demo-cloud-sidebar', 'demo-settings-hybrid', 'demo-pilot-sidebar', 'demo-pilot-hybrid'];
+const demos = ['demo-cloud-top', 'demo-cloud-sidebar', 'demo-settings-hybrid', 'demo-pilot-sidebar', 'demo-pilot-hybrid', 'demo-cloud-split'];
 const phone = { width: 390, height: 844 };
 
 for (const demo of demos) {
@@ -152,5 +152,39 @@ test('the navigation reference page shows the sidebar expanded and collapsed sid
     await open(page, 'navigation');
     await expect(page.locator('#nav-demo-open')).toHaveAttribute('data-collapsed', 'false');
     await expect(page.locator('#nav-demo-rail')).toHaveAttribute('data-collapsed', 'true');
-    for (const demo of demos) await expect(page.locator(`[data-view="navigation"] a[href="#${demo}"]`)).toHaveCount(1);
+    for (const demo of demos) await expect(page.locator(`[data-view="navigation"] a[href="#${demo}"]`)).not.toHaveCount(0);
+});
+
+test('the split view shows both panes from 64em and one at a time on phones, with a way back to the list', async ({ page }) => {
+    await open(page, 'demo-cloud-split');
+    const root = page.locator('[data-demo="demo-cloud-split"]');
+    await expect(root.getByRole('region', { name: 'Deployments' })).toBeVisible();
+    await expect(root.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(root.getByRole('link', { name: 'All deployments' })).toBeHidden();
+    await expect(root.getByRole('region', { name: 'Deployments' }).locator('[aria-current="page"]')).toHaveCount(1);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(root.getByRole('region', { name: 'Deployments' })).toBeHidden();
+    await root.getByRole('link', { name: 'All deployments' }).click();
+    const list = page.locator('[data-demo="demo-cloud-split-list"]');
+    await expect(list.getByRole('region', { name: 'Deployments' })).toBeVisible();
+    await expect(list.getByRole('heading', { level: 1 })).toBeHidden();
+});
+
+test('the context panel is a column on wide screens and a right-hand drawer on phones', async ({ page }) => {
+    await open(page, 'demo-cloud-split');
+    const panel = page.locator('#demo-cloud-split-details');
+    await expect(panel).toBeVisible();
+    expect((await panel.boundingBox()).x).toBeGreaterThan(900);
+    await expect(page.getByRole('button', { name: 'Details', exact: true })).toBeHidden();
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(panel).toBeHidden();
+    const opener = page.getByRole('button', { name: 'Details', exact: true });
+    await opener.click();
+    await expect(panel).toBeVisible();
+    await expect.poll(async () => Math.round((await panel.boundingBox()).x + (await panel.boundingBox()).width)).toBe(390);
+    await expect(panel.getByRole('button', { name: 'Close deployment details' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(opener).toBeFocused();
 });

@@ -1,6 +1,7 @@
 @props([
     'for', // id of the app-sidebar or top-nav it controls
     'action' => 'drawer', // drawer: opens the navigation on small screens | collapse: rail on and off from 64em
+    'icon' => null, // defaults to a menu, list or panel icon
     'label' => null, // accessible name for the icon-only button; a drawer toggle with visible text uses that instead
 ])
 @php
@@ -18,7 +19,7 @@
         'max-lg:hidden' => $collapse,
         'lg:hidden' => !$collapse,
     ]) }}>
-    <iconify-icon icon="{{ $collapse ? 'lucide:panel-left' : ($text ? 'lucide:list' : 'lucide:menu') }}" class="text-base" aria-hidden="true"></iconify-icon>
+    <iconify-icon icon="{{ $icon ?? ($collapse ? 'lucide:panel-left' : ($text ? 'lucide:list' : 'lucide:menu')) }}" class="text-base" aria-hidden="true"></iconify-icon>
     @if ($text)
         {{ $slot }}
     @endif

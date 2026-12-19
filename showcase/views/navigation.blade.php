@@ -132,6 +132,25 @@
 <span data-sidebar-hide>Dropped when collapsed</span>@endverbatim</x-slot:code>
     </x-sc::example>
 
+    <x-sc::example title="Master-detail and context panels" description="A split view puts a list beside the item it opens; which item is open is the app's state, usually its URL, so it needs no script. Below 64em one pane shows at a time and the detail gets a Back link. A side panel in the shell's aside slot holds any context; with drawer it is a sticky column on wide screens and slides in from the right on small ones.">
+        <p class="text-sm"><a href="#demo-cloud-split" class="font-medium text-fg underline decoration-line-control underline-offset-4 hover:decoration-current">Open the master-detail preview</a> <span class="text-fg-muted">(deployments, a failed build and its details)</span></p>
+        <x-slot:code>@verbatim<x-lifna::app-shell>
+    <x-lifna::split-view list-label="Deployments" :detail="$deployment !== null" :back-href="route('deployments.index', $project)">
+        <x-slot:list>
+            @foreach ($deployments as $d)
+                <a href="{{ route('deployments.show', $d) }}" @if ($d->is($deployment)) aria-current="page" @endif>…</a>
+            @endforeach
+        </x-slot:list>
+        <x-slot:empty><x-lifna::empty-state title="Choose a deployment" /></x-slot:empty>
+        @if ($deployment) … @endif
+    </x-lifna::split-view>
+    <x-slot:aside>
+        <x-lifna::side-panel id="details" title="Deployment details" :drawer="true">…</x-lifna::side-panel>
+    </x-slot:aside>
+</x-lifna::app-shell>
+<x-lifna::nav-toggle for="details" icon="lucide:info">Details</x-lifna::nav-toggle>@endverbatim</x-slot:code>
+    </x-sc::example>
+
     <x-sc::example title="Breadcrumbs" description="An ordered list in a labelled nav. The last crumb is the current page; a crumb with items becomes a switcher, for moving between environments without leaving the page.">
         <x-lifna::breadcrumbs id="crumb-compare" :items="[
             ['label' => 'Acme Studio', 'url' => '#navigation'],

@@ -144,8 +144,36 @@ test('command trigger opens the palette and advertises its shortcut', function (
 });
 
 test('lifna-ui ships no application routes or product navigation', function (): void {
-    foreach (['app-shell', 'app-header', 'app-sidebar', 'top-nav', 'nav-toggle', 'workspace-switcher', 'command-trigger', 'breadcrumbs'] as $component) {
+    foreach (['app-shell', 'app-header', 'app-sidebar', 'top-nav', 'nav-toggle', 'workspace-switcher', 'command-trigger', 'breadcrumbs', 'split-view', 'side-panel'] as $component) {
         $source = file_get_contents(__DIR__ . '/../../resources/views/components/' . $component . '.blade.php');
         expect($source)->not->toMatch('/route\(|url\(|href="\//')->not->toMatch('/@can|Gate::|->can\(/');
     }
+});
+
+test('split view labels its list and shows one pane at a time on small screens', function (): void {
+    $open = markup(<<<'BLADE'
+        <x-lifna::split-view list-label="Deployments" :detail="true" back-href="/deployments">
+            <x-slot:list><a href="/d/1" aria-current="page">One</a></x-slot:list>
+            Detail
+        </x-lifna::split-view>
+        BLADE);
+    $closed = markup(<<<'BLADE'
+        <x-lifna::split-view list-label="Deployments" back-href="/deployments">
+            <x-slot:list>List</x-slot:list>
+            <x-slot:empty>Choose one</x-slot:empty>
+        </x-lifna::split-view>
+        BLADE);
+
+    expect($open)->toContain('aria-label="Deployments"')->toMatch('/<section[^>]*max-lg:hidden/')->toContain('href="/deployments"')->toContain('Back to list');
+    expect($closed)->toMatch('/<div class="min-w-0 flex-1 max-lg:hidden">/')->toContain('Choose one')->not->toContain('Back to list');
+});
+
+test('side panel can become a right-hand drawer with its own close button', function (): void {
+    $html = markup('<x-lifna::side-panel id="details" title="Deployment details" :drawer="true">Facts</x-lifna::side-panel>');
+
+    expect($html)
+        ->toMatch('/<aside id="details" aria-labelledby="details-title"\s+data-lifna-drawer data-side="right"/')
+        ->toContain('lifna-context-panel')
+        ->toContain('Close deployment details');
+    expect(markup('<x-lifna::side-panel title="Task">x</x-lifna::side-panel>'))->not->toContain('data-lifna-drawer')->not->toContain('data-lifna-drawer-close');
 });

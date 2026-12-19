@@ -14,7 +14,7 @@ The shell has no layout mode. Its layout comes from the slots you fill:
 
 A product can use different layouts in different areas (Cloud's settings can be hybrid while the rest is top navigation) because each page picks its own slots.
 
-The showcase has full-page previews of each: Cloud A (top navigation), Cloud B (collapsible sidebar), Settings (hybrid), Pilot A (persistent task sidebar) and Pilot B (hybrid with a collapsible task list). They are alternatives for review, not final decisions for either product.
+The showcase has full-page previews of each: Cloud A (top navigation), Cloud B (collapsible sidebar), Settings (hybrid), Pilot A (persistent task sidebar) and Pilot B (hybrid with a collapsible task list), plus a master-detail preview with a context panel. They are alternatives for review, not final decisions for either product.
 
 ## Components
 
@@ -31,6 +31,8 @@ The showcase has full-page previews of each: Cloud A (top navigation), Cloud B (
 | `<x-lifna::product-switcher>` | Moves between Lifna products | `current`, `products` |
 | `<x-lifna::command-trigger>`, `<x-lifna::command-palette>` | ⌘K or Ctrl+K search and jump | `for`, `variant` field/icon · `items` |
 | `<x-lifna::tabs>`, `<x-lifna::tab>` | Sections of one object | `label` · `href`, `active`, `count` |
+| `<x-lifna::split-view>` | Master-detail: a list beside the open item; one pane at a time below 64em, chosen by the app | `listLabel`, `listWidth`, `detail`, `backHref`, `backLabel` · `list`, `empty` slots |
+| `<x-lifna::side-panel>` | A contextual panel with any content; with `drawer` it is a sticky column from 64em and a right-hand drawer below | `title`, `id`, `drawer`, `width` · `actions` slot |
 
 ## What stays in the app
 

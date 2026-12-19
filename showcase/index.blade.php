@@ -96,9 +96,10 @@
             ['product' => 'energy', 'href' => '#brand', 'description' => 'Coming later'],
         ];
     @endphp
-    @foreach (['cloud-top', 'cloud-sidebar', 'settings-hybrid', 'pilot-sidebar', 'pilot-hybrid'] as $demo)
+    @foreach (['cloud-top', 'cloud-sidebar', 'settings-hybrid', 'pilot-sidebar', 'pilot-hybrid', 'cloud-split', 'cloud-split-list'] as $demo)
         <div id="demo-{{ $demo }}" data-demo="demo-{{ $demo }}" hidden>
-            @include('showcase::layouts.' . $demo, ['teams' => [
+            {{-- The split preview is drawn twice, item open and list only, as an app would for its two URLs. --}}
+            @include('showcase::layouts.' . str_replace('-list', '', $demo), ['demo' => 'demo-' . $demo, 'detail' => !str_ends_with($demo, '-list'), 'teams' => [
                 ['name' => 'Acme Studio', 'href' => '#demo-' . $demo, 'meta' => '12 projects', 'current' => true],
                 ['name' => 'Northwind Digital Agency Partners', 'href' => '#demo-' . $demo, 'meta' => '3 projects'],
             ]])
@@ -117,6 +118,7 @@
         ['label' => 'Settings: hybrid', 'href' => '#demo-settings-hybrid', 'group' => 'Layout previews', 'icon' => 'lucide:layout-dashboard'],
         ['label' => 'Pilot A: persistent task sidebar', 'href' => '#demo-pilot-sidebar', 'group' => 'Layout previews', 'icon' => 'lucide:panel-left'],
         ['label' => 'Pilot B: hybrid', 'href' => '#demo-pilot-hybrid', 'group' => 'Layout previews', 'icon' => 'lucide:layout-dashboard'],
+        ['label' => 'Master-detail with a context panel', 'href' => '#demo-cloud-split', 'group' => 'Layout previews', 'icon' => 'lucide:columns-3'],
         ['label' => 'Components', 'href' => '#components', 'group' => 'Design system', 'icon' => 'lucide:component'],
         ['label' => 'Foundations', 'href' => '#foundations', 'group' => 'Design system', 'icon' => 'lucide:swatch-book'],
         ['label' => 'Brand', 'href' => '#brand', 'group' => 'Design system', 'icon' => 'lucide:palette'],
