@@ -172,25 +172,31 @@
             // The part of the page people can actually see: the visual viewport shrinks for a phone's on-screen keyboard
             // and pinch zoom, while window.innerHeight doesn't.
             var visibleArea = function() {
-                var v = window.visualViewport;
-                return v ? { left: v.offsetLeft, top: v.offsetTop, right: v.offsetLeft + v.width, bottom: v.offsetTop + v.height }
-                    : { left: 0, top: 0, right: doc.documentElement.clientWidth, bottom: window.innerHeight };
+                var v = window.visualViewport, w = doc.documentElement.clientWidth, h = window.innerHeight;
+                if (!v || !v.width || !v.height) return { left: 0, top: 0, right: w, bottom: h };
+                // The visual viewport always lies inside the layout one; some engines report offsets from the page instead,
+                // so keep them within what is possible.
+                var left = Math.max(0, Math.min(v.offsetLeft, w - v.width)), top = Math.max(0, Math.min(v.offsetTop, h - v.height));
+                return { left: left, top: top, right: Math.min(w, left + v.width), bottom: Math.min(h, top + v.height) };
             };
             // The trigger's rectangle clipped by every scrolling or clipping ancestor and the viewport; null when none of it shows.
             var shownRect = function(el) {
                 var r = el.getBoundingClientRect(), box = { left: r.left, top: r.top, right: r.right, bottom: r.bottom }, area = visibleArea();
                 for (var p = el.parentElement; p && p !== doc.body && p !== doc.documentElement; p = p.parentElement) {
-                    if (getComputedStyle(p).overflow === 'visible') continue;
+                    // Longhands: Firefox doesn't report the overflow shorthand in computed style.
+                    var cs = getComputedStyle(p);
+                    if ((cs.overflowX === 'visible' && cs.overflowY === 'visible') || cs.display === 'contents') continue;
                     var c = p.getBoundingClientRect();
                     box = { left: Math.max(box.left, c.left), top: Math.max(box.top, c.top), right: Math.min(box.right, c.right), bottom: Math.min(box.bottom, c.bottom) };
                 }
                 box = { left: Math.max(box.left, area.left), top: Math.max(box.top, area.top), right: Math.min(box.right, area.right), bottom: Math.min(box.bottom, area.bottom) };
                 return box.right > box.left && box.bottom > box.top ? r : null;
             };
-            var reposition = function(pop) {
+            var reposition = function(pop, scrolled) {
                 var a = shownRect(pop._lifnaAnchor);
                 // Scrolled out of sight: close rather than float over unrelated content, and keep the page where it is.
-                if (!a) { closePopup(pop); return; }
+                if (!a && scrolled) { closePopup(pop); return; }
+                a = a || pop._lifnaAnchor.getBoundingClientRect();
                 var area = visibleArea(), gap = 4, edge = 8;
                 var below = area.bottom - a.bottom - gap - edge, above = a.top - area.top - gap - edge, room = area.bottom - area.top - edge * 2;
                 pop.style.maxHeight = '';
@@ -226,9 +232,14 @@
                 ['position', 'margin', 'right', 'bottom', 'width', 'left', 'top', 'maxHeight'].forEach(function(p) { pop.style[p] = ''; });
                 floating = floating.filter(function(f) { return f !== pop; });
             };
-            var refloat = function() {
+            var refloat = function(e) {
                 floating = floating.filter(function(p) { return p.isConnected && !p.hidden && p._lifnaAnchor.isConnected; });
-                floating.forEach(reposition);
+                var scrolled = !!e && e.type === 'scroll' && e.target !== window.visualViewport;
+                floating.slice().forEach(function(p) {
+                    // Scrolling inside the popup itself doesn't move its trigger.
+                    if (scrolled && p.contains(e.target)) return;
+                    reposition(p, scrolled);
+                });
             };
             window.addEventListener('resize', refloat);
             if (window.visualViewport) {
