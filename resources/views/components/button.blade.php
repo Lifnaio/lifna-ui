@@ -18,14 +18,16 @@
     $sizes = $iconOnly
         ? ['sm' => 'h-7 w-7 text-xs', 'md' => 'h-8 w-8 text-sm', 'lg' => 'h-10 w-10 text-sm']
         : ['sm' => 'h-7 px-2.5 text-xs', 'md' => 'h-8 px-3 text-sm', 'lg' => 'h-10 px-4 text-sm'];
+    // Hover and pressed backgrounds are tokens, never opacity: a translucent fill lets the surface show through and
+    // can drop the text below 4.5:1 (light danger fell to 3.7:1 when pressed).
     // Primary is ink, not colour: the accent is kept for focus, selection and progress so it still means something.
     $variants = [
-        'primary' => 'bg-fg text-fg-inverse shadow-surface hover:bg-fg/85 active:bg-fg/75',
-        'secondary' => 'border-line-strong bg-surface text-fg shadow-surface hover:bg-subtle active:bg-line/60 aria-pressed:border-fg aria-pressed:bg-subtle',
-        'ghost' => 'text-fg-muted hover:bg-subtle hover:text-fg active:bg-line/60 aria-pressed:bg-subtle aria-pressed:text-fg',
-        'danger' => 'bg-danger-solid text-danger-on shadow-surface hover:bg-danger-solid/90 active:bg-danger-solid/80',
-        'warning' => 'border-warning-line bg-warning-soft text-warning-fg hover:border-warning active:bg-warning-line/50',
-        'accent' => 'bg-accent-solid text-accent-on shadow-surface hover:bg-accent-solid/90 active:bg-accent-solid/80',
+        'primary' => 'bg-fg text-fg-inverse shadow-surface hover:bg-ink-hover active:bg-ink-active',
+        'secondary' => 'border-line-strong bg-surface text-fg shadow-surface hover:bg-subtle active:bg-subtle-active aria-pressed:border-fg aria-pressed:bg-subtle',
+        'ghost' => 'text-fg-muted hover:bg-subtle hover:text-fg active:bg-subtle-active active:text-fg aria-pressed:bg-subtle aria-pressed:text-fg',
+        'danger' => 'bg-danger-solid text-danger-on shadow-surface hover:bg-danger-solid-hover active:bg-danger-solid-active',
+        'warning' => 'border-warning-line bg-warning-soft text-warning-fg hover:border-warning active:bg-warning-soft-active',
+        'accent' => 'bg-accent-solid text-accent-on shadow-surface hover:bg-accent-solid-hover active:bg-accent-solid-active',
     ];
     $classes = trim($base . ' ' . ($sizes[$size] ?? $sizes['md']) . ' ' . ($variants[$variant] ?? $variants['primary']));
     $iconSize = $size === 'sm' ? 'text-sm' : 'text-base';

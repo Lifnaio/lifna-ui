@@ -5,13 +5,17 @@ const tokens = require('../tokens/tokens.json');
 
 // Theme colours point at CSS variables from css/tokens.css, so one class works in light and dark.
 const v = name => `rgb(var(--lifna-${name}) / <alpha-value>)`;
-// Each tone: DEFAULT for dots, strokes and focus; fg for text; soft and line for tinted surfaces; solid and on for filled controls.
+// Each tone: DEFAULT for dots, strokes and focus; fg for text; soft and line for tinted surfaces; solid and on for filled
+// controls. Hover and pressed states are their own tokens, not opacity, so the text on them keeps its contrast.
 const tone = name => ({
     DEFAULT: v(name),
     fg: v(`${name}-fg`),
     soft: v(`${name}-soft`),
+    'soft-active': v(`${name}-soft-active`),
     line: v(`${name}-line`),
     solid: v(`${name}-solid`),
+    'solid-hover': v(`${name}-solid-hover`),
+    'solid-active': v(`${name}-solid-active`),
     on: v(`${name}-on`),
 });
 
@@ -35,7 +39,8 @@ module.exports = {
                 purple: tokens.color.purple,
                 canvas: v('canvas'),
                 surface: v('surface'),
-                subtle: v('subtle'),
+                subtle: { DEFAULT: v('subtle'), active: v('subtle-active') },
+                ink: { hover: v('ink-hover'), active: v('ink-active') },
                 line: { DEFAULT: v('line'), strong: v('line-strong'), control: v('line-control') },
                 fg: { DEFAULT: v('fg'), muted: v('fg-muted'), subtle: v('fg-subtle'), inverse: v('fg-inverse') },
                 accent: tone('accent'),

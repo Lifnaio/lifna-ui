@@ -1,0 +1,212 @@
+import { test, expect } from '@playwright/test';
+import { open } from './helpers.mjs';
+
+const activations = page => page.evaluate(() => window.lifnaDemoActivations);
+let errors;
+test.beforeEach(({ page }) => {
+    errors = [];
+    page.on('pageerror', e => errors.push(e.message));
+});
+test.afterEach(() => expect(errors).toEqual([]));
+
+test.describe('disabled menu items do nothing', () => {
+    test.beforeEach(async ({ page }) => {
+        await open(page, 'components');
+        await page.getByRole('button', { name: 'Actions', exact: true }).click();
+    });
+
+    test('when clicked', async ({ page }) => {
+        const item = page.getByRole('menuitem', { name: /Redeploy/ });
+        await expect(item).toBeDisabled();
+        await item.click({ force: true });
+        expect(await activations(page)).toBe(0);
+        await expect(page.locator('#demo-menu-menu')).toBeVisible();
+    });
+
+    test('from the keyboard', async ({ page }) => {
+        await page.getByRole('menuitem', { name: /Open a shell/ }).focus();
+        await page.keyboard.press('ArrowDown');
+        await page.keyboard.press('ArrowDown');
+        await expect(page.getByRole('menuitem', { name: /Delete environment/ })).toBeFocused();
+        // Even if an app moves focus onto it by hand, Enter and Space don't activate it.
+        await page.getByRole('menuitem', { name: /Redeploy/ }).evaluate(el => { el.removeAttribute('disabled'); el.focus(); });
+        await page.keyboard.press('Enter');
+        await page.keyboard.press(' ');
+        expect(await activations(page)).toBe(0);
+    });
+
+    test('when activated by script, including app handlers', async ({ page }) => {
+        const result = await page.getByRole('menuitem', { name: /Redeploy/ }).evaluate(el => {
+            let inline = 0;
+            el.onclick = () => { inline++; };
+            el.addEventListener('click', () => { inline++; }, true);
+            el.click();
+            el.removeAttribute('disabled'); // an app that only sets aria-disabled
+            el.click();
+            el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+            return inline;
+        });
+        expect(result).toBe(0);
+        expect(await activations(page)).toBe(0);
+    });
+});
+
+test('a menu whose items are all disabled still opens, takes focus and closes from the keyboard', async ({ page }) => {
+    await open(page, 'components');
+    const button = page.getByRole('button', { name: 'Bulk actions' });
+    await button.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.locator('#demo-menu-locked-menu')).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    expect(await activations(page)).toBe(0);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#demo-menu-locked-menu')).toBeHidden();
+    await expect(button).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#demo-menu-locked-menu')).toBeHidden();
+});
+
+test('an empty menu says so and returns focus on Escape', async ({ page }) => {
+    await open(page, 'components');
+    const button = page.getByRole('button', { name: 'Saved filters' });
+    await button.focus();
+    await page.keyboard.press('Enter');
+    const menu = page.locator('#demo-menu-empty-menu');
+    await expect(menu).toBeFocused();
+    await expect(menu).toContainText('No actions available');
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+});
+
+test('a confirmation over a drawer keeps focus on top, and Escape steps back one layer at a time', async ({ page }) => {
+    await open(page, 'components');
+    const openDrawer = page.getByRole('button', { name: 'Open drawer' });
+    await openDrawer.click();
+    const drawer = page.locator('#demo-drawer');
+    const cancelDeploy = drawer.getByRole('button', { name: 'Cancel deployment…' });
+    await cancelDeploy.click();
+    const confirm = page.locator('#demo-nested-confirm');
+    await expect(confirm.getByRole('button', { name: 'Keep deploying' })).toBeFocused();
+    for (let i = 0; i < 6; i++) {
+        await page.keyboard.press('Tab');
+        expect(await page.evaluate(() => !!document.activeElement.closest('#demo-nested-confirm'))).toBe(true);
+    }
+    await page.keyboard.press('Shift+Tab');
+    expect(await page.evaluate(() => !!document.activeElement.closest('#demo-nested-confirm'))).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(confirm).toBeHidden();
+    await expect(drawer).toBeVisible();
+    await expect(cancelDeploy).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(drawer).toBeHidden();
+    await expect(openDrawer).toBeFocused();
+});
+
+test('the command palette opens over a dialog and gives focus back to it', async ({ page }) => {
+    await open(page, 'components');
+    await page.getByRole('button', { name: 'Open dialog' }).click();
+    await expect(page.locator('#demo-domain')).toBeFocused();
+    await page.keyboard.press('Control+k');
+    await expect(page.getByRole('combobox', { name: 'Search or jump to…' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement.closest('[data-lifna-command]'))).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#demo-domain')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#demo-dialog')).toBeHidden();
+});
+
+test('the command palette with no matches says so and Enter does nothing', async ({ page }) => {
+    await open(page, 'overview');
+    await page.keyboard.press('Control+k');
+    await page.keyboard.type('zzzz-nothing');
+    await expect(page.locator('[data-command-count]')).toHaveText('0 results');
+    await expect(page.locator('[data-command-empty]')).toBeVisible();
+    await expect(page.getByRole('combobox', { name: 'Search or jump to…' })).not.toHaveAttribute('aria-activedescendant');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('combobox', { name: 'Search or jump to…' })).toBeFocused();
+});
+
+test.describe('focus survives elements being removed', () => {
+    test('a menu item that disappears hands focus to the next item', async ({ page }) => {
+        await open(page, 'components');
+        await page.getByRole('button', { name: 'Actions', exact: true }).click();
+        await page.getByRole('menuitem', { name: /Back up now/ }).focus();
+        await page.getByRole('menuitem', { name: /Back up now/ }).evaluate(el => el.remove());
+        await expect(page.getByRole('menuitem', { name: /Open a shell/ })).toBeFocused();
+    });
+
+    test('a field removed from an open dialog keeps focus inside the dialog', async ({ page }) => {
+        await open(page, 'components');
+        await page.getByRole('button', { name: 'Open dialog' }).click();
+        await page.locator('#demo-domain').evaluate(el => el.remove());
+        await expect.poll(() => page.evaluate(() => !!document.activeElement.closest('#demo-dialog'))).toBe(true);
+    });
+
+    test('closing a dialog whose opener was removed puts focus on the main content, not the page', async ({ page }) => {
+        await open(page, 'components');
+        const opener = page.getByRole('button', { name: 'Open dialog' });
+        await opener.click();
+        await opener.evaluate(el => el.remove());
+        await page.keyboard.press('Escape');
+        await expect(page.locator('#main')).toBeFocused();
+    });
+});
+
+test.describe('toasts', () => {
+    test.beforeEach(async ({ page }) => {
+        await page.clock.install();
+        await open(page, 'states');
+    });
+    const toastIn = page => page.locator('#toasts [data-toast]');
+    // locator.hover() waits for animation frames, which the fake clock holds; move the real pointer instead.
+    const hover = async (page, locator) => { const b = await locator.boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); };
+
+    test('stay while hovered or focused, and leave on one timer once neither', async ({ page }) => {
+        await page.getByRole('button', { name: 'Show a success toast' }).click();
+        const toast = toastIn(page);
+        await expect(toast).toHaveCount(1);
+        await page.clock.runFor(2000);
+        await hover(page, toast);
+        await page.clock.runFor(20000);
+        await expect(toast).toHaveCount(1);
+        // Focus it, then move the pointer away: still held by focus.
+        await toast.getByRole('button', { name: 'Dismiss notification' }).focus();
+        await page.mouse.move(0, 0);
+        await page.clock.runFor(20000);
+        await expect(toast).toHaveCount(1);
+        // Hover again and leave again while focused: no second timer starts.
+        await hover(page, toast);
+        await page.mouse.move(0, 0);
+        await page.clock.runFor(20000);
+        await expect(toast).toHaveCount(1);
+        // Released: about 4 seconds remain of the 6.
+        await page.locator('#main').evaluate(el => { el.setAttribute('tabindex', '-1'); el.focus(); });
+        await page.clock.runFor(3500);
+        await expect(toast).toHaveCount(1);
+        await page.clock.runFor(1000);
+        await expect(toast).toHaveCount(0);
+    });
+
+    test('errors stay until dismissed, are announced assertively, and focus moves on when one is dismissed', async ({ page }) => {
+        await page.getByRole('button', { name: 'Show an error toast' }).click();
+        const toast = toastIn(page);
+        await page.clock.runFor(120000);
+        await expect(toast).toHaveCount(1);
+        await expect(page.locator('[data-lifna-live="assertive"]')).toContainText('Backup failed');
+        await toast.getByRole('button', { name: 'Dismiss notification' }).focus();
+        await page.keyboard.press('Enter');
+        await expect(toast).toHaveCount(0);
+        await expect(page.locator('#main')).toBeFocused();
+    });
+
+    test('success messages are announced politely, and page examples are not announced at all', async ({ page }) => {
+        await expect(page.locator('[data-lifna-live]')).toHaveCount(0);
+        await page.getByRole('button', { name: 'Show a success toast' }).click();
+        await page.clock.runFor(200);
+        await expect(page.locator('[data-lifna-live="polite"]')).toContainText('Backup started');
+    });
+});

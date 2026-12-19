@@ -9,5 +9,10 @@ export default defineConfig({
     use: { trace: 'off' },
     // Anti-aliasing differs a little between Chromium builds (local vs CI); a layout change moves far more than 5% of pixels.
     expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.05, animations: 'disabled' } },
-    projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+    projects: [
+        { name: 'chromium', use: { ...devices['Desktop Chrome'] }, testIgnore: /voiceover/ },
+        // Screenshots are compared in Chromium only, and the state-contrast test needs Chromium's DevTools protocol.
+        { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testIgnore: /visual|states|voiceover/ },
+        { name: 'webkit', use: { ...devices['Desktop Safari'] }, testIgnore: /visual|states|voiceover/ },
+    ],
 });

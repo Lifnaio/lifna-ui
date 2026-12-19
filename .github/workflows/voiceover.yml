@@ -1,0 +1,32 @@
+name: VoiceOver
+
+# Screen reader smoke tests on macOS. Separate from CI because macOS runners are slower and VoiceOver automation can be
+# flaky; a failure here is a prompt to check by hand, and the job log records exactly what VoiceOver said.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  voiceover:
+    name: VoiceOver in WebKit on macOS
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+          cache: npm
+      - run: composer install --no-interaction --prefer-dist
+      - run: npm ci
+      - run: npm run build:showcase
+      - run: npx @guidepup/setup setup --ci
+      - run: npx playwright install webkit
+      - run: npx playwright test -c playwright.voiceover.config.mjs

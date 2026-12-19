@@ -70,7 +70,8 @@ test('the theme follows the system, remembers a choice and has no flash', async 
     await expect.poll(() => seen.find(s => s.startsWith('theme-at-body:'))).toBe('theme-at-body:dark');
 });
 
-test('doubling the browser text size (WCAG 1.4.4) steps the layout down instead of overflowing', async ({ page }) => {
+test('doubling the browser text size (WCAG 1.4.4) steps the layout down instead of overflowing', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Setting the default font size needs the Chromium DevTools protocol');
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Page.enable');
     await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });

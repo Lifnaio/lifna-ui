@@ -256,3 +256,33 @@ test('behaviours script runs once and carries the CSP nonce', function (): void 
     expect(substr_count($html, 'window.lifnaBehaviours = true'))->toBe(1);
     expect($html)->toContain('nonce="abc123"');
 });
+
+test('a disabled menu item is a disabled button, so it can be neither focused nor clicked', function (): void {
+    $html = Blade::render('<x-lifna::dropdown-item href="/redeploy" :disabled="true">Redeploy</x-lifna::dropdown-item>');
+
+    expect($html)->toContain('<button')->toContain(' disabled')->toContain('aria-disabled="true"')->not->toContain('href=');
+});
+
+test('an empty menu says there is nothing to choose', function (): void {
+    expect(Blade::render('<x-lifna::dropdown id="filters" label="Saved filters" />'))->toContain('No actions available')->toContain('role="menu"');
+});
+
+test('success toasts leave after six seconds, errors stay, and neither relies on a freshly inserted live role', function (): void {
+    $success = Blade::render('<x-lifna::toast>Saved.</x-lifna::toast>');
+    $error = Blade::render('<x-lifna::toast tone="error">Failed.</x-lifna::toast>');
+    $example = Blade::render('<x-lifna::toast :announce="false">Example.</x-lifna::toast>');
+
+    $tag = fn (string $html): string => preg_match('/<div data-toast[^>]*>/', $html, $m) ? $m[0] : '';
+
+    expect($tag($success))->toContain('data-auto-dismiss="6000"')->not->toContain('role=');
+    expect($tag($error))->toContain('data-auto-dismiss="0"')->not->toContain('role=');
+    expect($success)->toContain('data-toast-message');
+    expect($example)->toContain('data-toast-quiet');
+});
+
+test('filled buttons use interaction tokens for hover and press, never opacity', function (): void {
+    foreach (['primary' => 'ink', 'danger' => 'danger-solid', 'accent' => 'accent-solid'] as $variant => $token) {
+        $html = Blade::render('<x-lifna::button :variant="$v">Go</x-lifna::button>', ['v' => $variant]);
+        expect($html)->toContain("hover:bg-{$token}-hover")->toContain("active:bg-{$token}-active")->not->toMatch('/(hover|active):bg-[a-z-]+\/\d+/');
+    }
+});

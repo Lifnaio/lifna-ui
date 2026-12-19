@@ -23,12 +23,15 @@
             </div>
         </x-sc::example>
 
-        <x-sc::example title="Success and error" description="A toast for things that happened elsewhere; an inline alert for things on this page. Toasts pause while hovered or focused.">
+        <x-sc::example title="Success and error" description="A toast for things that happened elsewhere; an inline alert for things on this page. Success toasts leave after six seconds, paused while hovered, focused or the tab is hidden. Errors stay until dismissed and are announced straight away.">
             <div class="grid gap-4 md:grid-cols-2">
                 <div class="space-y-2">
-                    <x-lifna::toast tone="success" :auto-dismiss-ms="0">Deployment <span class="font-mono text-xs">9c41d07</span> is live.</x-lifna::toast>
-                    <x-lifna::toast tone="error" :auto-dismiss-ms="0">Couldn't reach the shell. Check your connection and try again.</x-lifna::toast>
-                    <x-lifna::button variant="secondary" size="sm" type="button" data-demo-toast>Show a toast</x-lifna::button>
+                    <x-lifna::toast tone="success" :auto-dismiss-ms="0" :announce="false">Deployment <span class="font-mono text-xs">9c41d07</span> is live.</x-lifna::toast>
+                    <x-lifna::toast tone="error" :announce="false">Couldn't reach the shell. Check your connection and try again.</x-lifna::toast>
+                    <div class="flex flex-wrap gap-2">
+                        <x-lifna::button variant="secondary" size="sm" type="button" data-demo-toast>Show a success toast</x-lifna::button>
+                        <x-lifna::button variant="secondary" size="sm" type="button" data-demo-toast="error">Show an error toast</x-lifna::button>
+                    </div>
                 </div>
                 <x-lifna::alert tone="danger" title="We couldn't save these settings" :live="false">The contact email isn't valid. Fix the highlighted field and save again.</x-lifna::alert>
             </div>

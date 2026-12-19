@@ -47,10 +47,10 @@ const tones = ['accent', 'success', 'warning', 'danger', 'info'];
 const ratio = (t, fg, bg) => contrast(t[fg], t[bg]);
 const atLeast = (t, fg, bg, min) => assert.ok(ratio(t, fg, bg) >= min, `${fg} on ${bg}: ${ratio(t, fg, bg).toFixed(2)} < ${min}`);
 
-test('every tone has the same six roles', () => {
+test('every tone has the same nine roles', () => {
     for (const mode of ['light', 'dark']) {
         for (const tone of tones) {
-            for (const key of [tone, `${tone}-fg`, `${tone}-soft`, `${tone}-line`, `${tone}-solid`, `${tone}-on`]) {
+            for (const key of [tone, `${tone}-fg`, `${tone}-soft`, `${tone}-soft-active`, `${tone}-line`, `${tone}-solid`, `${tone}-solid-hover`, `${tone}-solid-active`, `${tone}-on`]) {
                 assert.match(tokens.theme[mode][key] ?? '', /^#[0-9a-f]{6}$/i, `${mode} ${key}`);
             }
         }
@@ -67,13 +67,20 @@ for (const mode of ['light', 'dark']) {
 
     test(`${mode}: tinted badges and alerts meet 4.5:1`, () => {
         const t = tokens.theme[mode];
-        for (const tone of tones) atLeast(t, `${tone}-fg`, `${tone}-soft`, 4.5);
+        for (const tone of tones) {
+            atLeast(t, `${tone}-fg`, `${tone}-soft`, 4.5);
+            atLeast(t, `${tone}-fg`, `${tone}-soft-active`, 4.5);
+        }
+        // Secondary and ghost buttons when pressed.
+        for (const fg of ['fg', 'fg-muted']) atLeast(t, fg, 'subtle-active', 4.5);
     });
 
     test(`${mode}: filled buttons pair each solid with its on-colour at 4.5:1`, () => {
         const t = tokens.theme[mode];
-        for (const tone of tones) atLeast(t, `${tone}-on`, `${tone}-solid`, 4.5);
-        atLeast(t, 'fg-inverse', 'fg', 4.5);
+        for (const tone of tones) {
+            for (const state of ['', '-hover', '-active']) atLeast(t, `${tone}-on`, `${tone}-solid${state}`, 4.5);
+        }
+        for (const bg of ['fg', 'ink-hover', 'ink-active']) atLeast(t, 'fg-inverse', bg, 4.5);
         atLeast(t, 'on-brand', 'brand', 4.5);
     });
 

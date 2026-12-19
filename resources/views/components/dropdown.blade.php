@@ -18,7 +18,11 @@
     @endisset
     <div id="{{ $id }}-menu" role="menu" aria-labelledby="{{ $id }}-button" hidden
         class="absolute {{ $pos }} z-50 mt-1 min-w-[12rem] max-w-[calc(100vw-2rem)] rounded-card border border-line bg-surface p-1 shadow-overlay">
-        {{ $slot }}
+        @if ($slot->isEmpty())
+            <p class="px-2.5 py-1.5 text-sm text-fg-muted">No actions available</p>
+        @else
+            {{ $slot }}
+        @endif
     </div>
 </div>
 <x-lifna::behaviours />

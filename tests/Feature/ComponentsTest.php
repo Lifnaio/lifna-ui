@@ -92,7 +92,7 @@ test('toast renders its tone and auto dismiss delay', function (): void {
     $html = Blade::render('<x-lifna::toast tone="error" :auto-dismiss-ms="0">Failed</x-lifna::toast>');
 
     expect($html)
-        ->toContain('role="alert"')
+        ->toContain('data-tone="error"')
         ->toContain('data-auto-dismiss="0"')
         ->toContain('text-danger');
 });

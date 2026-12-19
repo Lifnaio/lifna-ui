@@ -102,7 +102,10 @@
 
     <x-lifna::toast-region id="toasts" />
     <template id="toast-template">
-        <x-lifna::toast tone="success" :auto-dismiss-ms="6000">Backup started for <span class="font-mono text-xs">acme-storefront</span>. We'll tell you when it's done.</x-lifna::toast>
+        <x-lifna::toast tone="success">Backup started for <span class="font-mono text-xs">acme-storefront</span>. We'll tell you when it's done.</x-lifna::toast>
+    </template>
+    <template id="toast-error-template">
+        <x-lifna::toast tone="error">Backup failed: the database didn't respond within 30 seconds. Try again, or open a shell to check it.</x-lifna::toast>
     </template>
 
     <script>
@@ -132,8 +135,11 @@
             window.addEventListener('hashchange', show);
             show();
 
+            // The disabled-item demo: if one of these ever runs, the guard failed. Tests read the counter.
+            window.lifnaDemoActivations = 0;
+            document.querySelectorAll('[data-demo-must-not-run]').forEach(el => el.addEventListener('click', () => { window.lifnaDemoActivations++; }));
             document.querySelectorAll('[data-demo-toast]').forEach(b => b.addEventListener('click', () => {
-                const t = document.getElementById('toast-template').content.firstElementChild.cloneNode(true);
+                const t = document.getElementById(b.dataset.demoToast === 'error' ? 'toast-error-template' : 'toast-template').content.firstElementChild.cloneNode(true);
                 document.getElementById('toasts').appendChild(t);
                 window.lifnaAnnounce && window.lifnaAnnounce(t.textContent.trim());
             }));

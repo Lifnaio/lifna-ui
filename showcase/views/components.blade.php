@@ -75,12 +75,12 @@ CACHE_DRIVER=redis</x-lifna::textarea></div>
 <x-lifna::toggle id="auto" name="auto" label="Deploy on push" checked />@endverbatim</x-slot:code>
     </x-sc::example>
 
-    <x-sc::example title="Menus" description="Menu button pattern: Enter, Space or Down opens and focuses the first item; arrows and Home/End move; letters jump; Escape closes and returns focus. Disabled items stay visible but are skipped.">
+    <x-sc::example title="Menus" description="Menu button pattern: Enter, Space or Down opens and focuses the first item; arrows and Home/End move; letters jump; Escape closes and returns focus. Disabled items stay visible, are skipped, and do nothing however they are activated. A menu with nothing to choose still opens and says so.">
         <div class="flex flex-wrap items-start gap-3">
             <x-lifna::dropdown id="demo-menu" label="Actions">
                 <x-lifna::dropdown-item icon="lucide:terminal" meta="S">Open a shell</x-lifna::dropdown-item>
                 <x-lifna::dropdown-item icon="lucide:archive" meta="B">Back up now</x-lifna::dropdown-item>
-                <x-lifna::dropdown-item icon="lucide:rotate-ccw" :disabled="true">Redeploy (in progress)</x-lifna::dropdown-item>
+                <x-lifna::dropdown-item icon="lucide:rotate-ccw" :disabled="true" data-demo-must-not-run>Redeploy (in progress)</x-lifna::dropdown-item>
                 <x-lifna::dropdown-separator />
                 <x-lifna::dropdown-item icon="lucide:trash-2" :danger="true">Delete environment</x-lifna::dropdown-item>
             </x-lifna::dropdown>
@@ -88,6 +88,11 @@ CACHE_DRIVER=redis</x-lifna::textarea></div>
                 <x-lifna::dropdown-item icon="lucide:refresh-cw">Restart the Pod agent</x-lifna::dropdown-item>
                 <x-lifna::dropdown-item icon="lucide:power">Reboot</x-lifna::dropdown-item>
             </x-lifna::dropdown>
+            <x-lifna::dropdown id="demo-menu-locked" label="Bulk actions">
+                <x-lifna::dropdown-item icon="lucide:play" :disabled="true" data-demo-must-not-run>Start selected</x-lifna::dropdown-item>
+                <x-lifna::dropdown-item icon="lucide:square" :disabled="true" data-demo-must-not-run>Stop selected</x-lifna::dropdown-item>
+            </x-lifna::dropdown>
+            <x-lifna::dropdown id="demo-menu-empty" label="Saved filters" />
         </div>
         <x-slot:code>@verbatim<x-lifna::dropdown id="env-actions" label="Actions">
     <x-lifna::dropdown-item icon="lucide:terminal" href="/shell">Open a shell</x-lifna::dropdown-item>
@@ -112,7 +117,7 @@ CACHE_DRIVER=redis</x-lifna::textarea></div>
 </x-lifna::tabs>@endverbatim</x-slot:code>
     </x-sc::example>
 
-    <x-sc::example title="Dialogs" description="Native modal dialogs: focus moves in, stays in, Escape or the backdrop closes, and focus returns to the button that opened it. Confirmations start on Cancel. Drawers are the same dialog pinned to the edge.">
+    <x-sc::example title="Dialogs" description="Native modal dialogs: focus moves in, stays in, Escape or the backdrop closes, and focus returns to the button that opened it. Confirmations start on Cancel. Drawers are the same dialog pinned to the edge, and a confirmation can open on top of one: Escape closes only the top dialog and focus steps back down.">
         <div class="flex flex-wrap gap-2">
             <x-lifna::button variant="secondary" type="button" data-lifna-open="demo-dialog">Open dialog</x-lifna::button>
             <x-lifna::button variant="secondary" type="button" data-lifna-open="demo-drawer">Open drawer</x-lifna::button>
@@ -133,7 +138,11 @@ CACHE_DRIVER=redis</x-lifna::textarea></div>
                 <x-lifna::timeline-item title="Switch traffic" status="current" />
                 <x-lifna::timeline-item title="Warm caches" status="pending" :last="true" />
             </x-lifna::timeline>
+            <x-slot:footer>
+                <x-lifna::button variant="danger" type="button" data-lifna-open="demo-nested-confirm">Cancel deployment…</x-lifna::button>
+            </x-slot:footer>
         </x-lifna::dialog>
+        <x-lifna::confirm-modal id="demo-nested-confirm" action="#ex-dialogs" title="Cancel this deployment?" message="Traffic stays on the current release. You can deploy a3f9e21 again later." confirmLabel="Cancel deployment" cancelLabel="Keep deploying" />
         <x-lifna::confirm-modal id="demo-confirm" action="#ex-dialogs" title="Delete this backup?" message="The backup from 18 Dec 03:00 is removed for good. Other backups are kept." confirmLabel="Delete backup" />
         <x-slot:code>@verbatim<x-lifna::button variant="secondary" data-lifna-open="add-domain">Add domain</x-lifna::button>
 <x-lifna::dialog id="add-domain" title="Add a domain">

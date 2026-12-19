@@ -35,8 +35,12 @@ jobs:
       - run: npm test
 
   browser:
-    name: Showcase in the browser (axe, keyboard, layout, visual)
+    name: Showcase in ${{ matrix.browser }} (axe, keyboard, layout, interaction)
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v5
       - uses: shivammathur/setup-php@v2
@@ -50,10 +54,10 @@ jobs:
       - run: composer install --no-interaction --prefer-dist
       - run: npm ci
       - run: npm run build:showcase
-      - run: npx playwright install --with-deps chromium
-      - run: npx playwright test --trace off
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test --project=${{ matrix.browser }} --trace off
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-results
+          name: playwright-results-${{ matrix.browser }}
           path: test-results/
