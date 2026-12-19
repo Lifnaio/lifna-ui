@@ -260,3 +260,70 @@ test('a function the app already called openConfirmModal is not replaced', async
     await open(page, 'components');
     expect(await page.evaluate(() => window.openConfirmModal.name)).toBe('appOwn');
 });
+
+test.describe('searchable select', () => {
+    test('filters as you type, moves with arrows and chooses with Enter', async ({ page }) => {
+        await open(page, 'menus');
+        const input = page.locator('#cb-none-input');
+        await page.evaluate(() => document.querySelector('#cb-region-listbox').hidden = true);
+        const field = page.locator('#cb-region-input');
+        await field.fill('hel');
+        await expect(page.locator('#cb-region-listbox')).toBeVisible();
+        await expect(field).toHaveAttribute('aria-expanded', 'true');
+        await expect(page.getByRole('option', { name: /Helsinki/ })).toBeVisible();
+        await expect(page.getByRole('option', { name: /Nuremberg/ })).toBeHidden();
+        await expect(field).toHaveAttribute('aria-activedescendant', /hel1/);
+        await page.keyboard.press('Enter');
+        await expect(field).toHaveValue('Helsinki');
+        await expect(field).toHaveAttribute('aria-expanded', 'false');
+        await expect(page.locator('[data-lifna-combobox]:has(#cb-region-input) input[type=hidden][name=region]')).toHaveValue('hel1');
+        await expect(input).toBeVisible();
+    });
+
+    test('Escape closes without changing the choice, and disabled options are skipped', async ({ page }) => {
+        await open(page, 'menus');
+        await page.evaluate(() => document.querySelector('#cb-region-listbox').hidden = true);
+        const field = page.locator('#cb-region-input');
+        await field.fill('hill');
+        await expect(field).not.toHaveAttribute('aria-activedescendant', /.+/);
+        await page.keyboard.press('Enter');
+        await page.keyboard.press('Escape');
+        await expect(field).toHaveValue('Falkenstein');
+        await expect(page.locator('[data-lifna-combobox]:has(#cb-region-input) input[type=hidden]')).toHaveValue('fsn1');
+    });
+
+    test('multiple selection keeps the list open and posts every value', async ({ page }) => {
+        await open(page, 'menus');
+        const field = page.locator('#cb-people-input');
+        await field.focus();
+        await page.getByRole('option', { name: /Sam Reyes/ }).click();
+        await expect(page.locator('#cb-people-listbox')).toBeVisible();
+        await expect(page.locator('#cb-people-summary')).toHaveText('Ada Okafor, Sam Reyes, Priya Nair');
+        await expect(field).toHaveAttribute('placeholder', '3 selected');
+        expect(await page.locator('[data-lifna-combobox]:has(#cb-people-input) input[type=hidden][name="notify[]"]').evaluateAll(n => n.map(i => i.value))).toEqual(['ada', 'sam', 'priya']);
+        await expect(field).toBeFocused();
+    });
+});
+
+test('a checkbox menu item toggles in place and keeps the menu open', async ({ page }) => {
+    await open(page, 'menus');
+    const branch = page.getByRole('menuitemcheckbox', { name: 'Branch' });
+    await branch.click();
+    await expect(branch).toHaveAttribute('aria-checked', 'true');
+    await expect(page.locator('#mn-columns-menu')).toBeVisible();
+    const id = page.getByRole('menuitemcheckbox', { name: /ID/ });
+    await id.click({ force: true });
+    await expect(id).toHaveAttribute('aria-checked', 'true');
+});
+
+test('a menu near the bottom of the screen opens upwards', async ({ page }) => {
+    await open(page, 'components', { height: 500 });
+    await page.evaluate(() => {
+        const w = document.getElementById('demo-menu-button').parentElement;
+        w.style.position = 'fixed'; w.style.bottom = '8px'; w.style.left = '300px';
+    });
+    await page.locator('#demo-menu-button').click();
+    await expect(page.locator('#demo-menu-menu')).toHaveAttribute('data-side', 'top');
+    const box = await page.locator('#demo-menu-menu').boundingBox();
+    expect(box.y).toBeGreaterThanOrEqual(0);
+});

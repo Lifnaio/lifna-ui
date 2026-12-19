@@ -351,3 +351,43 @@ test('interactive components carry the data-lifna hooks the shared script is sco
     expect(Blade::render('<x-lifna::command-palette />'))->toContain('data-lifna-shortcut');
     expect(Blade::render('<x-lifna::command-palette :shortcut="false" />'))->not->toMatch('/<dialog[^>]*data-lifna-shortcut/');
 });
+
+test('menu items can carry a description, a status in words, and checkbox or radio state', function (): void {
+    $html = Blade::render(<<<'BLADE'
+        <x-lifna::dropdown id="m" label="Env" width="lg">
+            <x-lifna::dropdown-group label="Previews">
+                <x-lifna::dropdown-item :checked="false" status="danger" status-label="Failed" description="fix/rounding">Preview 47</x-lifna::dropdown-item>
+            </x-lifna::dropdown-group>
+            <x-lifna::dropdown-item :multiple="true" :checked="true">Name</x-lifna::dropdown-item>
+        </x-lifna::dropdown>
+        BLADE);
+
+    expect($html)->toMatch('/role="group" aria-labelledby="menu-group-/')
+        ->toContain('role="menuitemradio"')->toContain('role="menuitemcheckbox"')
+        ->toContain('fix/rounding')->toContain('<span class="sr-only">, Failed</span>')->toContain('w-72');
+});
+
+test('loading and empty menus hold a disabled item, so the menu only contains items', function (): void {
+    expect(Blade::render('<x-lifna::dropdown id="b" label="Branches" :loading="true" loading-label="Loading branches…" />'))
+        ->toContain('aria-busy="true"')->toMatch('/role="menuitem" aria-disabled="true"[^>]*>\s*<iconify-icon[^>]*><\/iconify-icon>Loading branches…/');
+    expect(Blade::render('<x-lifna::dropdown id="v" label="Views" empty-label="No saved views yet" />'))
+        ->toMatch('/role="menuitem" aria-disabled="true"[^>]*>No saved views yet/');
+});
+
+test('combobox is a labelled WAI-ARIA combobox that posts its values', function (): void {
+    $options = [['value' => 'a', 'label' => 'Alpha', 'group' => 'First'], ['value' => 'b', 'label' => 'Beta', 'disabled' => true]];
+    $single = Blade::render('<x-lifna::combobox id="c" label="Pick" name="pick" :options="$o" value="a" />', ['o' => $options]);
+    $multi = Blade::render('<x-lifna::combobox id="m" label="Pick" name="pick" :multiple="true" :options="$o" :value="[\'a\']" />', ['o' => $options]);
+
+    expect($single)->toContain('role="combobox"')->toContain('aria-controls="c-listbox"')->toContain('for="c-input"')
+        ->toContain('value="Alpha"')->toContain('name="pick" value="a"')->toContain('aria-disabled="true"')->toMatch('/role="group"\s+aria-labelledby="c-group-0"/');
+    expect($multi)->toContain('aria-multiselectable="true"')->toContain('name="pick[]" value="a"')->toContain('placeholder="1 selected"')->toContain('aria-describedby="m-summary"');
+});
+
+test('resource tree cards fill the width on phones and take columns and density', function (): void {
+    $groups = [['name' => 'G', 'items' => [['name' => 'I', 'children' => [['name' => 'C', 'href' => '/c', 'state' => 'Live', 'status' => 'success', 'meta' => ['main', '2 workers']]]]]]];
+    $html = Blade::render('<x-lifna::resource-tree :groups="$g" :columns="2" density="compact" />', ['g' => $groups]);
+
+    expect($html)->toContain('grid grid-cols-1 gap-2 sm:grid-cols-2')->toContain('px-4 py-2.5')->toContain('main · 2 workers')
+        ->toMatch('/<a\s+href="\/c"[^>]*class="[^"]*w-full/s')->toContain('lucide:chevron-right');
+});
