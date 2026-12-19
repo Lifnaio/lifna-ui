@@ -19,6 +19,8 @@
     'level' => 2,
     'warnAt' => 75, // metric percentage that turns the bar amber
     'dangerAt' => 90, // and red
+    'columns' => null, // child cards per row from 640px: null fits as many as there's room for, or 1 | 2 | 3
+    'density' => 'comfortable', // comfortable | compact
 ])
 @php
     $dot = ['success' => 'bg-success', 'warning' => 'bg-warning', 'danger' => 'bg-danger', 'running' => 'bg-accent', 'info' => 'bg-info', 'neutral' => 'bg-fg-subtle', 'pending' => 'border-[1.5px] border-fg-subtle'];
@@ -27,6 +29,16 @@
     // A meta entry is a string, or ['text', 'mono' => true] for a value people copy or compare.
     $metaText = fn ($m) => is_array($m) ? ($m[0] ?? $m['text'] ?? '') : $m;
     $metaMono = fn ($m) => is_array($m) && !empty($m['mono']);
+    // Full width on phones; from 640px a steady grid, so cards line up instead of sizing to their text.
+    $grid = [
+        null => 'sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]',
+        1 => '',
+        2 => 'sm:grid-cols-2',
+        3 => 'sm:grid-cols-2 xl:grid-cols-3',
+    ][$columns] ?? 'sm:grid-cols-[repeat(auto-fill,minmax(11rem,1fr))]';
+    $compact = $density === 'compact';
+    $rowPad = $compact ? 'px-4 py-2.5' : 'px-4 py-3.5';
+    $cardPad = $compact ? 'min-h-10 px-2.5 py-1' : 'min-h-11 px-3 py-2';
 @endphp
 {{--
     Any nested inventory: servers and the projects on them, clusters and services, accounts and workspaces.
@@ -79,7 +91,7 @@
 
             <ul class="divide-y divide-line" aria-label="{{ $group['itemsLabel'] ?? 'Contents of ' . $group['name'] }}">
                 @foreach ($group['items'] ?? [] as $item)
-                    <li class="grid gap-3 px-4 py-3.5 lg:grid-cols-[minmax(0,13rem)_minmax(0,1fr)_minmax(0,15rem)] lg:gap-6">
+                    <li class="grid gap-3 {{ $rowPad }} lg:grid-cols-[minmax(0,12rem)_minmax(0,1fr)_minmax(0,14rem)] lg:gap-6">
                         <div class="min-w-0">
                             <h{{ $h + 1 }} class="break-words text-sm font-medium text-fg">
                                 @if (!empty($item['href']))
@@ -97,22 +109,32 @@
                             @if (!empty($item['children']))
                                 @php $childrenLabel = $item['childrenLabel'] ?? 'Parts'; @endphp
                                 <p class="mb-1.5 text-xs text-fg-muted lg:sr-only">{{ $childrenLabel }}</p>
-                                <ul class="flex flex-wrap gap-2" aria-label="{{ $childrenLabel }}">
+                                <ul class="grid grid-cols-1 gap-2 {{ $grid }}" aria-label="{{ $childrenLabel }}">
                                     @foreach ($item['children'] as $child)
                                         @php $cs = $child['status'] ?? 'neutral'; $tag = !empty($child['href']) ? 'a' : 'div'; @endphp
                                         <li class="min-w-0">
+                                            {{-- The whole card is the link when it leads somewhere; the chevron says so without colour. --}}
                                             <{{ $tag }} @if ($tag === 'a') href="{{ $child['href'] }}" @endif
-                                                class="flex min-h-11 items-center gap-2.5 rounded-control border border-line bg-surface px-2.5 py-1.5 sm:min-h-0 {{ $tag === 'a' ? 'transition-colors hover:border-line-control' : '' }}">
+                                                @class([
+                                                    'flex h-full w-full items-center gap-2.5 rounded-control border border-line bg-surface',
+                                                    $cardPad,
+                                                    'transition-colors hover:border-line-control hover:bg-subtle active:bg-subtle-active' => $tag === 'a',
+                                                ])>
                                                 <span class="h-2 w-2 flex-shrink-0 rounded-full {{ $dot[$cs] ?? $dot['neutral'] }} forced-colors:bg-[CanvasText]" aria-hidden="true"></span>
-                                                <span class="min-w-0">
-                                                    <span class="block text-sm text-fg">{{ $child['name'] }} <span class="sr-only">, {{ $child['state'] ?? ucfirst($cs) }}</span></span>
+                                                <span class="min-w-0 flex-1">
+                                                    <span class="flex items-baseline justify-between gap-2">
+                                                        <span class="min-w-0 truncate text-sm text-fg">{{ $child['name'] }}<span class="sr-only">, {{ $child['state'] ?? ucfirst($cs) }}</span></span>
+                                                        @if (!empty($child['state']))
+                                                            <span class="flex-shrink-0 text-xs {{ $text[$cs] ?? 'text-fg-muted' }}" aria-hidden="true">{{ $child['state'] }}</span>
+                                                        @endif
+                                                    </span>
                                                     @if (!empty($child['meta']))
-                                                        <span class="flex flex-wrap gap-x-2 font-mono text-xs text-fg-muted">
-                                                            @foreach ((array) $child['meta'] as $m)<span class="break-all">{{ $metaText($m) }}</span>@endforeach
-                                                        </span>
+                                                        <span class="block break-words font-mono text-xs text-fg-muted">{{ collect((array) $child['meta'])->map($metaText)->implode(' · ') }}</span>
                                                     @endif
                                                 </span>
-                                                <span class="ml-1 text-xs {{ $text[$cs] ?? 'text-fg-muted' }}" aria-hidden="true">{{ $child['state'] ?? '' }}</span>
+                                                @if ($tag === 'a')
+                                                    <iconify-icon icon="lucide:chevron-right" class="-mr-1 flex-shrink-0 text-sm text-fg-subtle" aria-hidden="true"></iconify-icon>
+                                                @endif
                                             </{{ $tag }}>
                                         </li>
                                     @endforeach

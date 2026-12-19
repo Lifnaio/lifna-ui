@@ -19,7 +19,7 @@
                     <x-lifna-brand::product-switcher id="cs-product" current="cloud" :products="$products" class="min-w-0" />
                     <x-lifna::nav-toggle for="cloud-side" action="collapse" />
                 </div>
-                <x-lifna::workspace-switcher id="cs-team" current="Acme Studio" :workspaces="$teams">
+                <x-lifna::workspace-switcher id="cs-team" current="Acme Studio" :workspaces="$teams" group-label="Teams">
                     <x-lifna::dropdown-item href="#demo-settings-hybrid" icon="lucide:users">Manage teams</x-lifna::dropdown-item>
                 </x-lifna::workspace-switcher>
                 <x-lifna::command-trigger />

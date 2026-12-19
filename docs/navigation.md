@@ -27,7 +27,7 @@ The showcase has full-page previews of each: Cloud A (top navigation), Cloud B (
 | `<x-lifna::nav-toggle>` | Opens a drawer, or collapses a sidebar | `for`, `action` drawer/collapse, `label`; text in the slot makes a labelled button |
 | `<x-lifna::nav-item>`, `<x-lifna::nav-section>` | Links with the accent rail, grouped under a heading. The same items work in a sidebar, a top nav and a drawer | `href`, `icon`, `active`, `count`, `countLabel` |
 | `<x-lifna::breadcrumbs>` | An ordered trail; a crumb with `items` becomes a switcher. `page-header` uses it | `items` |
-| `<x-lifna::workspace-switcher>` | Which team, organisation, project or repository you are in | `current`, `workspaces`, `kind`, `variant` field/inline · slot for actions such as Create a team |
+| `<x-lifna::workspace-switcher>` | Which team, organisation, project or repository you are in | `current`, `workspaces` (name, href, description, current), `kind`, `variant` field/inline, `groupLabel`, `width`, `loading` · `header` slot, default slot for actions such as Create a team. Composes dropdown, so it flips and scrolls like any menu |
 | `<x-lifna::product-switcher>` | Moves between products; Lifna's own apps use `<x-lifna-brand::product-switcher>` | `items` (name, href, icon or symbol, description, current), `wordmark`, `switchLabel` |
 | `<x-lifna::command-trigger>`, `<x-lifna::command-palette>` | ⌘K or Ctrl+K search and jump | `for`, `variant` field/icon · `items` |
 | `<x-lifna::tabs>`, `<x-lifna::tab>` | Sections of one object | `label` · `href`, `active`, `count` |

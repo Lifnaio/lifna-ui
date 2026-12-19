@@ -6,7 +6,7 @@
     'switchLabel' => 'switch product', // spoken after the current product's name
 ])
 @php $current = collect($items)->firstWhere('current', true) ?? ($items[0] ?? []); @endphp
-<x-lifna::dropdown :id="$id" {{ $attributes }}>
+<x-lifna::dropdown :id="$id" width="lg" {{ $attributes }}>
     <x-slot:trigger>
         <button type="button" id="{{ $id }}-button" data-lifna-menu-button aria-haspopup="menu" aria-expanded="false" aria-controls="{{ $id }}-menu"
             class="-mx-1.5 flex min-h-9 items-center gap-1 rounded-control px-1.5 transition-colors hover:bg-subtle">
@@ -23,12 +23,12 @@
         <x-lifna::dropdown-item :href="$p['href']" :checked="!empty($p['current'])">
             <span class="flex items-center gap-2.5">
                 @if (!empty($p['icon']) || !empty($p['symbol']))
-                    <x-lifna::product-icon :icon="$p['icon'] ?? null" :symbol="$p['symbol'] ?? null" :key="$p['key'] ?? null" size="md" aria-hidden="true" />
+                    <x-lifna::product-icon :icon="$p['icon'] ?? null" :symbol="$p['symbol'] ?? null" :key="$p['key'] ?? null" size="lg" aria-hidden="true" />
                 @endif
                 <span class="min-w-0">
                     <span class="block font-medium">{{ $p['name'] }}</span>
                     @if (!empty($p['description']))
-                        <span class="block truncate text-xs text-fg-muted">{{ $p['description'] }}</span>
+                        <span class="block text-xs font-normal text-fg-muted">{{ $p['description'] }}</span>
                     @endif
                 </span>
             </span>

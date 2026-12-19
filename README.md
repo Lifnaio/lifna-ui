@@ -139,7 +139,7 @@ Every component renders semantic HTML, works with the keyboard and has a visible
 | `<x-lifna::app-sidebar>` | Persistent, collapsible to an icon rail, and a drawer on phones · `id`, `label`, `title`, `width`, `collapsible`, `collapsed`, `persist`, `mobile` · `header`, `footer` slots |
 | `<x-lifna::nav-toggle>` | `for`, `action` drawer or collapse, `label` |
 | `<x-lifna::breadcrumbs>` | `items` (a crumb with `items` becomes a switcher) |
-| `<x-lifna::workspace-switcher>` | `current`, `workspaces` `[['name', 'href', 'meta', 'current']]`, `kind`, `variant` field or inline · slot for actions |
+| `<x-lifna::workspace-switcher>` | `current`, `workspaces` `[['name', 'href', 'description', 'current']]`, `kind`, `variant` field or inline, `groupLabel`, `width`, `loading` · `header` slot, slot for actions |
 | `<x-lifna::command-trigger>` | `for`, `label`, `variant` field or icon |
 
 **Forms**

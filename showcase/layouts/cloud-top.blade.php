@@ -6,7 +6,7 @@
                 <x-lifna::nav-toggle for="cloud-top-nav" />
                 <x-lifna-brand::product-switcher id="ct-product" current="cloud" :products="$products" />
                 <span class="hidden text-line-control md:inline" aria-hidden="true">/</span>
-                <x-lifna::workspace-switcher id="ct-team" variant="inline" current="Acme Studio" :workspaces="$teams" class="hidden md:block">
+                <x-lifna::workspace-switcher id="ct-team" variant="inline" current="Acme Studio" :workspaces="$teams" group-label="Teams" class="hidden md:block">
                     <x-lifna::dropdown-item href="#demo-settings-hybrid" icon="lucide:users">Manage teams</x-lifna::dropdown-item>
                 </x-lifna::workspace-switcher>
             </x-slot:start>
@@ -17,7 +17,7 @@
                 <x-lifna::nav-item href="#demo-cloud-top" icon="lucide:archive">Backups</x-lifna::nav-item>
                 <x-lifna::nav-item href="#demo-settings-hybrid" icon="lucide:settings">Settings</x-lifna::nav-item>
                 <x-slot:drawerFooter>
-                    <x-lifna::workspace-switcher id="ct-team-m" current="Acme Studio" :workspaces="$teams" />
+                    <x-lifna::workspace-switcher id="ct-team-m" current="Acme Studio" :workspaces="$teams" group-label="Teams" />
                 </x-slot:drawerFooter>
             </x-lifna::top-nav>
             <x-slot:end>

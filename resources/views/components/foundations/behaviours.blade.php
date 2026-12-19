@@ -12,7 +12,7 @@
             // Everything below acts only on markup this package rendered (data-lifna-* hooks), so an app's own
             // dialogs, menus and shortcuts, or a third-party widget's, are left alone.
             var MENU = '[role="menu"][data-lifna-menu]';
-            var ITEM = '[role="menuitem"], [role="menuitemradio"]';
+            var ITEM = '[role="menuitem"], [role="menuitemradio"], [role="menuitemcheckbox"]';
             var ourItem = function(el) {
                 var item = el && el.closest && el.closest(ITEM);
                 return item && item.closest(MENU) ? item : null;
@@ -96,7 +96,7 @@
             /* ── Menus: a button with aria-haspopup="menu" and a role="menu" list (WAI-ARIA menu button pattern). ── */
             var isDisabled = function(i) { return i.getAttribute('aria-disabled') === 'true' || i.disabled === true; };
             var menuItems = function(menu) {
-                return Array.prototype.slice.call(menu.querySelectorAll('[role="menuitem"], [role="menuitemradio"]'))
+                return Array.prototype.slice.call(menu.querySelectorAll(ITEM))
                     .filter(function(i) { return !isDisabled(i) && !i.hidden; });
             };
             var menuFor = function(button) { return doc.getElementById(button.getAttribute('aria-controls')); };
@@ -112,12 +112,29 @@
                     if (b !== except) closeMenu(b, false);
                 });
             };
+            // Menus rendered open for documentation can sit in hidden views; only one people can see counts as open.
+            var shownMenuButton = function() {
+                return Array.prototype.find.call(doc.querySelectorAll('[data-lifna-menu-button][aria-expanded="true"]'), function(b) { return b.getClientRects().length > 0; }) || null;
+            };
+            // Open below and from the preferred edge; flip up, or across, when the viewport has no room there.
+            var place = function(menu) {
+                menu.removeAttribute('data-side');
+                if (!menu.dataset.alignPreferred) menu.dataset.alignPreferred = menu.dataset.align || 'start';
+                menu.dataset.align = menu.dataset.alignPreferred;
+                var r = menu.getBoundingClientRect(), vw = doc.documentElement.clientWidth, vh = window.innerHeight;
+                if (!r.width) return; // not rendered (inside a hidden section), so there's nothing to measure yet
+                var anchor = menu.parentElement.getBoundingClientRect();
+                if (r.bottom > vh - 8 && anchor.top - 8 > vh - anchor.bottom) menu.setAttribute('data-side', 'top');
+                if (menu.dataset.align === 'start' && r.right > vw - 8) menu.dataset.align = 'end';
+                else if (menu.dataset.align === 'end' && r.left < 8) menu.dataset.align = 'start';
+            };
             var openMenu = function(button, focusLast) {
                 closeAllMenus(button);
                 var menu = menuFor(button);
                 if (!menu) return;
                 menu.hidden = false;
                 button.setAttribute('aria-expanded', 'true');
+                place(menu);
                 var items = menuItems(menu);
                 var current = menu.querySelector('[aria-checked="true"], [aria-current]');
                 var target = current && items.indexOf(current) > -1 ? current : (focusLast ? items[items.length - 1] : items[0]);
@@ -378,7 +395,11 @@
 
                 var mb = el.closest('[data-lifna-menu-button]');
                 if (mb) { mb.getAttribute('aria-expanded') === 'true' ? closeMenu(mb, false) : openMenu(mb, false); return; }
-                if (ourItem(el)) {
+                var toggle = ourItem(el);
+                if (toggle && toggle.getAttribute('role') === 'menuitemcheckbox') {
+                    // A checkbox item toggles in place and keeps the menu open, so several can be chosen in a row.
+                    toggle.setAttribute('aria-checked', toggle.getAttribute('aria-checked') === 'true' ? 'false' : 'true');
+                } else if (toggle) {
                     var openMenuEl = el.closest(MENU);
                     var owner = openMenuEl && doc.querySelector('[aria-controls="' + openMenuEl.id + '"]');
                     if (owner) setTimeout(function() { closeMenu(owner, true); }, 0);
@@ -440,7 +461,7 @@
                     var tt = el.closest && el.closest('[data-lifna-tooltip]');
                     doc.querySelectorAll('[data-lifna-tooltip]:hover').forEach(function(t) { t.setAttribute('data-dismissed', ''); });
                     if (tt) tt.setAttribute('data-dismissed', '');
-                    var openBtn = doc.querySelector('[data-lifna-menu-button][aria-expanded="true"]');
+                    var openBtn = shownMenuButton();
                     if (openBtn) { e.preventDefault(); closeMenu(openBtn, true); return; }
                     hideTip();
                     if (openDrawers.length && !topDialog()) { e.preventDefault(); window.lifnaCloseDrawer(openDrawers[openDrawers.length - 1], true); return; }
@@ -524,11 +545,141 @@
                 }
             });
 
+            /* ── Combobox: an input that filters a listbox (WAI-ARIA combobox pattern). ── */
+            var cbParts = function(root) {
+                return { input: root.querySelector('[role="combobox"]'), list: root.querySelector('[role="listbox"]') };
+            };
+            var cbOptions = function(list, all) {
+                return Array.prototype.filter.call(list.querySelectorAll('[role="option"]'), function(o) {
+                    return all || (!o.hidden && o.getAttribute('aria-disabled') !== 'true');
+                });
+            };
+            var cbSetActive = function(root, option) {
+                var p = cbParts(root);
+                cbOptions(p.list, true).forEach(function(o) { o.toggleAttribute('data-active', o === option); });
+                if (option) { p.input.setAttribute('aria-activedescendant', option.id); option.scrollIntoView({ block: 'nearest' }); }
+                else p.input.removeAttribute('aria-activedescendant');
+            };
+            var cbSync = function(root) {
+                // Mirror the selection into the field, the summary and hidden form inputs.
+                var p = cbParts(root), chosen = cbOptions(p.list, true).filter(function(o) { return o.getAttribute('aria-selected') === 'true'; });
+                var name = root.dataset.name, box = root.querySelector('[data-combobox-values]');
+                if (box) {
+                    box.textContent = '';
+                    if (name) chosen.forEach(function(o) {
+                        var h = doc.createElement('input');
+                        h.type = 'hidden'; h.name = root.hasAttribute('data-multiple') ? name + '[]' : name; h.value = o.dataset.value;
+                        box.appendChild(h);
+                    });
+                }
+                if (root.hasAttribute('data-multiple')) {
+                    var summary = root.querySelector('[data-combobox-summary]');
+                    if (summary) summary.textContent = chosen.map(function(o) { return o.dataset.label; }).join(', ');
+                    p.input.placeholder = chosen.length ? root.dataset.selectedLabel.replace(':count', chosen.length) : root.dataset.placeholder;
+                    p.input.classList.toggle('placeholder:text-fg', chosen.length > 0);
+                } else {
+                    p.input.value = chosen.length ? chosen[0].dataset.label : '';
+                }
+                root.dispatchEvent(new CustomEvent('lifna:change', { bubbles: true, detail: { values: chosen.map(function(o) { return o.dataset.value; }) } }));
+            };
+            var cbFilter = function(root) {
+                var p = cbParts(root), q = p.input.value.trim().toLowerCase(), any = false;
+                cbOptions(p.list, true).forEach(function(o) {
+                    var show = !q || o.textContent.toLowerCase().indexOf(q) > -1;
+                    o.hidden = !show; if (show) any = true;
+                });
+                p.list.querySelectorAll('[data-combobox-group]').forEach(function(g) { g.hidden = !g.querySelector('[role="option"]:not([hidden])'); });
+                var empty = p.list.querySelector('[data-combobox-empty]');
+                if (empty) empty.hidden = any || p.list.getAttribute('aria-busy') === 'true';
+                cbSetActive(root, cbOptions(p.list)[0] || null);
+            };
+            var cbOpen = function(root) {
+                var p = cbParts(root);
+                if (!p.list.hidden) return;
+                closeAllMenus(null);
+                p.list.hidden = false;
+                p.input.setAttribute('aria-expanded', 'true');
+                place(p.list);
+                var current = cbOptions(p.list).filter(function(o) { return o.getAttribute('aria-selected') === 'true'; })[0];
+                cbSetActive(root, current || cbOptions(p.list)[0] || null);
+            };
+            var cbClose = function(root, restore) {
+                var p = cbParts(root);
+                p.list.hidden = true;
+                p.input.setAttribute('aria-expanded', 'false');
+                cbSetActive(root, null);
+                // Leaving without choosing puts the field back to the current selection and shows every option again.
+                if (restore) {
+                    if (root.hasAttribute('data-multiple')) p.input.value = '';
+                    else { var sel = cbOptions(p.list, true).filter(function(o) { return o.getAttribute('aria-selected') === 'true'; })[0]; p.input.value = sel ? sel.dataset.label : ''; }
+                    cbOptions(p.list, true).forEach(function(o) { o.hidden = false; });
+                    p.list.querySelectorAll('[data-combobox-group]').forEach(function(g) { g.hidden = false; });
+                }
+            };
+            var cbChoose = function(root, option) {
+                if (!option || option.getAttribute('aria-disabled') === 'true') return;
+                var p = cbParts(root);
+                if (root.hasAttribute('data-multiple')) {
+                    option.setAttribute('aria-selected', option.getAttribute('aria-selected') === 'true' ? 'false' : 'true');
+                    cbSync(root);
+                    cbSetActive(root, option);
+                } else {
+                    cbOptions(p.list, true).forEach(function(o) { o.setAttribute('aria-selected', o === option ? 'true' : 'false'); });
+                    cbSync(root);
+                    cbClose(root, true);
+                }
+            };
+            doc.addEventListener('keydown', function(e) {
+                var root = e.target.closest && e.target.closest('[data-lifna-combobox]');
+                if (!root || e.target.getAttribute('role') !== 'combobox' || e.defaultPrevented) return;
+                var p = cbParts(root), opts = cbOptions(p.list), active = p.list.querySelector('[data-active]'), i = opts.indexOf(active);
+                if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    if (p.list.hidden) { cbOpen(root); return; }
+                    if (e.altKey) return;
+                    var n = e.key === 'ArrowDown' ? Math.min(opts.length - 1, i + 1) : Math.max(0, i - 1);
+                    cbSetActive(root, opts[n] || null);
+                } else if (e.key === 'Home' && !p.list.hidden && opts.length) { e.preventDefault(); cbSetActive(root, opts[0]); }
+                else if (e.key === 'End' && !p.list.hidden && opts.length) { e.preventDefault(); cbSetActive(root, opts[opts.length - 1]); }
+                else if (e.key === 'Enter' && !p.list.hidden) { e.preventDefault(); cbChoose(root, active); }
+                else if (e.key === ' ' && root.hasAttribute('data-multiple') && !p.list.hidden && active && p.input.value === '') { e.preventDefault(); cbChoose(root, active); }
+                else if (e.key === 'Escape') {
+                    if (!p.list.hidden) { e.preventDefault(); cbClose(root, true); }
+                    else if (!root.hasAttribute('data-multiple') && p.input.value) { e.preventDefault(); p.input.value = ''; }
+                } else if (e.key === 'Tab' && !p.list.hidden) { cbClose(root, true); }
+            });
+            doc.addEventListener('input', function(e) {
+                var root = e.target.closest && e.target.closest('[data-lifna-combobox]');
+                if (!root || e.target.getAttribute('role') !== 'combobox') return;
+                cbOpen(root);
+                cbFilter(root);
+            });
+            doc.addEventListener('click', function(e) {
+                var root = e.target.closest && e.target.closest('[data-lifna-combobox]');
+                doc.querySelectorAll('[data-lifna-combobox] [role="listbox"]:not([hidden])').forEach(function(l) {
+                    var r = l.closest('[data-lifna-combobox]');
+                    if (r !== root) cbClose(r, true);
+                });
+                if (!root) return;
+                var option = e.target.closest('[role="option"]');
+                if (option) { cbChoose(root, option); cbParts(root).input.focus(); return; }
+                if (e.target.closest('[role="combobox"]')) { var p = cbParts(root); p.list.hidden ? cbOpen(root) : null; }
+            });
+            // Pressing an option mustn't take focus from the field, or the popup would close before the click lands.
+            doc.addEventListener('mousedown', function(e) {
+                if (e.target.closest && e.target.closest('[data-lifna-combobox] [role="listbox"]')) e.preventDefault();
+            });
+            doc.addEventListener('focusout', function(e) {
+                var root = e.target.closest && e.target.closest('[data-lifna-combobox]');
+                if (root && !root.contains(e.relatedTarget) && !cbParts(root).list.hidden) cbClose(root, true);
+            });
+
             var init = function() {
                 doc.querySelectorAll('[data-lifna-sidebar][data-collapsible]').forEach(syncSidebar);
                 // Create both live regions up front: VoiceOver ignores a region that appears and fills at the same time.
                 region(false);
                 region(true);
+                doc.querySelectorAll('[data-lifna-menu]:not([hidden]), [data-lifna-combobox] [role="listbox"]:not([hidden])').forEach(place);
                 initTooltips();
                 initTabs();
                 doc.querySelectorAll('[data-toast]').forEach(startToast);
@@ -543,7 +694,7 @@
                 if (!lastFocus || lastFocus.isConnected || (doc.activeElement && doc.activeElement !== doc.body)) return;
                 var gone = lastFocus;
                 lastFocus = null;
-                var openMenuBtn = doc.querySelector('[data-lifna-menu-button][aria-expanded="true"]');
+                var openMenuBtn = shownMenuButton();
                 var dialog = topDialog();
                 if (openMenuBtn) {
                     var items = menuItems(menuFor(openMenuBtn));

@@ -6,7 +6,7 @@
                 <x-lifna::nav-toggle for="settings-top-nav" />
                 <x-lifna-brand::product-switcher id="sh-product" current="cloud" :products="$products" />
                 <span class="hidden text-line-control md:inline" aria-hidden="true">/</span>
-                <x-lifna::workspace-switcher id="sh-team" variant="inline" current="Acme Studio" :workspaces="$teams" class="hidden md:block" />
+                <x-lifna::workspace-switcher id="sh-team" variant="inline" current="Acme Studio" :workspaces="$teams" group-label="Teams" class="hidden md:block" />
             </x-slot:start>
             <x-lifna::top-nav id="settings-top-nav" class="lg:ml-4">
                 <x-lifna::nav-item href="#demo-cloud-top" icon="lucide:folder-kanban">Projects</x-lifna::nav-item>

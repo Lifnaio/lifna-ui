@@ -171,10 +171,11 @@
                 ['product' => 'pilot', 'href' => '#navigation', 'description' => 'Development tasks to pull requests'],
             ]" />
             <div class="w-60">
-                <x-lifna::workspace-switcher id="nav-ex-team" current="Acme Studio" :workspaces="[
-                    ['name' => 'Acme Studio', 'href' => '#navigation', 'meta' => '12 projects', 'current' => true],
-                    ['name' => 'Northwind Digital Agency Partners', 'href' => '#navigation', 'meta' => '3 projects'],
+                <x-lifna::workspace-switcher id="nav-ex-team" current="Acme Studio" group-label="Teams" :workspaces="[
+                    ['name' => 'Acme Studio', 'href' => '#navigation', 'description' => 'Owner · 12 projects', 'current' => true],
+                    ['name' => 'Northwind Digital Agency Partners', 'href' => '#navigation', 'description' => 'Developer · 3 projects'],
                 ]">
+                    <x-slot:header><p class="px-2.5 py-1.5 text-xs text-fg-muted">Signed in as <span class="font-medium text-fg">ada@example.com</span></p></x-slot:header>
                     <x-lifna::dropdown-item href="#navigation" icon="lucide:plus">Create a team</x-lifna::dropdown-item>
                 </x-lifna::workspace-switcher>
             </div>
@@ -183,9 +184,10 @@
                 ['name' => 'northwind-intranet', 'href' => '#navigation'],
             ]" />
         </div>
-        <x-slot:code>@verbatim<x-lifna::workspace-switcher current="{{ $team->name }}" :workspaces="$teams->map(fn ($t) => [
-    'name' => $t->name, 'href' => route('teams.switch', $t), 'current' => $t->is($team),
+        <x-slot:code>@verbatim<x-lifna::workspace-switcher current="{{ $team->name }}" group-label="Teams" :workspaces="$teams->map(fn ($t) => [
+    'name' => $t->name, 'href' => route('teams.switch', $t), 'description' => $t->pivot->role, 'current' => $t->is($team),
 ])">
+    <x-slot:header>Signed in as {{ $user->email }}</x-slot:header>
     <x-lifna::dropdown-item :href="route('teams.create')" icon="lucide:plus">Create a team</x-lifna::dropdown-item>
 </x-lifna::workspace-switcher>
 <x-lifna::workspace-switcher variant="inline" kind="repository" current="acme-storefront" :workspaces="$repositories" />@endverbatim</x-slot:code>

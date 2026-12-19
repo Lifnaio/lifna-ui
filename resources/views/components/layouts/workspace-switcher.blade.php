@@ -3,16 +3,19 @@
     'current', // display name of the current team, organisation, project or repository
     'initials' => null, // defaults to the first letters of the first two words
     'kind' => 'team', // spoken in the button name: "switch team", "switch repository"
-    // [['name' => 'Acme Studio', 'href' => '/teams/acme', 'meta' => '12 projects', 'current' => true], …]
+    // [['name' => 'Acme Studio', 'href' => '/teams/acme', 'description' => 'Owner · 12 projects', 'current' => true], …]
     'workspaces' => [],
     'variant' => 'field', // field: full-width bordered control for a sidebar | inline: borderless, for a header
+    'groupLabel' => null, // names the list (e.g. "Teams") when actions follow it
+    'width' => 'lg', // menu width, as on dropdown
+    'loading' => false, // show a loading row while the app fetches the list
 ])
 @php
     $initialsFor = fn ($name) => strtoupper(collect(preg_split('/[\s\-_]+/', trim($name)))->filter()->take(2)->map(fn ($w) => mb_substr($w, 0, 1))->join(''));
     $field = $variant === 'field';
 @endphp
 {{-- Which team or workspace you are in. The list and the actions under it (create, manage) come from the app. --}}
-<x-lifna::dropdown :id="$id" {{ $attributes->class(['w-full' => $field]) }}>
+<x-lifna::dropdown :id="$id" :width="$width" :loading="$loading" {{ $attributes->class(['w-full' => $field]) }}>
     <x-slot:trigger>
         <button type="button" id="{{ $id }}-button" data-lifna-menu-button aria-haspopup="menu" aria-expanded="false" aria-controls="{{ $id }}-menu"
             @class([
@@ -27,19 +30,20 @@
             <span class="sr-only">, switch {{ $kind }}</span>
         </button>
     </x-slot:trigger>
-    @foreach ($workspaces as $w)
-        <x-lifna::dropdown-item :href="$w['href']" :checked="!empty($w['current'])">
-            <span class="flex items-center gap-2.5">
-                <span class="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-[4px] bg-subtle text-2xs font-semibold text-fg-muted" aria-hidden="true">{{ $w['initials'] ?? $initialsFor($w['name']) }}</span>
-                <span class="min-w-0">
-                    <span class="block truncate">{{ $w['name'] }}</span>
-                    @if (!empty($w['meta']))
-                        <span class="block truncate text-xs text-fg-muted">{{ $w['meta'] }}</span>
-                    @endif
-                </span>
-            </span>
-        </x-lifna::dropdown-item>
-    @endforeach
+    @isset($header)
+        <x-slot:header>{{ $header }}</x-slot:header>
+    @endisset
+    @if ($groupLabel)
+        <x-lifna::dropdown-group :label="$groupLabel" :id="$id . '-group'">
+            @foreach ($workspaces as $w)
+                <x-lifna::dropdown-item :href="$w['href']" :checked="!empty($w['current'])" :description="$w['description'] ?? $w['meta'] ?? null">{{ $w['name'] }}</x-lifna::dropdown-item>
+            @endforeach
+        </x-lifna::dropdown-group>
+    @else
+        @foreach ($workspaces as $w)
+            <x-lifna::dropdown-item :href="$w['href']" :checked="!empty($w['current'])" :description="$w['description'] ?? $w['meta'] ?? null">{{ $w['name'] }}</x-lifna::dropdown-item>
+        @endforeach
+    @endif
     @if ($slot->isNotEmpty())
         <x-lifna::dropdown-separator />
         {{ $slot }}

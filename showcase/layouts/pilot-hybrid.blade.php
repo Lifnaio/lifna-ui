@@ -7,8 +7,8 @@
                 <x-lifna-brand::product-switcher id="ph-product" current="pilot" :products="$products" />
                 <span class="hidden text-line-control md:inline" aria-hidden="true">/</span>
                 <x-lifna::workspace-switcher id="ph-repo" variant="inline" current="acme-storefront" kind="project" class="hidden md:block" :workspaces="[
-                    ['name' => 'acme-storefront', 'href' => '#demo-pilot-hybrid', 'meta' => 'Acme Studio · 4 open tasks', 'current' => true],
-                    ['name' => 'northwind-intranet', 'href' => '#demo-pilot-hybrid', 'meta' => 'Northwind · 1 open task'],
+                    ['name' => 'acme-storefront', 'href' => '#demo-pilot-hybrid', 'description' => 'Acme Studio · 4 open tasks', 'current' => true],
+                    ['name' => 'northwind-intranet', 'href' => '#demo-pilot-hybrid', 'description' => 'Northwind · 1 open task'],
                 ]" />
             </x-slot:start>
             <x-lifna::top-nav id="pilot-top-nav" class="lg:ml-4">

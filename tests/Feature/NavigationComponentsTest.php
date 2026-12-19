@@ -129,10 +129,30 @@ test('workspace switcher is a menu button listing the app\'s workspaces with the
         ->toContain('aria-controls="team-menu"')
         ->toContain(', switch team')
         ->toContain('>AS<')
-        ->toContain('>ND<')
+        ->toContain('3 projects')
         ->toMatch('/href="\/t\/acme" role="menuitemradio"[^>]*aria-checked="true"/')
         ->toContain('role="separator"')
         ->toContain('Create a team');
+});
+
+test('workspace switcher can group its list, add a header and show a loading row', function (): void {
+    $html = Blade::render(<<<'BLADE'
+        <x-lifna::workspace-switcher id="team" current="Acme Studio" group-label="Teams" width="xl" :workspaces="[
+            ['name' => 'Acme Studio', 'href' => '/t/acme', 'description' => 'Owner · 12 projects', 'current' => true],
+        ]">
+            <x-slot:header><p>Signed in as ada@example.com</p></x-slot:header>
+        </x-lifna::workspace-switcher>
+        BLADE);
+    $loading = Blade::render('<x-lifna::workspace-switcher id="team" current="Acme Studio" :loading="true" />');
+
+    expect($html)
+        ->toMatch('/role="group" aria-labelledby="team-group"/')
+        ->toContain('id="team-group"')
+        ->toContain('Owner · 12 projects')
+        ->toContain('Signed in as ada@example.com')
+        ->toContain('w-[22rem]')
+        ->not->toContain('role="separator"');
+    expect($loading)->toContain('aria-busy="true"')->toContain('Loading…');
 });
 
 test('command trigger opens the palette and advertises its shortcut', function (): void {

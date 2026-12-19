@@ -20,8 +20,8 @@
                     <x-lifna::button size="sm" icon="lucide:plus" type="button">New task</x-lifna::button>
                 </div>
                 <x-lifna::workspace-switcher id="ps-repo" current="acme-storefront" kind="project" :workspaces="[
-                    ['name' => 'acme-storefront', 'href' => '#demo-pilot-sidebar', 'meta' => 'Acme Studio · 4 open tasks', 'current' => true],
-                    ['name' => 'northwind-intranet', 'href' => '#demo-pilot-sidebar', 'meta' => 'Northwind · 1 open task'],
+                    ['name' => 'acme-storefront', 'href' => '#demo-pilot-sidebar', 'description' => 'Acme Studio · 4 open tasks', 'current' => true],
+                    ['name' => 'northwind-intranet', 'href' => '#demo-pilot-sidebar', 'description' => 'Northwind · 1 open task'],
                 ]" />
                 <x-lifna::command-trigger label="Search tasks or jump to…" />
             </x-slot:header>
