@@ -113,12 +113,6 @@
         ['label' => 'Project settings', 'href' => '#project-settings', 'group' => 'Go to', 'icon' => 'lucide:settings-2'],
         ['label' => 'Pilot task workspace', 'href' => '#pilot', 'group' => 'Go to', 'icon' => 'lucide:sparkles'],
         ['label' => 'Navigation and layouts', 'href' => '#navigation', 'group' => 'Design system', 'icon' => 'lucide:layout-template'],
-        ['label' => 'Cloud A: top navigation', 'href' => '#demo-cloud-top', 'group' => 'Layout previews', 'icon' => 'lucide:panel-top'],
-        ['label' => 'Cloud B: collapsible sidebar', 'href' => '#demo-cloud-sidebar', 'group' => 'Layout previews', 'icon' => 'lucide:panel-left'],
-        ['label' => 'Settings: hybrid', 'href' => '#demo-settings-hybrid', 'group' => 'Layout previews', 'icon' => 'lucide:layout-dashboard'],
-        ['label' => 'Pilot A: persistent task sidebar', 'href' => '#demo-pilot-sidebar', 'group' => 'Layout previews', 'icon' => 'lucide:panel-left'],
-        ['label' => 'Pilot B: hybrid', 'href' => '#demo-pilot-hybrid', 'group' => 'Layout previews', 'icon' => 'lucide:layout-dashboard'],
-        ['label' => 'Master-detail with a context panel', 'href' => '#demo-cloud-split', 'group' => 'Layout previews', 'icon' => 'lucide:columns-3'],
         ['label' => 'Components', 'href' => '#components', 'group' => 'Design system', 'icon' => 'lucide:component'],
         ['label' => 'Patterns', 'href' => '#patterns', 'group' => 'Design system', 'icon' => 'lucide:blocks'],
         ['label' => 'API reference', 'href' => '#reference', 'group' => 'Design system', 'icon' => 'lucide:book-open'],
@@ -127,6 +121,12 @@
         ['label' => 'Accessibility', 'href' => '#accessibility', 'group' => 'Design system', 'icon' => 'lucide:accessibility'],
         ['label' => 'Deploy production', 'href' => '#overview', 'group' => 'Actions', 'icon' => 'lucide:rocket', 'hint' => 'acme-storefront'],
         ['label' => 'Open a shell', 'href' => '#overview', 'group' => 'Actions', 'icon' => 'lucide:terminal', 'hint' => 'production'],
+        ['label' => 'Cloud A: top navigation', 'href' => '#demo-cloud-top', 'group' => 'Layout previews', 'icon' => 'lucide:panel-top'],
+        ['label' => 'Cloud B: collapsible sidebar', 'href' => '#demo-cloud-sidebar', 'group' => 'Layout previews', 'icon' => 'lucide:panel-left'],
+        ['label' => 'Settings: hybrid', 'href' => '#demo-settings-hybrid', 'group' => 'Layout previews', 'icon' => 'lucide:layout-dashboard'],
+        ['label' => 'Pilot A: persistent task sidebar', 'href' => '#demo-pilot-sidebar', 'group' => 'Layout previews', 'icon' => 'lucide:panel-left'],
+        ['label' => 'Pilot B: hybrid', 'href' => '#demo-pilot-hybrid', 'group' => 'Layout previews', 'icon' => 'lucide:layout-dashboard'],
+        ['label' => 'Master-detail with a context panel', 'href' => '#demo-cloud-split', 'group' => 'Layout previews', 'icon' => 'lucide:columns-3'],
     ]" />
 
     <x-lifna::toast-region id="toasts" />
