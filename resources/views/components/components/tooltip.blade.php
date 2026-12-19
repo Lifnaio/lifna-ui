@@ -4,7 +4,7 @@
     'side' => 'top', // top | bottom
 ])
 @php
-    $id ??= 'tip-' . substr(md5($text . microtime()), 0, 8);
+    $id ??= \Lifnaio\LifnaUi\Id::make('tip');
     $pos = $side === 'bottom' ? 'top-full mt-1.5' : 'bottom-full mb-1.5';
     // Link the wrapped element to the tip in the markup itself, so the description exists before (and without) JS.
     $trigger = (string) $slot;

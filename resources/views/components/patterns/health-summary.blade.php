@@ -18,7 +18,7 @@
     $attentionText = $attentionLabel !== null
         ? str_replace(':count', (string) $count, $attentionLabel)
         : $count . ' ' . ($count === 1 ? 'needs' : 'need') . ' attention';
-    $id = 'health-' . substr(md5($title . json_encode($items)), 0, 6);
+    $id = \Lifnaio\LifnaUi\Id::make('health');
 @endphp
 {{-- A compact health list: each thing someone depends on, its state in words, and what needs attention first. --}}
 <section aria-labelledby="{{ $id }}" {{ $attributes->merge(['class' => 'overflow-hidden rounded-card border border-line bg-surface shadow-surface']) }} data-health-summary>

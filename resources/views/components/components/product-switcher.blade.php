@@ -1,11 +1,11 @@
 @props([
-    'id' => 'product-switcher',
+    'id' => null, // generated when omitted, so two switchers on one page never share ids
     // [['name' => 'Billing', 'href' => '/…', 'icon' => 'lucide:receipt' or 'symbol' => '<path …/>', 'description' => 'Invoices', 'current' => true, 'key' => 'billing'], …]
     'items' => [],
     'wordmark' => null, // shown before the current product's name in the trigger
     'switchLabel' => 'switch product', // spoken after the current product's name
 ])
-@php $current = collect($items)->firstWhere('current', true) ?? ($items[0] ?? []); @endphp
+@php $id ??= \Lifnaio\LifnaUi\Id::make('product-switcher'); $current = collect($items)->firstWhere('current', true) ?? ($items[0] ?? []); @endphp
 <x-lifna::dropdown :id="$id" width="lg" {{ $attributes }}>
     <x-slot:trigger>
         <button type="button" id="{{ $id }}-button" data-lifna-menu-button aria-haspopup="menu" aria-expanded="false" aria-controls="{{ $id }}-menu"

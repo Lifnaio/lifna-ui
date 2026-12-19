@@ -101,6 +101,8 @@
         ['label' => 'Accessibility', 'href' => '#accessibility', 'group' => 'Design system', 'icon' => 'lucide:accessibility'],
         ['label' => 'Deploy production', 'href' => '#overview-more', 'group' => 'Actions', 'icon' => 'lucide:rocket', 'hint' => 'acme-storefront'],
         ['label' => 'Open a shell', 'href' => '#overview-more', 'group' => 'Actions', 'icon' => 'lucide:terminal', 'hint' => 'production'],
+        ['label' => 'Use the light theme', 'action' => 'theme-light', 'group' => 'Theme', 'icon' => 'lucide:sun'],
+        ['label' => 'Use the dark theme', 'action' => 'theme-dark', 'group' => 'Theme', 'icon' => 'lucide:moon'],
     ]" />
 
     <x-lifna::toast-region id="toasts" />
@@ -112,6 +114,10 @@
     </template>
 
     <script>
+        // Palette items without an href dispatch lifna:command; the app decides what each action does.
+        document.addEventListener('lifna:command', function(e) {
+            if (e.detail.action === 'theme-light' || e.detail.action === 'theme-dark') window.lifnaSetTheme(e.detail.action.slice(6));
+        });
         {
             const views = document.querySelectorAll('[data-view]');
             const show = () => {

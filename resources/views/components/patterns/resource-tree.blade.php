@@ -46,7 +46,7 @@
 --}}
 <div {{ $attributes->merge(['class' => 'space-y-4']) }} data-resource-tree>
     @foreach ($groups as $g => $group)
-        @php $gid = 'rt-' . \Illuminate\Support\Str::slug($group['name']) . '-' . $g; $status = $group['status'] ?? 'neutral'; @endphp
+        @php $gid = \Lifnaio\LifnaUi\Id::make('rt'); $status = $group['status'] ?? 'neutral'; @endphp
         <section aria-labelledby="{{ $gid }}" class="overflow-hidden rounded-card border border-line bg-surface shadow-surface">
             <div class="flex flex-col gap-3 border-b border-line bg-subtle/60 px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
                 <div class="flex min-w-0 items-center gap-3">

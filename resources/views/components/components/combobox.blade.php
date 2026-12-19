@@ -17,7 +17,11 @@
 ])
 @php
     // For a short, fixed list prefer <x-lifna::select>: native selects are the most robust choice on touch and with assistive tech.
-    $selected = array_map('strval', array_filter((array) $value, fn ($v) => $v !== null && $v !== ''));
+    $selected = array_values(array_unique(array_map('strval', array_filter((array) $value, fn ($v) => $v !== null && $v !== ''))));
+    if (!$multiple) $selected = array_slice($selected, 0, 1);
+    // A value with no matching option still gets one, so what the field shows, what is selected and what posts never drift.
+    $known = collect($options)->map(fn ($o) => (string) $o['value'])->all();
+    foreach (array_diff($selected, $known) as $missing) $options[] = ['value' => $missing, 'label' => $missing];
     $byValue = collect($options)->keyBy(fn ($o) => (string) $o['value']);
     $chosen = collect($selected)->map(fn ($v) => $byValue[$v]['label'] ?? $v)->values();
     $groups = collect($options)->groupBy(fn ($o) => $o['group'] ?? '');
@@ -60,9 +64,14 @@
                 @endif
                 <ul role="group" @if ($group !== '') aria-labelledby="{{ $gid }}" @else aria-label="{{ $label }}" @endif>
                     @foreach ($items as $o)
-                        @php $isSel = in_array((string) $o['value'], $selected, true); $off = !empty($o['disabled']); @endphp
-                        <li role="option" id="{{ $id }}-opt-{{ \Illuminate\Support\Str::slug((string) $o['value']) ?: $loop->parent->index . '-' . $loop->index }}"
-                            data-value="{{ $o['value'] }}" data-label="{{ $o['label'] }}" aria-selected="{{ $isSel ? 'true' : 'false' }}" @if ($off) aria-disabled="true" @endif
+                        @php
+                            $isSel = in_array((string) $o['value'], $selected, true);
+                            $off = !empty($o['disabled']);
+                            // A status always has a word, so it never relies on the dot's colour alone.
+                            $o['statusLabel'] = $o['statusLabel'] ?? (!empty($o['status']) ? ucfirst($o['status']) : null);
+                        @endphp
+                        <li role="option" id="{{ $id }}-opt-{{ $loop->parent->index }}-{{ $loop->index }}"
+                            data-value="{{ $o['value'] }}" data-label="{{ $o['label'] }}" aria-selected="{{ $isSel ? 'true' : 'false' }}" @if ($isSel) data-initial @endif @if ($off) aria-disabled="true" @endif
                             @class([
                                 'group/opt flex min-h-9 cursor-default [&[hidden]]:hidden items-center gap-2.5 rounded-control px-2.5 py-1.5 text-sm [@media(pointer:coarse)]:min-h-11',
                                 'text-fg data-[active]:bg-subtle hover:bg-subtle aria-selected:font-medium' => !$off,
