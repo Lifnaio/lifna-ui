@@ -26,7 +26,7 @@
     @endisset
     @if ($hasText)
         {{-- The wordmark is set tight and confident; the product name stays neutral, never brand-coloured. --}}
-        <span class="{{ $text }} whitespace-nowrap leading-none">
+        <span data-sidebar-label class="{{ $text }} whitespace-nowrap leading-none">
             @if (filled($wordmark))<span class="font-semibold tracking-[-0.035em]">{{ $wordmark }}</span>@endif{{ filled($wordmark) && filled($product) ? ' ' : '' }}@if (filled($product))<span class="font-normal tracking-[-0.01em] text-fg-muted">{{ $product }}</span>@endif
         </span>
     @endif

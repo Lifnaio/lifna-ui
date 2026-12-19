@@ -46,6 +46,7 @@ Each tone has a role per use: `DEFAULT` for dots, rings and chart marks (3:1), `
 - Sidebar: global items, then the current project's items under its name, then less-used items. The active item gets the accent rail.
 - Page header: breadcrumbs (the last crumb can switch environment), title, the facts that matter in mono, then actions.
 - Tabs underline in ink for sections within one object.
+- Products choose their own layout per area (top navigation, sidebar or hybrid) from the same parts, so every pattern shares its tokens, type, spacing, rail, focus ring and keyboard behaviour. In a top nav the rail sits under the current item. See [navigation.md](navigation.md).
 
 ## 7. Settings
 

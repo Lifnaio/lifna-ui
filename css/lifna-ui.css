@@ -152,3 +152,207 @@
         }
     }
 }
+
+/*
+    Application shells and navigation. The layout itself is Tailwind in the Blade components; what lives here is
+    state that the components can't express as classes: the collapsed rail, the phone drawer, and nav items that
+    change shape with their container. Everything keys off data attributes, so app markup inside a sidebar can opt in.
+*/
+@layer components {
+    /* Sticky sidebars start under the header when the shell has one. */
+    .lifna-shell {
+        --lifna-shell-top: 0px;
+    }
+
+    @media (min-width: 64em) {
+        .lifna-shell:has(> [data-lifna-app-header]:not([data-mobile-only])) {
+            --lifna-shell-top: 3.5rem;
+        }
+
+        .lifna-sidebar {
+            position: sticky;
+            top: var(--lifna-shell-top);
+            height: calc(100dvh - var(--lifna-shell-top));
+            width: var(--lifna-sidebar-width, 16rem);
+            flex-shrink: 0;
+            transition: width 0.15s ease;
+        }
+
+        /* The collapsed rail: labels stay in the accessibility tree and come back as tooltips on hover and focus. */
+        .lifna-sidebar[data-collapsed='true'] {
+            width: 3.5rem;
+        }
+
+        .lifna-sidebar[data-collapsed='true'] [data-sidebar-label] {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        .lifna-sidebar[data-collapsed='true'] [data-sidebar-hide],
+        .lifna-sidebar[data-collapsed='true'] [data-task-group-summary] {
+            display: none !important;
+        }
+
+        .lifna-sidebar[data-collapsed='true'] > nav {
+            padding-inline: 0.5rem;
+        }
+
+        .lifna-sidebar[data-collapsed='true'] :is([data-sidebar-header], [data-sidebar-footer]) {
+            flex-direction: column;
+            align-items: stretch;
+            padding-inline: 0.5rem;
+        }
+
+        .lifna-sidebar[data-collapsed='true'] :is([data-sidebar-header], [data-sidebar-footer]) > * {
+            flex-direction: column;
+            justify-content: center;
+            max-width: 100%;
+        }
+
+        .lifna-sidebar[data-collapsed='true'] :is([data-sidebar-header], [data-sidebar-footer]) > * > * {
+            flex: none;
+        }
+
+        .lifna-sidebar[data-collapsed='true'] :is([data-nav-item], [data-task-item], [data-workspace-trigger], [data-lifna-open], [data-lifna-menu-button]) {
+            justify-content: center;
+            gap: 0;
+            padding-inline: 0;
+            width: 100%;
+        }
+
+        .lifna-sidebar[data-collapsed='true'] [data-task-item] {
+            min-height: 2.25rem;
+            align-items: center;
+        }
+
+        .lifna-sidebar[data-collapsed='true'] [data-task-item] > span[aria-hidden] {
+            margin-top: 0;
+        }
+
+        /* Sections keep their names for screen readers; sighted users get a hairline between groups. */
+        .lifna-sidebar[data-collapsed='true'] [data-nav-section] + [data-nav-section],
+        .lifna-sidebar[data-collapsed='true'] details + details {
+            margin-top: 0.5rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid rgb(var(--lifna-line));
+        }
+
+        /* Horizontal navigation: the accent rail moves under the item, level with the header's bottom edge. */
+        /* A context panel is a sticky column on the right, like a sidebar on the left. */
+        .lifna-context-panel {
+            position: sticky;
+            top: var(--lifna-shell-top);
+            height: calc(100dvh - var(--lifna-shell-top));
+            width: var(--lifna-panel-width, 20rem);
+            flex-shrink: 0;
+        }
+
+        .lifna-top-nav [data-nav-item] {
+            min-height: 3.5rem;
+            border-radius: 0;
+            padding-inline: 0.625rem;
+            background: transparent;
+        }
+
+        .lifna-top-nav [data-nav-item]:hover {
+            background: transparent;
+            color: rgb(var(--lifna-fg));
+        }
+
+        .lifna-top-nav [data-nav-item] [data-rail] {
+            inset: auto 0.625rem -1px 0.625rem;
+            width: auto;
+            height: 2px;
+            border-radius: 2px 2px 0 0;
+        }
+
+        .lifna-top-nav [data-nav-item]:focus-visible {
+            outline-offset: -2px;
+        }
+    }
+
+    /* Below 64em a sidebar or top nav marked data-lifna-drawer becomes an off-canvas drawer, opened by <x-lifna::nav-toggle>. */
+    @media not all and (min-width: 64em) {
+        [data-lifna-drawer] {
+            position: fixed;
+            inset-block: 0;
+            left: 0;
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            width: min(20rem, calc(100vw - 3rem));
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            background: rgb(var(--lifna-surface));
+            border-right: 1px solid rgb(var(--lifna-line));
+            box-shadow: var(--lifna-shadow-overlay);
+            transform: translateX(-100%);
+            /* Hidden, not just moved, so a closed drawer is out of the tab order and the accessibility tree. */
+            visibility: hidden;
+            transition: transform 0.2s ease, visibility 0s linear 0.2s;
+        }
+
+        [data-lifna-drawer][data-side='right'] {
+            left: auto;
+            right: 0;
+            border-right: 0;
+            border-left: 1px solid rgb(var(--lifna-line));
+            transform: translateX(100%);
+        }
+
+        [data-lifna-drawer][data-open] {
+            transform: none;
+            visibility: visible;
+            transition: transform 0.2s ease;
+        }
+
+        [data-lifna-drawer] > nav {
+            flex: 1 0 auto;
+            overflow: visible;
+        }
+    }
+
+    .lifna-drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 55;
+        background: rgb(0 0 0 / 40%);
+    }
+
+    [data-theme='dark'] .lifna-drawer-backdrop {
+        background: rgb(0 0 0 / 60%);
+    }
+
+    /* The collapsed rail's tooltip: one element, positioned beside whatever is hovered or focused. */
+    .lifna-rail-tip {
+        position: fixed;
+        z-index: 70;
+        max-width: 16rem;
+        border-radius: var(--lifna-radius-control);
+        background: rgb(var(--lifna-fg));
+        color: rgb(var(--lifna-fg-inverse));
+        padding: 0.25rem 0.5rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        line-height: 1rem;
+        box-shadow: var(--lifna-shadow-overlay);
+        transform: translateY(-50%);
+    }
+
+    @media (forced-colors: active) {
+        .lifna-rail-tip {
+            border: 1px solid CanvasText;
+        }
+    }
+}
+
+@layer components {
+    /* A drawer inside the sticky header would otherwise be trapped under the header's stacking level. */
+    [data-lifna-app-header]:has([data-lifna-drawer][data-open]) {
+        z-index: 60;
+    }
+}

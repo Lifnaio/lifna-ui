@@ -13,6 +13,7 @@
 </head>
 
 <body class="min-h-screen text-sm">
+    <div data-showcase-chrome>
     <a href="#main" class="lifna-skip-link">Skip to content</a>
 
     {{-- Phones and small tablets: a top bar, with the navigation in a drawer that manages focus. --}}
@@ -78,13 +79,32 @@
         </aside>
 
         <main id="main" tabindex="-1" class="min-w-0 flex-1 focus:outline-none">
-            @foreach (['overview', 'shared', 'servers', 'project-settings', 'pilot', 'brand', 'foundations', 'components', 'menus', 'patterns', 'states', 'reference', 'accessibility'] as $view)
+            @foreach (['overview', 'shared', 'servers', 'project-settings', 'pilot', 'navigation', 'brand', 'foundations', 'components', 'menus', 'patterns', 'states', 'reference', 'accessibility'] as $view)
                 <div data-view="{{ $view }}" @if ($view !== 'overview') hidden @endif>
                     @include('showcase::views.' . $view)
                 </div>
             @endforeach
         </main>
     </div>
+    </div>
+
+    {{-- Full-page layout previews. Each is a complete app shell, so it replaces the showcase chrome while open. --}}
+    @php
+        $products = [
+            ['product' => 'cloud', 'href' => '#demo-cloud-top', 'description' => 'Hosting for Drupal and Laravel'],
+            ['product' => 'pilot', 'href' => '#demo-pilot-sidebar', 'description' => 'Development tasks to pull requests'],
+            ['product' => 'energy', 'href' => '#brand', 'description' => 'Coming later'],
+        ];
+    @endphp
+    @foreach (['cloud-top', 'cloud-sidebar', 'settings-hybrid', 'pilot-sidebar', 'pilot-hybrid', 'cloud-split', 'cloud-split-list'] as $demo)
+        <div id="demo-{{ $demo }}" data-demo="demo-{{ $demo }}" hidden>
+            {{-- The split preview is drawn twice, item open and list only, as an app would for its two URLs. --}}
+            @include('showcase::layouts.' . str_replace('-list', '', $demo), ['demo' => 'demo-' . $demo, 'detail' => !str_ends_with($demo, '-list'), 'teams' => [
+                ['name' => 'Acme Studio', 'href' => '#demo-' . $demo, 'description' => 'Owner · 12 projects', 'current' => true],
+                ['name' => 'Northwind Digital Agency Partners', 'href' => '#demo-' . $demo, 'description' => 'Developer · 3 projects'],
+            ]])
+        </div>
+    @endforeach
 
     <x-lifna::command-palette :items="[
         ['label' => 'Project overview', 'href' => '#overview', 'group' => 'Go to', 'icon' => 'lucide:layout-grid'],
@@ -92,6 +112,7 @@
         ['label' => 'Servers', 'href' => '#servers', 'group' => 'Go to', 'icon' => 'lucide:server'],
         ['label' => 'Project settings', 'href' => '#project-settings', 'group' => 'Go to', 'icon' => 'lucide:settings-2'],
         ['label' => 'Pilot task workspace', 'href' => '#pilot', 'group' => 'Go to', 'icon' => 'lucide:sparkles'],
+        ['label' => 'Navigation and layouts', 'href' => '#navigation', 'group' => 'Design system', 'icon' => 'lucide:layout-template'],
         ['label' => 'Components', 'href' => '#components', 'group' => 'Design system', 'icon' => 'lucide:component'],
         ['label' => 'Menus and selection', 'href' => '#menus', 'group' => 'Design system', 'icon' => 'lucide:list-collapse'],
         ['label' => 'Patterns', 'href' => '#patterns', 'group' => 'Design system', 'icon' => 'lucide:blocks'],
@@ -101,6 +122,12 @@
         ['label' => 'Accessibility', 'href' => '#accessibility', 'group' => 'Design system', 'icon' => 'lucide:accessibility'],
         ['label' => 'Deploy production', 'href' => '#overview-more', 'group' => 'Actions', 'icon' => 'lucide:rocket', 'hint' => 'acme-storefront'],
         ['label' => 'Open a shell', 'href' => '#overview-more', 'group' => 'Actions', 'icon' => 'lucide:terminal', 'hint' => 'production'],
+        ['label' => 'Cloud A: top navigation', 'href' => '#demo-cloud-top', 'group' => 'Layout previews', 'icon' => 'lucide:panel-top'],
+        ['label' => 'Cloud B: collapsible sidebar', 'href' => '#demo-cloud-sidebar', 'group' => 'Layout previews', 'icon' => 'lucide:panel-left'],
+        ['label' => 'Settings: hybrid', 'href' => '#demo-settings-hybrid', 'group' => 'Layout previews', 'icon' => 'lucide:layout-dashboard'],
+        ['label' => 'Pilot A: persistent task sidebar', 'href' => '#demo-pilot-sidebar', 'group' => 'Layout previews', 'icon' => 'lucide:panel-left'],
+        ['label' => 'Pilot B: hybrid', 'href' => '#demo-pilot-hybrid', 'group' => 'Layout previews', 'icon' => 'lucide:layout-dashboard'],
+        ['label' => 'Master-detail with a context panel', 'href' => '#demo-cloud-split', 'group' => 'Layout previews', 'icon' => 'lucide:columns-3'],
         ['label' => 'Use the light theme', 'action' => 'theme-light', 'group' => 'Theme', 'icon' => 'lucide:sun'],
         ['label' => 'Use the dark theme', 'action' => 'theme-dark', 'group' => 'Theme', 'icon' => 'lucide:moon'],
     ]" />
@@ -120,8 +147,16 @@
         });
         {
             const views = document.querySelectorAll('[data-view]');
+            const chrome = document.querySelector('[data-showcase-chrome]');
+            const demos = document.querySelectorAll('[data-demo]');
             const show = () => {
                 const id = (location.hash || '#overview').slice(1);
+                // A hash inside a preview (its skip link's target, say) keeps that preview open.
+                const inner = id && document.getElementById(id);
+                const demo = inner && inner.closest('[data-demo]');
+                demos.forEach(d => { d.hidden = d !== demo; });
+                chrome.hidden = !!demo;
+                if (demo) { if (inner === demo) window.scrollTo(0, 0); return; }
                 // A hash that points inside a view (an example's anchor) opens that view and scrolls to it.
                 const target = id && document.getElementById(id);
                 const owner = target && target.closest('[data-view]');

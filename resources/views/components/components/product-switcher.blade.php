@@ -15,7 +15,7 @@
             @else
                 <x-lifna::logo :wordmark="$wordmark" :product="$current['name'] ?? null" :icon="$current['icon'] ?? null" :symbol="$current['symbol'] ?? null" :key="$current['key'] ?? null" />
             @endisset
-            <iconify-icon icon="lucide:chevrons-up-down" class="text-sm text-fg-muted" aria-hidden="true"></iconify-icon>
+            <iconify-icon icon="lucide:chevrons-up-down" data-sidebar-hide class="text-sm text-fg-muted" aria-hidden="true"></iconify-icon>
             <span class="sr-only">, {{ $switchLabel }}</span>
         </button>
     </x-slot:trigger>

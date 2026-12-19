@@ -330,6 +330,160 @@
                 if (count) count.textContent = (count.dataset[visible.length === 1 ? 'one' : 'many'] || ':count results').replace(':count', visible.length);
             };
 
+            /* ── Sidebars: collapse to an icon rail from 64em, remembered per browser when the sidebar has data-persist. ── */
+            var wide = window.matchMedia('(min-width: 64em)');
+            var syncSidebar = function(s) {
+                var collapsed = s.dataset.collapsed === 'true';
+                doc.querySelectorAll('[data-lifna-collapse="' + s.id + '"]').forEach(function(b) {
+                    b.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+                    b.setAttribute('aria-label', collapsed ? (b.dataset.expandLabel || 'Expand sidebar') : (b.dataset.collapseLabel || 'Collapse sidebar'));
+                });
+            };
+            window.lifnaSetSidebar = function(id, collapsed) {
+                var s = doc.getElementById(id);
+                if (!s) return;
+                s.dataset.collapsed = collapsed ? 'true' : 'false';
+                if (s.dataset.persist) { try { localStorage.setItem(s.dataset.persist, collapsed ? 'collapsed' : 'expanded'); } catch (e) {} }
+                syncSidebar(s);
+                hideTip();
+                // Apps that keep the preference on the server listen for this and save it.
+                s.dispatchEvent(new CustomEvent('lifna:sidebar', { bubbles: true, detail: { id: id, collapsed: !!collapsed } }));
+            };
+
+            // A morph resets data-collapsed to what the server rendered; put back this browser's remembered choice.
+            var reconcileSidebars = function() {
+                doc.querySelectorAll('[data-lifna-sidebar][data-collapsible]').forEach(function(sb) {
+                    if (sb.dataset.persist) {
+                        try { var v = localStorage.getItem(sb.dataset.persist); if (v === 'collapsed' || v === 'expanded') { var c = v === 'collapsed' ? 'true' : 'false'; if (sb.dataset.collapsed !== c) sb.dataset.collapsed = c; } } catch (e) {}
+                    }
+                    syncSidebar(sb);
+                });
+            };
+
+            /* ── Drawers: below 64em a sidebar or top nav slides over the page; everything else goes inert until it closes. ── */
+            var drawers = new WeakMap();
+            var openDrawers = [];
+            var syncDrawer = function(d, open) {
+                doc.querySelectorAll('[data-lifna-drawer-open="' + d.id + '"]').forEach(function(b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); });
+            };
+            // Siblings up the ancestor chain go inert while a drawer is open. Recomputed on every DOM change, because
+            // Livewire morphs can swap those siblings or strip the inert attribute the server never rendered.
+            var inertAround = function(d) {
+                var list = [];
+                for (var node = d; node.parentElement && node !== doc.body; node = node.parentElement) {
+                    Array.prototype.forEach.call(node.parentElement.children, function(sib) {
+                        if (sib === node || sib.classList.contains('lifna-drawer-backdrop') || /^(SCRIPT|STYLE|TEMPLATE|DIALOG)$/.test(sib.tagName)) return;
+                        list.push(sib);
+                    });
+                }
+                return list;
+            };
+            var applyInert = function(state, d) {
+                var want = d ? inertAround(d) : [];
+                // Only write when it changes: the observer watches inert, so a redundant write would wake it again.
+                state.inerted.forEach(function(n) { if (want.indexOf(n) === -1 && n.inert) n.inert = false; });
+                state.inerted = want.filter(function(n) { if (n.inert && state.inerted.indexOf(n) === -1) return false; if (!n.inert) n.inert = true; return true; });
+            };
+            var placeBackdrop = function(state, d) {
+                if (!state.backdrop.isConnected || state.backdrop.nextElementSibling !== d) d.parentElement.insertBefore(state.backdrop, d);
+            };
+            // Where focus goes when the drawer that held it is closed, replaced or removed.
+            var drawerFallback = function(state) {
+                if (state.opener && state.opener.isConnected && state.opener.getClientRects().length) return state.opener;
+                var again = state.id && Array.prototype.find.call(doc.querySelectorAll('[data-lifna-drawer-open="' + state.id + '"]'), function(b) { return b.getClientRects().length; });
+                return again || doc.querySelector('[data-lifna-shell] > div > main, main');
+            };
+            window.lifnaOpenDrawer = function(id, opener) {
+                var d = doc.getElementById(id);
+                if (!d || d.hasAttribute('data-open') || wide.matches) return;
+                var backdrop = doc.createElement('div');
+                backdrop.className = 'lifna-drawer-backdrop';
+                backdrop.setAttribute('aria-hidden', 'true');
+                backdrop.addEventListener('click', function() { window.lifnaCloseDrawer(d, true); });
+                var state = { id: id, opener: opener || doc.activeElement, inerted: [], backdrop: backdrop, overflow: openDrawers.length ? drawers.get(openDrawers[0]).overflow : doc.documentElement.style.overflow };
+                drawers.set(d, state);
+                openDrawers.push(d);
+                window.lifnaOverlays.push(d, function(restore) { releaseDrawer(d, restore); });
+                applyInert(state, d);
+                placeBackdrop(state, d);
+                doc.documentElement.style.overflow = 'hidden';
+                d.setAttribute('data-open', '');
+                syncDrawer(d, true);
+                var target = d.querySelector('[data-lifna-initial-focus]') || d.querySelector('nav [aria-current="page"]') || d.querySelector('nav ' + focusable.split(', ').join(', nav ')) || d.querySelector(focusable);
+                if (target) target.focus();
+            };
+            // Undo everything an open drawer changed. Safe on a drawer that is no longer in the document.
+            var releaseDrawer = function(d, restore) {
+                var state = drawers.get(d);
+                if (!state) return;
+                var hadFocus = d.contains(doc.activeElement) || !doc.activeElement || doc.activeElement === doc.body;
+                if (d.isConnected) d.removeAttribute('data-open');
+                applyInert(state, null);
+                state.backdrop.remove();
+                drawers.delete(d);
+                openDrawers.splice(openDrawers.indexOf(d), 1);
+                window.lifnaOverlays.remove(d);
+                if (!openDrawers.length) doc.documentElement.style.overflow = state.overflow;
+                if (d.isConnected) syncDrawer(d, false);
+                else doc.querySelectorAll('[data-lifna-drawer-open="' + state.id + '"]').forEach(function(b) { b.setAttribute('aria-expanded', 'false'); });
+                // On a phone a closed drawer's contents are hidden, so focus left inside it (or lost with it) moves out.
+                if (restore || (hadFocus && !wide.matches)) { var to = drawerFallback(state); if (to) to.focus({ preventScroll: !restore }); }
+            };
+            window.lifnaCloseDrawer = function(id, restore) {
+                var d = typeof id === 'string' ? doc.getElementById(id) : id;
+                if (d && drawers.has(d)) releaseDrawer(d, restore);
+            };
+            // Livewire (or any script) may remove or replace an open drawer, drop its data-open, or re-render its
+            // neighbours. Bring the page back in line: a drawer that is gone or closed releases the page; one still
+            // open keeps its backdrop and inert siblings.
+            var reconcileDrawers = function() {
+                openDrawers.slice().forEach(function(d) {
+                    var state = drawers.get(d);
+                    if (!d.isConnected || !d.hasAttribute('data-open') || wide.matches) { releaseDrawer(d, false); return; }
+                    applyInert(state, d);
+                    placeBackdrop(state, d);
+                    if (doc.documentElement.style.overflow !== 'hidden') doc.documentElement.style.overflow = 'hidden';
+                });
+            };
+            var closeAllDrawers = function(restore) { openDrawers.slice().forEach(function(d) { window.lifnaCloseDrawer(d, restore); }); };
+            var onWide = function() { if (wide.matches) closeAllDrawers(false); };
+            if (wide.addEventListener) wide.addEventListener('change', onWide); else wide.addListener(onWide);
+
+            /* ── Rail tooltips: a collapsed sidebar shows each item's label beside it on hover or keyboard focus (WCAG 1.4.13). ── */
+            var tip, tipTimer;
+            var hideTip = function() { clearTimeout(tipTimer); if (tip) tip.hidden = true; };
+            var hideTipSoon = function() { clearTimeout(tipTimer); tipTimer = setTimeout(hideTip, 150); };
+            var railTarget = function(t) {
+                if (!wide.matches || !t || !t.closest) return null;
+                var s = t.closest('[data-lifna-sidebar][data-collapsed="true"]');
+                var el = s && t.closest(focusable + ', summary');
+                return el && s.contains(el) ? el : null;
+            };
+            var showTip = function(el) {
+                var label = el.querySelector('[data-sidebar-label]');
+                var text = (label ? label.textContent : el.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim();
+                if (!text) return;
+                if (!tip) {
+                    tip = doc.createElement('div');
+                    tip.className = 'lifna-rail-tip';
+                    // The label is already the element's accessible name; the tip only repeats it visually.
+                    tip.setAttribute('aria-hidden', 'true');
+                    tip.addEventListener('mouseenter', function() { clearTimeout(tipTimer); });
+                    tip.addEventListener('mouseleave', hideTipSoon);
+                    doc.body.appendChild(tip);
+                }
+                clearTimeout(tipTimer);
+                tip.textContent = text;
+                var r = el.getBoundingClientRect();
+                tip.style.left = (r.right + 8) + 'px';
+                tip.style.top = (r.top + r.height / 2) + 'px';
+                tip.hidden = false;
+            };
+            doc.addEventListener('mouseover', function(e) { var el = railTarget(e.target); if (el) showTip(el); });
+            doc.addEventListener('mouseout', function(e) { var el = railTarget(e.target); if (el && !el.contains(e.relatedTarget)) hideTipSoon(); });
+            doc.addEventListener('focusin', function(e) { var el = railTarget(e.target); if (el && el.matches(':focus-visible')) showTip(el); else hideTip(); });
+            doc.addEventListener('scroll', hideTip, true);
+
             /* ── Toasts: one timer per toast, paused while hovered or focused and while the tab is hidden. ── */
             var toasts = new Set();
             var startToast = function(t) {
@@ -380,6 +534,25 @@
 
                 var opener = el.closest('[data-lifna-open]');
                 if (opener) { e.preventDefault(); window.lifnaOpenDialog(opener.dataset.lifnaOpen, opener); return; }
+
+                var drawerOpen = el.closest('[data-lifna-drawer-open]');
+                if (drawerOpen) {
+                    var dd = doc.getElementById(drawerOpen.dataset.lifnaDrawerOpen);
+                    if (dd && dd.hasAttribute('data-open')) window.lifnaCloseDrawer(dd, true); else window.lifnaOpenDrawer(drawerOpen.dataset.lifnaDrawerOpen, drawerOpen);
+                    return;
+                }
+                var drawerClose = el.closest('[data-lifna-drawer-close]');
+                if (drawerClose) { window.lifnaCloseDrawer(drawerClose.closest('[data-lifna-drawer]'), true); return; }
+                // Following a link inside an open drawer closes it, for apps that navigate without a page load.
+                var inDrawer = el.closest('[data-lifna-drawer][data-open]');
+                if (inDrawer && el.closest('a[href]') && !el.closest('[role="menu"]')) setTimeout(function() { window.lifnaCloseDrawer(inDrawer, false); }, 0);
+
+                var collapse = el.closest('[data-lifna-collapse]');
+                if (collapse) {
+                    var cs = doc.getElementById(collapse.dataset.lifnaCollapse);
+                    if (cs) window.lifnaSetSidebar(cs.id, cs.dataset.collapsed !== 'true');
+                    return;
+                }
 
                 var closer = el.closest('[data-lifna-close], [data-confirm-cancel]');
                 if (closer) { var cd = closer.closest('dialog'); if (cd) { cd.close(); return; } }
@@ -464,7 +637,7 @@
 
                 if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
                     var palette = doc.querySelector('dialog[data-lifna-command][data-lifna-shortcut]');
-                    if (palette) { e.preventDefault(); palette.open ? palette.close() : window.lifnaOpenDialog(palette.id); return; }
+                    if (palette) { e.preventDefault(); closeAllDrawers(false); palette.open ? palette.close() : window.lifnaOpenDialog(palette.id); return; }
                 }
 
                 // Escape closes only the uppermost overlay: an open listbox, then a visible tooltip, then an open menu,
@@ -484,6 +657,8 @@
                     if (tips.length) { e.preventDefault(); tips.forEach(function(t) { t.setAttribute('data-dismissed', ''); }); return; }
                     var openBtn = shownMenuButton();
                     if (openBtn && (nowhere || openBtn === el || menuFor(openBtn).contains(el))) { e.preventDefault(); closeMenu(openBtn, true); return; }
+                    // A collapsed rail's label tooltip is a tooltip too.
+                    if (tip && !tip.hidden && !foreign) { e.preventDefault(); hideTip(); return; }
                     var layer = topLayer();
                     if (layer && (nowhere || layer.el.contains(el))) { e.preventDefault(); layer.close(true); return; }
                 }
@@ -720,6 +895,7 @@
             });
 
             var init = function() {
+                doc.querySelectorAll('[data-lifna-sidebar][data-collapsible]').forEach(syncSidebar);
                 // Create both live regions up front: VoiceOver ignores a region that appears and fills at the same time.
                 region(false);
                 region(true);
@@ -749,11 +925,14 @@
                     focusFallback(null);
                 }
             };
-            new MutationObserver(function() {
+            new MutationObserver(function(records) {
+                if (openDrawers.length) reconcileDrawers();
+                if (records.some(function(r) { return r.attributeName === 'data-collapsed' || r.type === 'childList' && Array.prototype.some.call(r.addedNodes, function(n) { return n.nodeType === 1 && (n.matches('[data-lifna-sidebar]') || n.querySelector('[data-lifna-sidebar]')); }); })) reconcileSidebars();
+                if (records.every(function(r) { return r.type === 'attributes'; })) return;
                 initTooltips();
                 doc.querySelectorAll('[data-toast]:not([data-started])').forEach(startToast);
                 recoverFocus();
-            }).observe(doc.documentElement, { childList: true, subtree: true });
+            }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-open', 'inert', 'data-collapsed'] });
         })();
     </script>
 @endonce
