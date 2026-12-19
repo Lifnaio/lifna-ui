@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const require = createRequire(import.meta.url);
 export const showcase = 'file://' + fileURLToPath(new URL('../../showcase/dist/index.html', import.meta.url));
-export const views = ['overview', 'shared', 'servers', 'project-settings', 'pilot', 'brand', 'foundations', 'components', 'states', 'accessibility'];
+export const views = ['overview', 'shared', 'servers', 'project-settings', 'pilot', 'navigation', 'brand', 'foundations', 'components', 'states', 'accessibility'];
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
 
 export async function open(page, view, { theme = 'light', width = 1280, height = 900 } = {}) {

@@ -12,7 +12,8 @@ Last assessed: 18 December 2026, v0.2.0 candidate (lifna-ui PR 6).
 | Not colour alone (1.4.1) | Badges, alerts, meters, timeline steps and approvals say their state in words. Links are underlined. Chart series differ by dash or stacking order as well as colour; warnings carry "!" |
 | Keyboard (2.1.1, 2.1.2) | Menus follow the WAI-ARIA menu button pattern (arrows, Home/End, type-ahead, Escape, Tab closes). Dialogs and drawers are native modal `<dialog>`s: focus moves in, Tab wraps inside, Escape closes, focus returns to the opener. Confirmations start on Cancel. The command palette is a combobox. Charts read point by point with the arrow keys. Tooltips show on focus and Escape hides them. No traps |
 | Focus visible and not obscured (2.4.7, 2.4.11) | A 2px accent ring with offset on every control, 3:1 against both themes. `scroll-margin` keeps a focused element clear of sticky headers and footers |
-| Bypass blocks (2.4.1) | `.lifna-skip-link` style for a "Skip to content" link |
+| Bypass blocks (2.4.1) | `<x-lifna::app-shell>` renders a "Skip to content" link to its `<main>`; `.lifna-skip-link` styles your own |
+| Navigation (1.3.1, 2.4.3, 4.1.2) | Shells use `header`, labelled `nav` and `main` landmarks. Phone drawers are disclosure buttons (`aria-expanded`, `aria-controls`) that move focus in, make the rest of the page inert, wrap Tab, and return focus on Escape. A collapsed sidebar keeps every label as the accessible name and shows it as a dismissible tooltip on hover and focus |
 | Names, roles, values (4.1.2) | Icon-only buttons require `label`. Toggle buttons expose `aria-pressed`, toggles are `role="switch"`, menus `menu`/`menuitem`, meters `meter`, progress `progressbar`, the current nav item and breadcrumb `aria-current` |
 | Labels and errors (1.3.1, 3.3.1, 3.3.2) | `hint` and `error` on fields render the text and link it with `aria-describedby`; errors set `aria-invalid` and carry an icon and words. Required and optional are said in text |
 | Structure (1.3.1, 2.4.6) | Landmarks, breadcrumbs as an ordered list, tables with captions and column headers, headings with a `level` prop so they fit any page outline |
@@ -39,9 +40,10 @@ Last assessed: 18 December 2026, v0.2.0 candidate (lifna-ui PR 6).
 | Check | Tool | Where |
 | --- | --- | --- |
 | Contrast of every token pairing, token roles, no raw palette classes or px font sizes in components | Node test runner | `tests/js/tokens.test.mjs` |
-| Rendered markup and ARIA wiring for every component | Pest + Testbench | `tests/Feature/` (64 tests) |
+| Rendered markup and ARIA wiring for every component | Pest + Testbench | `tests/Feature/` (76 tests) |
 | axe-core (WCAG 2.0–2.2 A/AA and best practice) on every showcase view in light and dark, at phone width, and with menus, dialogs and the palette open | Playwright + axe-core 4.14 | `tests/browser/a11y.spec.mjs` |
 | Keyboard: skip link, menus, dialog focus trap and return, confirm starts on Cancel, palette, mobile drawer, chart arrows, tooltips, visible focus on every control | Playwright | `tests/browser/keyboard.spec.mjs` |
+| App shells: axe on every layout preview in both themes and with its drawer open, skip link, one current page per nav, drawer focus and inert background, collapse state, tooltips and persistence, 320px reflow, 24px targets | Playwright + axe-core | `tests/browser/navigation.spec.mjs` |
 | No overflow at 320, 390 and 768px; text spacing; 200% zoom; 200% browser text size; 24px targets; reduced motion; theme follow, persist and no flash | Playwright | `tests/browser/layout.spec.mjs` |
 | Visual regression of six representative pages in both themes | Playwright screenshots | `tests/browser/visual.spec.mjs` |
 

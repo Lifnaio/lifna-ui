@@ -6,7 +6,7 @@
     'countLabel' => null, // spoken meaning, e.g. "2 tasks need review"
     'shortcut' => null, // e.g. "G D", shown on hover and focus
 ])
-<a href="{{ $href }}" @if ($active) aria-current="page" @endif
+<a href="{{ $href }}" data-nav-item @if ($active) aria-current="page" @endif
     {{ $attributes->class([
         'group relative flex min-h-9 items-center gap-2.5 rounded-control px-2.5 text-sm transition-colors focus-visible:outline-offset-0 md:min-h-8',
         'bg-subtle font-medium text-fg' => $active,
@@ -17,14 +17,14 @@
     @if ($icon)
         <iconify-icon icon="{{ $icon }}" @class(['flex-shrink-0 text-base', 'text-fg' => $active, 'text-fg-muted group-hover:text-fg' => !$active]) aria-hidden="true"></iconify-icon>
     @endif
-    <span class="min-w-0 flex-1 truncate">{{ $slot }}</span>
+    <span data-sidebar-label class="min-w-0 flex-1 truncate">{{ $slot }}</span>
     @if ($count !== null)
-        <span class="font-mono text-xs tabular-nums text-fg-muted" @if ($countLabel) aria-hidden="true" @endif>{{ $count }}</span>
+        <span data-sidebar-hide class="font-mono text-xs tabular-nums text-fg-muted" @if ($countLabel) aria-hidden="true" @endif>{{ $count }}</span>
         @if ($countLabel)
             <span class="sr-only">, {{ $countLabel }}</span>
         @endif
     @endif
     @if ($shortcut)
-        <span class="hidden font-mono text-xs text-fg-muted group-hover:inline group-focus-visible:inline" aria-hidden="true">{{ $shortcut }}</span>
+        <span data-sidebar-hide class="hidden font-mono text-xs text-fg-muted group-hover:inline group-focus-visible:inline" aria-hidden="true">{{ $shortcut }}</span>
     @endif
 </a>

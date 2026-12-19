@@ -21,7 +21,7 @@
     @endif
     @if ($wordmark)
         {{-- The lowercase wordmark is set tight and confident; the product name stays neutral, never brand-coloured. --}}
-        <span class="{{ $text }} whitespace-nowrap leading-none">
+        <span data-sidebar-label class="{{ $text }} whitespace-nowrap leading-none">
             <span class="font-semibold tracking-[-0.035em]">lifna</span>@if ($key)<span class="font-normal tracking-[-0.01em] text-fg-muted"> {{ $names[$key] }}</span>@endif
         </span>
     @endif

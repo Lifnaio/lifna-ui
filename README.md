@@ -108,6 +108,19 @@ Every component renders semantic HTML, works with the keyboard and has a visible
 | `<x-lifna::product-switcher>` | `current`, `products` `[['product', 'href', 'description']]` |
 | `<x-lifna::kbd>` | Keyboard shortcut |
 
+**App shells and navigation** ([docs/navigation.md](docs/navigation.md))
+
+| Component | Key props |
+| --- | --- |
+| `<x-lifna::app-shell>` | Skip link and `<main>`; the layout comes from the slots you fill (`header`, `sidebar`, `aside`): top navigation, sidebar or hybrid · `mainId`, `skipLabel` |
+| `<x-lifna::app-header>` | Sticky top bar · `start`, default, `end` slots · `mobileOnly` for a sidebar layout's phone bar |
+| `<x-lifna::top-nav>` | Holds `nav-item`s in a row with the rail underneath; becomes the phone drawer · `id`, `label` · `drawerFooter` slot |
+| `<x-lifna::app-sidebar>` | Persistent, collapsible to an icon rail, and a drawer on phones · `id`, `label`, `title`, `width`, `collapsible`, `collapsed`, `persist`, `mobile` · `header`, `footer` slots |
+| `<x-lifna::nav-toggle>` | `for`, `action` drawer or collapse, `label` |
+| `<x-lifna::breadcrumbs>` | `items` (a crumb with `items` becomes a switcher) |
+| `<x-lifna::workspace-switcher>` | `current`, `workspaces` `[['name', 'href', 'meta', 'current']]`, `kind`, `variant` field or inline · slot for actions |
+| `<x-lifna::command-trigger>` | `for`, `label`, `variant` field or icon |
+
 **Forms**
 
 | Component | Key props |

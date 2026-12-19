@@ -10,7 +10,7 @@
         <button type="button" id="{{ $id }}-button" data-lifna-menu-button aria-haspopup="menu" aria-expanded="false" aria-controls="{{ $id }}-menu"
             class="-mx-1.5 flex min-h-9 items-center gap-1 rounded-control px-1.5 transition-colors hover:bg-subtle">
             <x-lifna::logo :product="$current" />
-            <iconify-icon icon="lucide:chevrons-up-down" class="text-sm text-fg-muted" aria-hidden="true"></iconify-icon>
+            <iconify-icon icon="lucide:chevrons-up-down" data-sidebar-hide class="text-sm text-fg-muted" aria-hidden="true"></iconify-icon>
             <span class="sr-only">, switch product</span>
         </button>
     </x-slot:trigger>

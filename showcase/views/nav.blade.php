@@ -9,6 +9,7 @@
     <x-lifna::nav-item href="#pilot" icon="lucide:sparkles" data-view-link="pilot" count="2" countLabel="2 tasks need review">Task workspace</x-lifna::nav-item>
 </x-lifna::nav-section>
 <x-lifna::nav-section title="Design system" :id="$prefix.'-ds'">
+    <x-lifna::nav-item href="#navigation" icon="lucide:layout-template" data-view-link="navigation">Navigation and layouts</x-lifna::nav-item>
     <x-lifna::nav-item href="#brand" icon="lucide:palette" data-view-link="brand">Brand</x-lifna::nav-item>
     <x-lifna::nav-item href="#foundations" icon="lucide:swatch-book" data-view-link="foundations">Foundations</x-lifna::nav-item>
     <x-lifna::nav-item href="#components" icon="lucide:component" data-view-link="components">Components</x-lifna::nav-item>

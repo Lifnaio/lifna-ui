@@ -13,7 +13,7 @@
     $labels = ['neutral' => 'Idle', 'running' => 'Working', 'success' => 'Done', 'warning' => 'Needs attention', 'danger' => 'Failed', 'review' => 'Needs review', 'pending' => 'Queued'];
 @endphp
 {{-- Status is a dot plus a word, and running work shows no motion here: a sidebar of busy tasks should stay calm. --}}
-<a href="{{ $href }}" @if ($active) aria-current="page" @endif
+<a href="{{ $href }}" data-task-item @if ($active) aria-current="page" @endif
     {{ $attributes->class([
         'group relative flex min-h-11 gap-2.5 rounded-control px-2.5 py-2 transition-colors focus-visible:outline-offset-0',
         'bg-subtle' => $active,
@@ -23,7 +23,7 @@
         <span class="absolute bottom-2 left-0 top-2 w-[2px] rounded-r-full bg-accent forced-colors:bg-[Highlight]" aria-hidden="true"></span>
     @endif
     <span class="mt-[7px] h-2 w-2 flex-shrink-0 rounded-full {{ $dot[$status] ?? $dot['neutral'] }} forced-colors:bg-[CanvasText]" aria-hidden="true"></span>
-    <span class="min-w-0 flex-1">
+    <span data-sidebar-label class="min-w-0 flex-1">
         <span class="flex items-baseline gap-2">
             <span class="line-clamp-2 min-w-0 flex-1 break-words text-sm {{ $active || $unread ? 'font-medium text-fg' : 'text-fg' }}">{{ $title }}</span>
             @if ($time)
@@ -41,6 +41,6 @@
         </span>
     </span>
     @if ($unread)
-        <span class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
+        <span data-sidebar-hide class="mt-2 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-accent" aria-hidden="true"></span>
     @endif
 </a>
