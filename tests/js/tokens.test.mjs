@@ -101,14 +101,15 @@ test('components use semantic tokens, never raw palette colours or hex values', 
     const dir = new URL('../../resources/views/components/', import.meta.url);
     const raw = /\b(?:bg|text|border|fill|stroke|ring|divide|from|to|via|outline|decoration|shadow|accent|caret|placeholder)-(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/;
     const offenders = [];
-    for (const file of readdirSync(dir)) {
+    const files = readdirSync(dir, { recursive: true }).filter(f => f.endsWith('.blade.php'));
+    for (const file of files) {
         const src = readFileSync(new URL(file, dir), 'utf8');
         src.split('\n').forEach((line, i) => {
             if (raw.test(line)) offenders.push(`${file}:${i + 1} ${line.match(raw)[0]}`);
             // Pixel font sizes ignore the browser's text size setting (WCAG 1.4.4); use rem.
             if (/text-\[\d+(\.\d+)?px\]/.test(line)) offenders.push(`${file}:${i + 1} px font size`);
             // Literal colours are allowed only in standalone brand files, which must not depend on the app's CSS.
-            if (/#[0-9a-f]{6}\b/i.test(line) && file !== 'product-icon.blade.php') offenders.push(`${file}:${i + 1} hex colour`);
+            if (/#[0-9a-f]{6}\b/i.test(line) && !file.endsWith('product-icon.blade.php')) offenders.push(`${file}:${i + 1} hex colour`);
         });
     }
     assert.deepEqual(offenders, []);

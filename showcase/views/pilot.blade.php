@@ -2,7 +2,7 @@
 <div class="flex min-h-screen flex-col xl:flex-row">
     <section aria-labelledby="pilot-tasks-title" class="hidden w-72 flex-shrink-0 flex-col border-r border-line bg-canvas lg:flex">
         <div class="flex h-14 items-center justify-between gap-2 border-b border-line px-3">
-            <h2 id="pilot-tasks-title" class="flex items-center gap-2 text-sm font-semibold text-fg"><x-lifna::logo product="pilot" size="sm" /></h2>
+            <h2 id="pilot-tasks-title" class="flex items-center gap-2 text-sm font-semibold text-fg"><x-lifna-brand::logo product="pilot" size="sm" /></h2>
             <x-lifna::button size="sm" icon="lucide:plus" type="button">New task</x-lifna::button>
         </div>
         <div class="p-3"><x-lifna::search-input label="Search tasks" shortcut="/" /></div>
@@ -38,7 +38,7 @@
                 </x-lifna::message>
 
                 <x-lifna::message author="Lifna Pilot" role="assistant" time="10:44">
-                    <x-slot:avatar><x-lifna::product-icon product="pilot" size="lg" /></x-slot:avatar>
+                    <x-slot:avatar><x-lifna-brand::product-icon product="pilot" size="lg" /></x-slot:avatar>
                     <p>Found it. <code class="rounded bg-subtle px-1 font-mono text-[0.8125rem]">OrderTotal::apply()</code> rounds each adjustment before summing, so two half-pennies become a whole one. Here's the plan:</p>
                     <div class="rounded-card border border-line bg-surface p-4">
                         <x-lifna::timeline label="Implementation plan">

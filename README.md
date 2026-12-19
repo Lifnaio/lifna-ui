@@ -7,7 +7,7 @@ Lifna's design system: design tokens, a Tailwind 3 preset, and Blade components.
 | Tokens (single source of truth) | npm `@lifnaio/ui` | `tokens/tokens.json` |
 | CSS variables (`--lifna-*`) | npm | `css/tokens.css` (generated), `css/lifna-ui.css` |
 | Tailwind preset | npm | `tailwind/preset.cjs` |
-| Blade components (`<x-lifna::…>`) | Composer `lifnaio/lifna-ui` (rendering), npm (Tailwind scanning) | `resources/views/components` |
+| Blade components (`<x-lifna::…>`) | Composer `lifnaio/lifna-ui` (rendering), npm (Tailwind scanning) | `resources/views/components/{layer}` and `resources/views/brand` |
 
 ## Install in a Laravel app
 
@@ -91,6 +91,26 @@ The v0.1 names still work: `primary` is the accent, `muted` is `fg-muted`, `purp
 
 ## Components
 
+Files are grouped by layer under `resources/views/components/`, but every tag stays flat (`<x-lifna::button>`, never `<x-lifna::primitives.button>`), so moving a file between layers never breaks an app.
+
+| Layer | What | Examples |
+| --- | --- | --- |
+| `foundations` | Page-level plumbing (tokens and fonts live in `css/` and `tokens/`) | `theme-script`, `behaviours` |
+| `primitives` | One control or mark | `button`, `input`, `badge`, `checkbox`, `link`, `product-icon` |
+| `components` | Self-contained widgets built from primitives | `dialog`, `dropdown`, `table`, `chart`, `toast`, `command-palette`, `logo`, `product-switcher` |
+| `patterns` | Recurring compositions that take generic data | `resource-tree`, `health-summary`, `task-item`, `timeline`, `message`, `approval-panel`, `settings-section` |
+| `layouts` | Shells and navigation | `nav-item`, `page-header`, `side-panel` |
+
+None of them know about any product. Lifna's own logo, product icons and switcher are a separate, opt-in namespace:
+
+| Brand component | Key props |
+| --- | --- |
+| `<x-lifna-brand::logo>` | `product` cloud, pilot, energy (or none) · `layout`, `size`, `icon`, `wordmark` |
+| `<x-lifna-brand::product-icon>` | `product`, `size`, `standalone` |
+| `<x-lifna-brand::product-switcher>` | `current`, `products` `[['product', 'href', 'description']]` |
+
+An app that wants bare tag names (`<x-button>`) registers every layer itself: `foreach (\Lifnaio\LifnaUi\LifnaUiServiceProvider::componentPaths() as $path) Blade::anonymousComponentPath($path);`
+
 Every component renders semantic HTML, works with the keyboard and has a visible focus ring. The showcase shows each in both themes with its Blade usage.
 
 **Actions and navigation**
@@ -104,9 +124,9 @@ Every component renders semantic HTML, works with the keyboard and has a visible
 | `<x-lifna::page-header>` | `title`, `subtitle`, `icon`, `breadcrumbs` (an `<ol>`; the last crumb can be a dropdown with `items`) · `meta`, `actions` slots |
 | `<x-lifna::tabs>`, `<x-lifna::tab>` | Section tabs; scroll sideways on phones and keep the active one in view · `href`, `active`, `icon`, `count`, `countLabel` |
 | `<x-lifna::nav-section>`, `<x-lifna::nav-item>` | Sidebar navigation; the active item gets the accent rail · `title` · `href`, `icon`, `active`, `count`, `countLabel`, `shortcut` |
-| `<x-lifna::logo>` | `product` cloud, pilot, energy (or none) · `layout` horizontal, stacked · `size` sm, md, lg · `icon`, `wordmark` |
-| `<x-lifna::product-icon>` | `product`, `size` xs–xl or pixels, `standalone` (literal colours for files) |
-| `<x-lifna::product-switcher>` | `current`, `products` `[['product', 'href', 'description']]` |
+| `<x-lifna::logo>` | Any brand · `wordmark`, `product`, `label`, `icon` or `symbol` (or a `mark` slot), `layout` horizontal, stacked, `size` sm, md, lg |
+| `<x-lifna::product-icon>` | Brand tile with a white symbol · `label`, `icon` (Iconify) or `symbol` (SVG on a 24 grid), `size` xs–xl or pixels, `standalone`, `key` |
+| `<x-lifna::product-switcher>` | `items` `[['name', 'href', 'icon' or 'symbol', 'description', 'current']]`, `wordmark`, `switchLabel` · `trigger` slot |
 | `<x-lifna::kbd>` | Keyboard shortcut |
 
 **Forms**

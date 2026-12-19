@@ -114,21 +114,21 @@ test('command palette is a combobox with a listbox of options', function (): voi
 
 test('product icon draws a brand tile with the product symbol and no signal dot', function (): void {
     foreach (['cloud', 'pilot', 'energy'] as $product) {
-        $html = Blade::render('<x-lifna::product-icon :product="$p" />', ['p' => $product]);
+        $html = Blade::render('<x-lifna-brand::product-icon :product="$p" />', ['p' => $product]);
         expect($html)->toContain('data-product-icon="' . $product . '"')->toContain('fill-brand')->not->toContain('fill-accent');
     }
 
-    expect(Blade::render('<x-lifna::product-icon product="pilot" :standalone="true" />'))->toContain('#6d28d9')->not->toContain('fill-brand');
+    expect(Blade::render('<x-lifna-brand::product-icon product="pilot" :standalone="true" />'))->toContain('#6d28d9')->not->toContain('fill-brand');
 });
 
 test('logo can stack and can show the wordmark alone', function (): void {
-    expect(Blade::render('<x-lifna::logo product="energy" layout="stacked" />'))->toContain('flex-col')->toContain('Energy');
-    expect(Blade::render('<x-lifna::logo />'))->toContain('lifna')->not->toContain('data-product-icon');
-    expect(Blade::render('<x-lifna::logo product="cloud" :wordmark="false" />'))->toContain('role="img"')->toContain('aria-label="Lifna Cloud"');
+    expect(Blade::render('<x-lifna-brand::logo product="energy" layout="stacked" />'))->toContain('flex-col')->toContain('Energy');
+    expect(Blade::render('<x-lifna-brand::logo />'))->toContain('lifna')->not->toContain('data-product-icon');
+    expect(Blade::render('<x-lifna-brand::logo product="cloud" :wordmark="false" />'))->toContain('role="img"')->toContain('aria-label="Lifna Cloud"');
 });
 
 test('product switcher marks the current product', function (): void {
-    $html = Blade::render('<x-lifna::product-switcher current="pilot" :products="[[\'product\' => \'cloud\', \'href\' => \'/c\'], [\'product\' => \'pilot\', \'href\' => \'/p\']]" />');
+    $html = Blade::render('<x-lifna-brand::product-switcher current="pilot" :products="[[\'product\' => \'cloud\', \'href\' => \'/c\'], [\'product\' => \'pilot\', \'href\' => \'/p\']]" />');
 
     expect($html)->toContain('role="menuitemradio"')->toContain('aria-checked="true"')->toContain('aria-checked="false"');
 });
@@ -217,7 +217,7 @@ test('resource tree renders any three-level inventory with the labels it is give
 });
 
 test('resource tree knows nothing about any product', function (): void {
-    $source = file_get_contents(__DIR__ . '/../../resources/views/components/resource-tree.blade.php');
+    $source = file_get_contents(__DIR__ . '/../../resources/views/components/patterns/resource-tree.blade.php');
     $code = preg_replace('/\/\*.*?\*\/|\{\{--.*?--\}\}/s', '', $source);
 
     expect($code)->not->toMatch('/\b(site|environment|branch|worker|pod|server)s?\b/i');

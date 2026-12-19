@@ -71,7 +71,7 @@ Both themes come from the same tokens, and every pairing the components use is c
 
 - Each product has an icon: a violet (`brand`, #6d28d9) rounded tile with a white Lucide symbol. Layers for **Cloud**, sparkle for **Pilot**, lightning for **Energy**. The tile is 32 units with a 7-unit radius; the symbol is drawn at 80% with a 2-unit stroke.
 - Beside it sits the lowercase **lifna** wordmark in Inter semibold, then the product name in the regular weight and the neutral text colour. No decorative dot, no generic L.
-- Use `<x-lifna::logo product="pilot">` (horizontal or `layout="stacked"`), `<x-lifna::product-icon>` alone, and `<x-lifna::product-switcher>` to move between products. `brand/*.svg` are standalone files for favicons and manifests.
+- Lifna's apps use `<x-lifna-brand::logo product="pilot">` (horizontal or `layout="stacked"`), `<x-lifna-brand::product-icon>` alone, and `<x-lifna-brand::product-switcher>` to move between products. They wrap the generic `<x-lifna::logo>`, `product-icon` and `product-switcher`, which take any wordmark, name and symbol and carry no Lifna branding. `brand/*.svg` are standalone files for favicons and manifests.
 - The Lifna company logo is a separate decision and isn't defined here.
 
 ## 12. Accessible by default
