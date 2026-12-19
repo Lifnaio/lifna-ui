@@ -38,6 +38,11 @@ Then `composer update lifnaio/lifna-ui`, `npm install` and rebuild your CSS. Fut
 | The nav item's accent rail rendered only when active | Always rendered, hidden when inactive | Only matters if your tests look for `bg-accent` |
 | Toasts auto-dismissed after 5 seconds, errors included, and carried `role="status"`/`role="alert"` | Success, warning and info leave after 6 seconds; errors stay until dismissed. Announced through persistent live regions instead of a role on the toast | Pass `autoDismissMs` to override. Tests that look for `role="alert"` on a toast should look for `data-tone="error"` |
 | Disabled `dropdown-item` was `aria-disabled` only | Also a native `disabled` button, and any `aria-disabled` menu item ignores clicks, synthetic events and Enter/Space | Nothing, unless you relied on disabled items still firing your handlers |
+| `<x-lifna::health-summary>` said "Everything is working" whenever nothing was flagged | Healthy only when every item's status is in `healthy` (default `['success']`). Otherwise it says it is waiting (`pendingLabel`) or, with no items, that the status is unknown (`unknownLabel`). Pass `summary` to give your own verdict | Give every item an explicit `status`, or pass `summary` |
+| Menus and combobox lists were positioned with CSS inside their wrapper | Opened by people, they float in `position: fixed` against the trigger (inline styles while open), so clipping containers never cut them off | Nothing, unless your CSS or tests position menus by hand |
+| Product switchers defaulted to `id="product-switcher"` | Generated ids when `id` is omitted, so two switchers can share a page | Pass `id` if your tests target it |
+| Combobox option ids were slugs of their values | `{id}-opt-{group}-{index}` | Target options by `data-value` instead |
+| Command palette items were always links, and the empty message mentioned projects and tasks | Items without `href` are buttons that dispatch `lifna:command` (`detail.action`); choosing any item closes the palette unless it sets `keepOpen`. `emptyLabel` and `listLabel` props | Listen for `lifna:command` for actions |
 | Hover and pressed states faded filled buttons with opacity | Interaction tokens (`-solid-hover`, `-solid-active`, `ink-hover`…) | Hand-styled filled controls should use them too |
 
 ## 3. New and worth adopting
@@ -48,6 +53,9 @@ Then `composer update lifnaio/lifna-ui`, `npm install` and rebuild your CSS. Fut
 - **Layout helpers:** `.lifna-skip-link` for the skip link, `.lifna-stack` for tables that become lists on phones (via `<x-lifna::table>`).
 - **Brand files:** `php artisan vendor:publish --tag=lifna-brand` for favicons.
 - **CSP:** the theme and behaviours scripts read `Vite::cspNonce()`.
+- **Overlays:** `window.lifnaOverlays.push(el, close)` and `.remove(el)` put your own overlay on the same stack as the package's dialogs, so Escape closes whichever is on top first. Order: an open listbox, a visible tooltip, an open menu, then the top dialog or registered layer.
+- **Ids:** `\Lifnaio\LifnaUi\Id::make('prefix')` gives ids that stay unique within a page and across Livewire fragment re-renders.
+- **Searchable select:** `<x-lifna::combobox>` posts hidden inputs (`name` or `name[]`) that always match what it shows. Escape on a closed field clears the choice, a form reset restores the rendered value, and `lifna:change` reports the values.
 
 ## 4. Raw palette classes in apps
 

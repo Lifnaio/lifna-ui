@@ -70,7 +70,7 @@ Done with Playwright 1.63's headless Chromium on Linux, using the showcase.
 
 ## Living alongside other code
 
-The shared script (`behaviours.blade.php`) only acts on markup this package rendered: dialogs with `data-lifna-dialog`, menus with `data-lifna-menu`, items with `data-lifna-item`, and the palette with `data-lifna-command`. An app's own `<dialog>`, `role="menu"` widget or third-party component is never closed, refocused, wrapped or blocked by it. A key the app has already handled (`event.preventDefault()`) is left alone, so an app that owns ⌘K wins, and `:shortcut="false"` turns the palette's shortcut off entirely. The script defines `lifnaOpenDialog` and `lifnaAnnounce`, and keeps the v0.1 name `openConfirmModal` only when the app hasn't defined its own. `tests/browser/interaction.spec.mjs` checks each of these.
+The shared script (`behaviours.blade.php`) only acts on markup this package rendered: dialogs with `data-lifna-dialog`, menus with `data-lifna-menu`, items with `data-lifna-item`, and the palette with `data-lifna-command`. An app's own `<dialog>`, `role="menu"` widget or third-party component is never closed, refocused, wrapped or blocked by it. A key the app has already handled (`event.preventDefault()`) is left alone, so an app that owns ⌘K wins, and `:shortcut="false"` turns the palette's shortcut off entirely. The script defines `lifnaOpenDialog`, `lifnaAnnounce` and `lifnaOverlays` (one Escape stack for dialogs, drawers and anything an app registers), and keeps the v0.1 name `openConfirmModal` only when the app hasn't defined its own. `tests/browser/interaction.spec.mjs` checks each of these.
 
 ## Not verified, and known limitations
 
