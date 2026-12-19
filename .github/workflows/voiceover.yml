@@ -22,11 +22,12 @@ jobs:
           tools: composer:v2
       - uses: actions/setup-node@v5
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
       - run: composer install --no-interaction --prefer-dist
       - run: npm ci
       - run: npm run build:showcase
       - run: npx --yes @guidepup/setup@0.30.0 setup --ci
+      - run: npx --yes @guidepup/setup@0.30.0 install --ci
       - run: npx playwright install webkit
       - run: npx playwright test -c playwright.voiceover.config.mjs
