@@ -82,6 +82,7 @@ Change `tokens/tokens.json`, then run `npm run build:tokens` to regenerate `css/
 | `text-fg`, `text-fg-muted`, `text-fg-subtle`, `text-fg-inverse` | Primary, secondary and placeholder/meta text (all 4.5:1); text on ink |
 | `accent`, `success`, `warning`, `danger`, `info` | Each has `DEFAULT` (dots, rings, chart marks: 3:1), `-fg` (text: 4.5:1), `-soft` (tint), `-line` (border), `-solid` (filled button) and `-on` (text on `-solid`: 4.5:1) |
 | `bg-brand`, `text-brand-on` | The product icon tile and its symbol |
+| `hover:bg-{tone}-solid-hover`, `active:bg-{tone}-solid-active`, `active:bg-{tone}-soft-active`, `hover:bg-ink-hover`, `active:bg-ink-active`, `active:bg-subtle-active` | Interaction states. Solid tokens, never opacity, so text on them keeps 4.5:1 in every state |
 | `rounded-control` 6px, `rounded-card` 10px | Controls; panels |
 | `shadow-surface`, `shadow-overlay` | Panels; menus, toasts, dialogs |
 | `font-mono` | Values people copy or compare: hashes, hosts, durations, metrics |

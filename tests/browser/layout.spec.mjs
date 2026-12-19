@@ -70,7 +70,8 @@ test('the theme follows the system, remembers a choice and has no flash', async 
     await expect.poll(() => seen.find(s => s.startsWith('theme-at-body:'))).toBe('theme-at-body:dark');
 });
 
-test('doubling the browser text size (WCAG 1.4.4) steps the layout down instead of overflowing', async ({ page }) => {
+test('doubling the browser text size (WCAG 1.4.4) steps the layout down instead of overflowing', async ({ page, browserName }) => {
+    test.skip(browserName !== 'chromium', 'Setting the default font size needs the Chromium DevTools protocol');
     const cdp = await page.context().newCDPSession(page);
     await cdp.send('Page.enable');
     await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } });
@@ -84,4 +85,27 @@ test('doubling the browser text size (WCAG 1.4.4) steps the layout down instead 
     // The page title keeps its width; actions wrap under it rather than crushing it.
     await open(page, 'overview', { width: 1280, height: 900 });
     expect(await page.locator('[data-view="overview"] h1').evaluate(h => h.getBoundingClientRect().width)).toBeGreaterThan(300);
+});
+
+// Catches class-order conflicts such as border-transparent in a base winning over a variant's border colour, which
+// once turned every secondary button into a ghost button.
+test('every element given a border colour actually shows it', async ({ page }) => {
+    const missing = [];
+    for (const theme of ['light', 'dark']) {
+        for (const view of views) {
+            await open(page, view, { theme });
+            missing.push(...await page.evaluate(([v, t]) => {
+                const coloured = /^border-(line|line-strong|line-control|fg|accent|success|warning|danger|info)(-(line|fg|solid))?$/;
+                return [...document.querySelectorAll('[data-view]:not([hidden]) [class*="border-"], body > header [class*="border-"]')]
+                    // A ticked checkbox or radio is filled, so the forms plugin clears its border on purpose.
+                    .filter(el => el.offsetParent !== null && !el.matches(":checked") && [...el.classList].some(c => coloured.test(c)))
+                    .filter(el => {
+                        const cs = getComputedStyle(el);
+                        return ['Top', 'Right', 'Bottom', 'Left'].some(side => parseFloat(cs[`border${side}Width`]) > 0 && /rgba\(.*,\s*0\)$|transparent/.test(cs[`border${side}Color`]));
+                    })
+                    .map(el => `${v} ${t}: ${(el.getAttribute('aria-label') || el.textContent).trim().replace(/\s+/g, ' ').slice(0, 40)}`);
+            }, [view, theme]));
+        }
+    }
+    expect([...new Set(missing)]).toEqual([]);
 });

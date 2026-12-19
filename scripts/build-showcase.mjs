@@ -35,8 +35,10 @@ const input = [
     '.lifna-icon{display:inline-block;vertical-align:-0.125em;flex-shrink:0}',
 ].join('\n');
 
+// Blade escapes class attributes (`[&>*]` becomes `[&amp;&gt;*]`), which Tailwind can't match. Scan a decoded copy.
+const scannable = html.replace(/&amp;/g, '&').replace(/&gt;/g, '>').replace(/&lt;/g, '<').replace(/&quot;/g, '"').replace(/&#039;/g, "'");
 const { css } = await postcss([
-    tailwind({ presets: [require(`${root}tailwind/preset.cjs`)], content: [{ raw: html, extension: 'html' }] }),
+    tailwind({ presets: [require(`${root}tailwind/preset.cjs`)], content: [{ raw: scannable, extension: 'html' }] }),
 ]).process(input, { from: undefined });
 
 html = html.replace('/*__STYLES__*/', font('Inter', 'inter') + font('JetBrains Mono', 'jetbrains-mono') + css);

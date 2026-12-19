@@ -12,46 +12,82 @@
             var focusable = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
             /* ── Live announcements: one polite region, so background updates never pile up as noise. ── */
-            var live;
+            // Regions that already exist are announced reliably; a freshly inserted role="status" often isn't (VoiceOver).
+            var regions = {};
             var lastAnnounce = 0;
-            window.lifnaAnnounce = function(message) {
-                if (!live) {
-                    live = doc.createElement('div');
-                    live.setAttribute('aria-live', 'polite');
-                    live.setAttribute('role', 'status');
-                    live.className = 'sr-only';
-                    doc.body.appendChild(live);
+            var region = function(assertive) {
+                var key = assertive ? 'assertive' : 'polite';
+                if (!regions[key] || !regions[key].isConnected) {
+                    var r = doc.createElement('div');
+                    r.setAttribute('aria-live', key);
+                    r.setAttribute('role', assertive ? 'alert' : 'status');
+                    r.setAttribute('data-lifna-live', key);
+                    r.className = 'sr-only';
+                    doc.body.appendChild(r);
+                    regions[key] = r;
                 }
-                var wait = Math.max(0, lastAnnounce + 1500 - Date.now());
-                lastAnnounce = Date.now() + wait;
+                return regions[key];
+            };
+            window.lifnaAnnounce = function(message, options) {
+                var assertive = !!(options && options.assertive);
+                var live = region(assertive);
+                var wait = assertive ? 0 : Math.max(0, lastAnnounce + 1500 - Date.now());
+                if (!assertive) lastAnnounce = Date.now() + wait;
                 setTimeout(function() {
                     live.textContent = '';
                     setTimeout(function() { live.textContent = message; }, 50);
                 }, wait);
             };
 
+            // Where focus goes when the element that should get it back is gone: a named fallback, then <main>, then the page.
+            var focusFallback = function(scope) {
+                var target = (scope && scope.dataset && scope.dataset.lifnaReturn && doc.querySelector(scope.dataset.lifnaReturn)) || doc.getElementById('main') || doc.querySelector('main');
+                if (target) {
+                    if (!target.matches(focusable)) target.setAttribute('tabindex', '-1');
+                    target.focus({ preventScroll: true });
+                }
+            };
+
             /* ── Dialogs and drawers: native <dialog> gives the focus trap, Escape and an inert page. ── */
+            // Dialogs stack: a confirmation can open from a drawer, the palette from anywhere. The last one opened is on top.
             var openers = new WeakMap();
+            var stack = [];
+            var topDialog = function() {
+                stack = stack.filter(function(d) { return d.isConnected && d.open; });
+                return stack[stack.length - 1] || null;
+            };
+            var focusInto = function(d) {
+                var first = d.querySelector('[autofocus]') || d.querySelector('[data-lifna-initial-focus]') || d.querySelector(focusable);
+                if (!first) { d.setAttribute('tabindex', '-1'); first = d; }
+                first.focus();
+            };
             window.lifnaOpenDialog = function(id, opener) {
                 var d = doc.getElementById(id);
                 if (!d || d.open) return;
+                closeAllMenus(null);
                 openers.set(d, opener || doc.activeElement);
                 d.showModal();
-                var first = d.querySelector('[autofocus]') || d.querySelector('[data-lifna-initial-focus]') || d.querySelector(focusable);
-                if (first) first.focus();
+                stack.push(d);
+                focusInto(d);
             };
             window.openConfirmModal = window.lifnaOpenDialog;
             doc.addEventListener('close', function(e) {
                 var d = e.target;
                 if (!(d instanceof HTMLDialogElement)) return;
+                stack = stack.filter(function(x) { return x !== d; });
                 var opener = openers.get(d);
-                if (opener && doc.contains(opener)) opener.focus();
+                var under = topDialog();
+                // Give focus back to the opener if it still exists and isn't stuck behind another open dialog.
+                if (opener && opener.isConnected && (!under || under.contains(opener)) && !opener.closest('[inert]')) opener.focus();
+                else if (under) focusInto(under);
+                else focusFallback(d);
             }, true);
 
             /* ── Menus: a button with aria-haspopup="menu" and a role="menu" list (WAI-ARIA menu button pattern). ── */
+            var isDisabled = function(i) { return i.getAttribute('aria-disabled') === 'true' || i.disabled === true; };
             var menuItems = function(menu) {
                 return Array.prototype.slice.call(menu.querySelectorAll('[role="menuitem"], [role="menuitemradio"]'))
-                    .filter(function(i) { return i.getAttribute('aria-disabled') !== 'true'; });
+                    .filter(function(i) { return !isDisabled(i) && !i.hidden; });
             };
             var menuFor = function(button) { return doc.getElementById(button.getAttribute('aria-controls')); };
             var closeMenu = function(button, restore) {
@@ -59,7 +95,7 @@
                 if (!menu || menu.hidden) return;
                 menu.hidden = true;
                 button.setAttribute('aria-expanded', 'false');
-                if (restore) button.focus();
+                if (restore) { if (button.isConnected) button.focus(); else focusFallback(menu); }
             };
             var closeAllMenus = function(except) {
                 doc.querySelectorAll('[data-lifna-menu-button][aria-expanded="true"]').forEach(function(b) {
@@ -75,7 +111,10 @@
                 var items = menuItems(menu);
                 var current = menu.querySelector('[aria-checked="true"], [aria-current]');
                 var target = current && items.indexOf(current) > -1 ? current : (focusLast ? items[items.length - 1] : items[0]);
-                if (target) target.focus();
+                // With nothing to choose (empty, or every item disabled) the menu itself takes focus, so screen readers
+                // still enter it and Escape and Tab still work.
+                if (!target) { menu.setAttribute('tabindex', '-1'); target = menu; }
+                target.focus();
             };
 
             /* ── Tooltips: shown on hover and focus, dismissed with Escape (WCAG 1.4.13). ── */
@@ -247,20 +286,48 @@
             doc.addEventListener('focusin', function(e) { var el = railTarget(e.target); if (el && el.matches(':focus-visible')) showTip(el); else hideTip(); });
             doc.addEventListener('scroll', hideTip, true);
 
-            /* ── Toasts: auto-dismiss pauses while hovered or focused, so nobody loses a message mid-read. ── */
+            /* ── Toasts: one timer per toast, paused while hovered or focused and while the tab is hidden. ── */
+            var toasts = new Set();
             var startToast = function(t) {
                 if (t.dataset.started) return;
                 t.dataset.started = '1';
+                var text = (t.querySelector('[data-toast-message]') || t).textContent.replace(/\s+/g, ' ').trim();
+                if (!t.hasAttribute('data-toast-quiet')) window.lifnaAnnounce(text, { assertive: t.dataset.tone === 'error' });
                 var ms = parseInt(t.dataset.autoDismiss || '0', 10);
                 if (!(ms > 0)) return;
-                var left = ms, started, timer;
-                var run = function() { started = Date.now(); timer = setTimeout(function() { t.remove(); }, left); };
-                var pause = function() { clearTimeout(timer); left -= Date.now() - started; };
-                t.addEventListener('mouseenter', pause);
-                t.addEventListener('focusin', pause);
-                t.addEventListener('mouseleave', run);
-                t.addEventListener('focusout', function(e) { if (!t.contains(e.relatedTarget)) run(); });
-                run();
+                var state = { left: ms, timer: null, since: 0, hover: false, focus: false };
+                var stop = function() {
+                    if (state.timer === null) return;
+                    clearTimeout(state.timer);
+                    state.timer = null;
+                    state.left -= Date.now() - state.since;
+                };
+                var sync = function() {
+                    var hold = state.hover || state.focus || doc.hidden;
+                    if (hold) { stop(); return; }
+                    if (state.timer !== null) return;
+                    state.since = Date.now();
+                    state.timer = setTimeout(function() { state.timer = null; dismissToast(t); }, Math.max(state.left, 1000));
+                };
+                t._lifnaToast = sync;
+                t.addEventListener('pointerenter', function() { state.hover = true; sync(); });
+                t.addEventListener('pointerleave', function() { state.hover = false; sync(); });
+                t.addEventListener('focusin', function() { state.focus = true; sync(); });
+                t.addEventListener('focusout', function(e) { if (!t.contains(e.relatedTarget)) { state.focus = false; sync(); } });
+                toasts.add(t);
+                sync();
+            };
+            doc.addEventListener('visibilitychange', function() {
+                toasts.forEach(function(t) { if (t.isConnected) t._lifnaToast(); else toasts.delete(t); });
+            });
+            var dismissToast = function(t) {
+                toasts.delete(t);
+                var had = t.contains(doc.activeElement);
+                var next = had && (t.nextElementSibling || t.previousElementSibling);
+                t.remove();
+                if (!had) return;
+                var nextButton = next && next.querySelector('[data-toast-dismiss]');
+                if (nextButton) nextButton.focus(); else focusFallback(t);
             };
 
             doc.addEventListener('click', function(e) {
@@ -310,7 +377,7 @@
                 }
 
                 var dismiss = el.closest('[data-toast-dismiss]');
-                if (dismiss) { var toast = dismiss.closest('[data-toast]'); if (toast) toast.remove(); return; }
+                if (dismiss) { var toast = dismiss.closest('[data-toast]'); if (toast) dismissToast(toast); return; }
 
                 var copy = el.closest('[data-lifna-copy]');
                 if (copy) {
@@ -325,8 +392,32 @@
                 }
             });
 
+            // A disabled menu item does nothing however it is activated: mouse, keyboard, el.click() or a synthetic event.
+            // This runs in the capture phase on the document, before any handler on the item itself.
+            ['click', 'auxclick', 'pointerup', 'mouseup'].forEach(function(type) {
+                doc.addEventListener(type, function(e) {
+                    var item = e.target.closest && e.target.closest('[role="menuitem"], [role="menuitemradio"]');
+                    if (item && isDisabled(item)) { e.preventDefault(); e.stopImmediatePropagation(); }
+                }, true);
+            });
+            // Pressing on a disabled item, a separator or the menu's padding mustn't pull focus out and close the menu.
+            // Disabled buttons get no mousedown to cancel, so note the press and let the focusout check below undo it.
+            var menuPress = null;
+            doc.addEventListener('pointerdown', function(e) {
+                var menu = e.target.closest && e.target.closest('[role="menu"]');
+                var item = menu && e.target.closest('[role="menuitem"], [role="menuitemradio"]');
+                menuPress = menu && (!item || isDisabled(item)) ? menu : null;
+                if (menuPress) e.preventDefault();
+            }, true);
+            doc.addEventListener('mousedown', function(e) { if (menuPress) e.preventDefault(); }, true);
+            ['pointerup', 'pointercancel'].forEach(function(type) {
+                doc.addEventListener(type, function() { setTimeout(function() { menuPress = null; }, 0); }, true);
+            });
+
             doc.addEventListener('keydown', function(e) {
                 var el = e.target;
+                var item = el.closest && el.closest('[role="menuitem"], [role="menuitemradio"]');
+                if (item && isDisabled(item) && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopImmediatePropagation(); return; }
 
                 if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
                     var palette = doc.querySelector('dialog[data-lifna-command]');
@@ -345,9 +436,9 @@
 
                 // Native modal dialogs let Tab leave for the browser toolbar; wrap instead, as the APG dialog pattern expects.
                 if (e.key === 'Tab') {
-                    var modal = doc.querySelector('dialog[open]:modal') || openDrawers[openDrawers.length - 1];
+                    var modal = topDialog() || doc.querySelector('dialog[open]:modal') || openDrawers[openDrawers.length - 1];
                     if (modal) {
-                        var stops = Array.prototype.filter.call(modal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'), function(n) { return n.offsetParent !== null || n === doc.activeElement; });
+                        var stops = Array.prototype.filter.call(modal.querySelectorAll(focusable), function(n) { return n.getAttribute('tabindex') !== '-1' && (n.offsetParent !== null || n === doc.activeElement); });
                         if (stops.length) {
                             var first = stops[0], last = stops[stops.length - 1];
                             if (e.shiftKey && (el === first || !modal.contains(el))) { e.preventDefault(); last.focus(); return; }
@@ -365,7 +456,11 @@
                 var menu = el.closest && el.closest('[role="menu"]');
                 if (menu) {
                     var items = menuItems(menu), i = items.indexOf(el), btn = doc.querySelector('[aria-controls="' + menu.id + '"]');
-                    if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+                    if (!items.length) {
+                        if (e.key === 'Tab' && btn) closeMenu(btn, false);
+                        else if (e.key !== 'Escape') e.preventDefault();
+                    }
+                    else if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
                     else if (e.key === 'ArrowUp') { e.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
                     else if (e.key === 'Home') { e.preventDefault(); items[0].focus(); }
                     else if (e.key === 'End') { e.preventDefault(); items[items.length - 1].focus(); }
@@ -390,7 +485,7 @@
                     var active = d.querySelector('[role="option"][aria-selected="true"]:not([hidden])'), ai = opts.indexOf(active);
                     if (e.key === 'ArrowDown') { e.preventDefault(); setCommandActive(d, opts[Math.min(opts.length - 1, ai + 1)]); }
                     else if (e.key === 'ArrowUp') { e.preventDefault(); setCommandActive(d, opts[Math.max(0, ai - 1)]); }
-                    else if (e.key === 'Enter' && active) { e.preventDefault(); d.close(); active.click(); }
+                    else if (e.key === 'Enter') { e.preventDefault(); if (active) { d.close(); active.click(); } }
                 }
             });
 
@@ -404,11 +499,16 @@
                     e.target.dataset.index = '-1';
                     e.target.setAttribute('aria-label', e.target.dataset.label);
                 }
-                // Leaving an open menu with the mouse or Tab closes it.
+                // Leaving an open menu with the mouse or Tab closes it. Checked a tick later: when the focused item was
+                // removed rather than left, focus recovery keeps the menu open instead.
                 var menu = e.target.closest && e.target.closest('[role="menu"]');
                 if (menu && !menu.contains(e.relatedTarget)) {
-                    var btn = doc.querySelector('[aria-controls="' + menu.id + '"]');
-                    if (btn && e.relatedTarget !== btn) closeMenu(btn, false);
+                    var left = e.target, btn = doc.querySelector('[aria-controls="' + menu.id + '"]');
+                    setTimeout(function() {
+                        if (!left.isConnected || !btn || menu.contains(doc.activeElement) || doc.activeElement === btn) return;
+                        if (menuPress === menu) { left.focus(); return; }
+                        closeMenu(btn, false);
+                    }, 0);
                 }
             });
 
@@ -420,9 +520,29 @@
             };
             if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init);
             else init();
+            // If the focused element is removed (a menu re-rendered, a row deleted), focus would drop to <body> and the
+            // keyboard user loses their place. Put it back somewhere sensible within the same menu or dialog.
+            var lastFocus = null;
+            doc.addEventListener('focusin', function(e) { lastFocus = e.target; });
+            var recoverFocus = function() {
+                if (!lastFocus || lastFocus.isConnected || (doc.activeElement && doc.activeElement !== doc.body)) return;
+                var gone = lastFocus;
+                lastFocus = null;
+                var openMenuBtn = doc.querySelector('[data-lifna-menu-button][aria-expanded="true"]');
+                var dialog = topDialog();
+                if (openMenuBtn) {
+                    var items = menuItems(menuFor(openMenuBtn));
+                    if (items.length) items[0].focus(); else openMenuBtn.focus();
+                } else if (dialog) {
+                    focusInto(dialog);
+                } else if (gone.matches && gone.matches('[role="menuitem"], [role="menuitemradio"]')) {
+                    focusFallback(null);
+                }
+            };
             new MutationObserver(function() {
                 initTooltips();
                 doc.querySelectorAll('[data-toast]:not([data-started])').forEach(startToast);
+                recoverFocus();
             }).observe(doc.documentElement, { childList: true, subtree: true });
         })();
     </script>

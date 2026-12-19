@@ -35,10 +35,13 @@ Then `composer update lifnaio/lifna-ui`, `npm install` and rebuild your CSS. Fut
 | Inputs were 32px everywhere | 40px with 16px text below `sm`, 32px above | Check dense phone layouts |
 | Card and empty-state headings were fixed `h3` | Same default, now with a `level` prop | Set `level` where the page outline needs it |
 | The nav item's accent rail rendered only when active | Always rendered, hidden when inactive | Only matters if your tests look for `bg-accent` |
+| Toasts auto-dismissed after 5 seconds, errors included, and carried `role="status"`/`role="alert"` | Success, warning and info leave after 6 seconds; errors stay until dismissed. Announced through persistent live regions instead of a role on the toast | Pass `autoDismissMs` to override. Tests that look for `role="alert"` on a toast should look for `data-tone="error"` |
+| Disabled `dropdown-item` was `aria-disabled` only | Also a native `disabled` button, and any `aria-disabled` menu item ignores clicks, synthetic events and Enter/Space | Nothing, unless you relied on disabled items still firing your handlers |
+| Hover and pressed states faded filled buttons with opacity | Interaction tokens (`-solid-hover`, `-solid-active`, `ink-hover`…) | Hand-styled filled controls should use them too |
 
 ## 3. New and worth adopting
 
-- **Tokens:** every tone gains `-solid` and `-on`; there is `line-control`, `brand` and `on-brand`. The v0.1 aliases (`primary`, `muted`, `purple-*`) still work.
+- **Tokens:** every tone gains `-solid`, `-solid-hover`, `-solid-active`, `-soft-active` and `-on`; there is `line-control`, `subtle-active`, `ink-hover`, `ink-active`, `brand` and `on-brand`. The v0.1 aliases (`primary`, `muted`, `purple-*`) still work.
 - **Form wiring:** give `input`, `select` and `textarea` an `id` and pass `hint` or `error`. They render the messages and wire `aria-describedby` and `aria-invalid`.
 - **New components:** dialog and drawer, dropdown, tooltip, command palette, checkbox, radio, toggle, link, progress, table, code block, product icon, product switcher, service health, pod map, and the Pilot workspace set (task group and item, message, timeline, approval, side panel, search input).
 - **Layout helpers:** `.lifna-skip-link` for the skip link, `.lifna-stack` for tables that become lists on phones (via `<x-lifna::table>`).
@@ -54,7 +57,9 @@ Dark mode only works where a page uses tokens. Counts of raw Tailwind palette cl
 | Lifna Core | 4,288 | 137 | slate 2,773, purple 884, red 260, amber 155 |
 | Lifna Pilot | 1,583 | 102 | slate 1,036, purple 390 |
 
-Pilot's migration (lifna-pilot PR 162) removes them and adds a test that fails on any raw palette class. Core pins an old commit, imports only `tokens.css` and needs its own migration before dark mode works there. Map them like this:
+Pilot's migration (lifna-pilot PR 162) removes them and adds a test that fails on any raw palette class.
+
+Core pins v0.1 commits (Composer `2286692`, npm `00b81bf`), imports only `tokens.css` and the preset, and uses none of the Blade components or token classes. Bumping it to v0.2.0 changes almost nothing visible on its own: breakpoints are the same at the default text size, and the theme variables are unused. Dark mode and the components arrive only as Core's views move onto the tokens, which is its own migration. Map them like this:
 
 | Raw | Token |
 | --- | --- |
@@ -72,3 +77,10 @@ Pilot's migration (lifna-pilot PR 162) removes them and adds a test that fails o
 1. Rebuild CSS and load a few pages in light and dark.
 2. Run your test suite. Tests that assert v0.1 class names (`fill-slate-300`, `bg-accent` on idle nav items) need updating.
 3. Tab through one page: the skip link, menus and dialogs should all work without a mouse.
+
+## 6. Rollout order for Lifna's own apps
+
+1. **Pin every app to what it runs today, before PR 6 merges.** Pilot tracked `main`, so lifna-pilot PR 163 pins it to `f938abb` (v0.1, the current `main`). Core already pins v0.1 commits.
+2. Merge lifna-ui PR 6, then tag `v0.2.0` on the merge commit.
+3. Pilot: PR 162 switches to Composer `0.2.0` and npm `github:Lifnaio/lifna-ui#v0.2.0`, regenerates both lockfiles and runs the full suite.
+4. Core: a separate PR bumps to the same pins, keeps the page in the light theme (`data-theme="light"` on `<html>`) until its views are migrated, and then moves views onto tokens area by area, with dark mode turned on last.
