@@ -1,0 +1,6 @@
+@props(['label' => 'Sections'])
+{{-- Links between views, so a nav with aria-current, not an ARIA tablist. On narrow screens the row scrolls sideways and keeps the current tab in view. --}}
+<nav data-lifna-tabs {{ $attributes->merge(['class' => '-mx-4 flex items-center gap-5 overflow-x-auto border-b border-line px-4 [scrollbar-width:thin] sm:mx-0 sm:px-0']) }} aria-label="{{ $label }}">
+    {{ $slot }}
+</nav>
+<x-lifna::behaviours />

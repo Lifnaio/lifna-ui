@@ -1,7 +1,154 @@
 @import './tokens.css';
 
 @layer base {
+    /* A legend sits inside its fieldset's top border, so a divider on the fieldset would strike through it. Floating it puts it back in normal flow. */
+    fieldset > legend { float: left; width: 100%; }
+    fieldset > legend + * { clear: both; }
+
     body {
-        background: var(--lifna-canvas);
+        background: rgb(var(--lifna-canvas));
+        color: rgb(var(--lifna-fg));
+        font-family: var(--lifna-font-sans);
+        /* Inter's straight-sided alternates (open digits, single-storey a) give Lifna its own, more technical voice. */
+        font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* @tailwindcss/forms paints fields white with grey borders, which glares in dark mode. Plain fields
+       an app writes without <x-lifna::input> follow the theme instead; utility classes still win. */
+    input:where(:not([type='checkbox'], [type='radio'], [type='submit'], [type='button'], [type='reset'], [type='file'], [type='range'], [type='color'], [type='hidden'])),
+    textarea,
+    select {
+        background-color: rgb(var(--lifna-surface));
+        border-color: rgb(var(--lifna-line-control));
+        color: rgb(var(--lifna-fg));
+    }
+
+    [type='checkbox'],
+    [type='radio'] {
+        background-color: rgb(var(--lifna-surface));
+        border-color: rgb(var(--lifna-line-control));
+        color: rgb(var(--lifna-accent));
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+        color: rgb(var(--lifna-fg-subtle));
+    }
+
+    ::selection {
+        background: rgb(var(--lifna-accent) / 20%);
+    }
+
+    :focus-visible {
+        outline: 2px solid rgb(var(--lifna-accent));
+        outline-offset: 2px;
+        /* Keeps a focused control clear of sticky bars when the page scrolls to it (WCAG 2.4.11). */
+        scroll-margin-block: 5rem;
+    }
+
+    /* Links in running text are underlined so they never rely on colour alone. */
+    :where(p, li, dd, td, figcaption, .lifna-prose) a:where(:not([class])) {
+        color: rgb(var(--lifna-accent-fg));
+        text-decoration: underline;
+        text-decoration-color: rgb(var(--lifna-accent-fg) / 40%);
+        text-underline-offset: 3px;
+    }
+
+    :where(p, li, dd, td, figcaption, .lifna-prose) a:where(:not([class])):hover {
+        text-decoration-color: currentColor;
+    }
+
+    code,
+    kbd,
+    samp,
+    pre,
+    .font-mono {
+        font-family: var(--lifna-font-mono);
+        font-feature-settings: normal;
+        /* Code shows exactly what was typed: no -> turning into an arrow. */
+        font-variant-ligatures: none;
+    }
+}
+
+/* Motion is a nicety, never information: with reduced motion, spinners, pulses and slides stop. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@layer components {
+    /* Visually hidden until focused: the skip link at the top of every app layout. */
+    .lifna-skip-link {
+        position: absolute;
+        left: 0.75rem;
+        top: 0.75rem;
+        z-index: 100;
+        transform: translateY(-200%);
+        border-radius: var(--lifna-radius-control);
+        background: rgb(var(--lifna-fg));
+        color: rgb(var(--lifna-fg-inverse));
+        padding: 0.5rem 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    .lifna-skip-link:focus {
+        transform: none;
+    }
+
+    /* A table that turns into a labelled list on narrow screens. Each cell carries data-label. */
+    @media (max-width: 639px) {
+        .lifna-stack thead {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+        }
+
+        .lifna-stack,
+        .lifna-stack tbody,
+        .lifna-stack tr,
+        .lifna-stack td {
+            display: block;
+            width: 100%;
+            min-width: 0;
+        }
+
+        .lifna-stack tr {
+            padding: 0.75rem 1rem;
+        }
+
+        .lifna-stack td {
+            display: flex;
+            gap: 0.75rem;
+            padding: 0.125rem 0 !important;
+            text-align: left !important;
+        }
+
+        .lifna-stack td[data-label]::before {
+            content: attr(data-label);
+            flex: 0 0 6.5rem;
+            color: rgb(var(--lifna-fg-subtle));
+            font-size: 0.75rem;
+            line-height: 1.25rem;
+        }
+
+        .lifna-stack td[data-primary] {
+            display: block;
+            padding-bottom: 0.375rem !important;
+        }
+
+        .lifna-stack td[data-primary]::before {
+            content: none;
+        }
     }
 }

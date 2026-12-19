@@ -7,15 +7,17 @@ Lifna's design system: design tokens, a Tailwind 3 preset, and Blade components.
 | Tokens (single source of truth) | npm `@lifnaio/ui` | `tokens/tokens.json` |
 | CSS variables (`--lifna-*`) | npm | `css/tokens.css` (generated), `css/lifna-ui.css` |
 | Tailwind preset | npm | `tailwind/preset.cjs` |
-| Blade components (`<x-lifna::…>`) | Composer `lifnaio/lifna-ui` (rendering), npm (Tailwind scanning) | `resources/views/components` |
+| Blade components (`<x-lifna::…>`) | Composer `lifnaio/lifna-ui` (rendering), npm (Tailwind scanning) | `resources/views/components/{layer}` and `resources/views/brand` |
 
 ## Install in a Laravel app
 
 ```bash
 composer config repositories.lifna-ui vcs https://github.com/Lifnaio/lifna-ui
-composer require lifnaio/lifna-ui:^0.1
-npm install --save-dev github:Lifnaio/lifna-ui#v0.1.0
+composer require lifnaio/lifna-ui:0.2.0
+npm install --save-dev github:Lifnaio/lifna-ui#v0.2.0
 ```
+
+Pin an exact tag in both. Don't track `main`: it can hold work between releases. Upgrading from v0.1 or `dev-main`? Read [docs/migration-0.2.md](docs/migration-0.2.md).
 
 `tailwind.config.js`:
 
@@ -43,47 +45,138 @@ export default {
 @tailwind utilities;
 ```
 
-In the layout `<head>`, load Inter and Iconify:
+In the layout `<head>`, put the theme script first so a dark page never flashes white:
 
-```html
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js" defer></script>
+```blade
+<x-lifna::theme-script />
 ```
 
-## Tokens
+The interactive components (menus, dialogs, tooltips, the command palette, toasts, copy buttons, keyboard-readable charts) share one small script, `<x-lifna::behaviours />`. Each of them includes it, and it prints once per page. It and the theme scripts carry Laravel's CSP nonce when you set one with `Vite::useCspNonce()`.
 
-Change `tokens/tokens.json`, then run `npm run build:tokens` to regenerate `css/tokens.css`. The preset reads the JSON directly.
+Publish the product icons for favicons and app manifests with `php artisan vendor:publish --tag=lifna-brand` (writes `public/vendor/lifna-ui/brand/`: SVG and 32px PNG favicons, one-colour SVGs, and 180, 192 and 512px app icons for `apple-touch-icon` and web app manifests).
 
-| Token | Value | Tailwind |
-| --- | --- | --- |
-| Primary | `#6d28d9`, hover `#5b21b6`, soft `#f3e8ff` | `bg-primary`, `bg-primary-hover`, `bg-primary-soft`, and `purple-700` |
-| Canvas | `#f7f8fa` | `bg-canvas` |
-| Surface | `#ffffff` | `bg-surface` |
-| Text / muted | `#172033` / `#596579` | `text-muted` |
-| Neutrals | Tailwind `slate` | `slate-*` (don't use `gray-*`) |
-| Radius | 12px cards, 8px controls | `rounded-card` (`rounded-xl`), `rounded-control` (`rounded-lg`) |
-| Shadow | `0 1px 2px rgb(15 23 42 / 4%)` | `shadow-surface` |
-| Font | Inter | `font-sans` |
+Bundle the fonts instead of loading them from a CDN (`npm i @fontsource-variable/inter @fontsource-variable/jetbrains-mono`, then import both in `app.js`). Icons are Lucide names through Iconify (`<iconify-icon icon="lucide:plus">`).
+
+## Identity
+
+Lifna's look is **ink and signal**: a monochrome product where colour always means something. `docs/identity.md` has the full rules; in short:
+
+- Neutrals carry the interface. Primary actions are ink (`bg-fg text-fg-inverse`), not colour.
+- Lifna violet (`accent`) marks focus, the current place (the nav rail), selection and work in progress. Status colours appear only for status, and always with a word.
+- Each product has a violet tile with a white symbol: layers for Cloud, sparkle for Pilot, lightning for Energy. Beside it, a lowercase `lifna` wordmark and the product name.
+- Inter for people, JetBrains Mono (`font-mono`) only for values someone copies or compares: commits, hosts, regions, durations and metrics.
+- Hairlines separate; shadows are kept for what floats. 6px controls, 10px panels.
+- WCAG 2.2 AA is built in: contrast, keyboard, focus, labels and target sizes are the components' job, not each app's. See [docs/accessibility.md](docs/accessibility.md).
+
+Open the showcase to see it all, in both themes: `npm run build:showcase` (needs `composer install`), then open `showcase/dist/index.html`.
+
+## Tokens and themes
+
+Change `tokens/tokens.json`, then run `npm run build:tokens` to regenerate `css/tokens.css`. Every theme colour is a CSS variable, so the same class works in light and dark. The theme follows `data-theme="light|dark"` on `<html>` (set by `<x-lifna::theme-script>`), falling back to the OS setting. Use `dark:` only for the rare case a token can't cover.
+
+| Tailwind | Use |
+| --- | --- |
+| `bg-canvas`, `bg-surface`, `bg-subtle` | Page, panels, hover and sunken areas |
+| `border-line` (default border), `border-line-strong` | Hairlines that separate (decorative, no contrast minimum) |
+| `border-line-control` | Borders that identify a control (fields, checkboxes, toggle tracks): 3:1 on canvas and surface |
+| `text-fg`, `text-fg-muted`, `text-fg-subtle`, `text-fg-inverse` | Primary, secondary and placeholder/meta text (all 4.5:1); text on ink |
+| `accent`, `success`, `warning`, `danger`, `info` | Each has `DEFAULT` (dots, rings, chart marks: 3:1), `-fg` (text: 4.5:1), `-soft` (tint), `-line` (border), `-solid` (filled button) and `-on` (text on `-solid`: 4.5:1) |
+| `bg-brand`, `text-brand-on` | The product icon tile and its symbol |
+| `hover:bg-{tone}-solid-hover`, `active:bg-{tone}-solid-active`, `active:bg-{tone}-soft-active`, `hover:bg-ink-hover`, `active:bg-ink-active`, `active:bg-subtle-active` | Interaction states. Solid tokens, never opacity, so text on them keeps 4.5:1 in every state |
+| `rounded-control` 6px, `rounded-card` 10px | Controls; panels |
+| `shadow-surface`, `shadow-overlay` | Panels; menus, toasts, dialogs |
+| `font-mono` | Values people copy or compare: hashes, hosts, durations, metrics |
+
+The v0.1 names still work: `primary` is the accent, `muted` is `fg-muted`, `purple-*` is unchanged.
 
 ## Components
 
+Files are grouped by layer under `resources/views/components/`, but every tag stays flat (`<x-lifna::button>`, never `<x-lifna::primitives.button>`), so moving a file between layers never breaks an app.
+
+| Layer | What | Examples |
+| --- | --- | --- |
+| `foundations` | Page-level plumbing (tokens and fonts live in `css/` and `tokens/`) | `theme-script`, `behaviours` |
+| `primitives` | One control or mark | `button`, `input`, `badge`, `checkbox`, `link`, `product-icon` |
+| `components` | Self-contained widgets built from primitives | `dialog`, `dropdown`, `table`, `chart`, `toast`, `command-palette`, `logo`, `product-switcher` |
+| `patterns` | Recurring compositions that take generic data | `resource-tree`, `health-summary`, `task-item`, `timeline`, `message`, `approval-panel`, `settings-section` |
+| `layouts` | Shells and navigation | `nav-item`, `page-header`, `side-panel` |
+
+None of them know about any product. Lifna's own logo, product icons and switcher are a separate, opt-in namespace:
+
+| Brand component | Key props |
+| --- | --- |
+| `<x-lifna-brand::logo>` | `product` cloud, pilot, energy (or none) · `layout`, `size`, `icon`, `wordmark` |
+| `<x-lifna-brand::product-icon>` | `product`, `size`, `standalone` |
+| `<x-lifna-brand::product-switcher>` | `current`, `products` `[['product', 'href', 'description']]` |
+
+An app that wants bare tag names (`<x-button>`) registers every layer itself: `foreach (\Lifnaio\LifnaUi\LifnaUiServiceProvider::componentPaths() as $path) Blade::anonymousComponentPath($path);`
+
+Every component renders semantic HTML, works with the keyboard and has a visible focus ring. The showcase shows each in both themes with its Blade usage.
+
+**Actions and navigation**
+
 | Component | Key props |
 | --- | --- |
-| `<x-lifna::button>` | `variant` primary, secondary, ghost, danger, warning · `size` sm, md, lg · `icon`, `iconRight`, `href`, `loading`, `type` |
-| `<x-lifna::badge>` | `tone` neutral, success, warning, danger, info, purple · `icon`, `pulse` |
-| `<x-lifna::card>` | `title`, `subtitle`, `padding`, `tone` default, accent, warning, danger, success · `actions` slot |
-| `<x-lifna::status-dot>` | `tone` neutral, success, warning, danger, running, info, purple · `size`, `pulse` |
-| `<x-lifna::page-header>` | `title`, `subtitle`, `icon`, `breadcrumbs` (with optional dropdown `items`) · `meta`, `actions` slots |
-| `<x-lifna::empty-state>` | `icon`, `title`, `description` · `action` slot |
-| `<x-lifna::alert>` | `tone` warning, danger, success, info, neutral · `title`, `icon` · `actions` slot |
-| `<x-lifna::toast>` | `tone` success, error, warning, info · `icon`, `autoDismissMs`, `dismissible` |
-| `<x-lifna::confirm-modal>` | `id`, `action`, `method`, `title`, `message`, `confirmLabel`, `confirmTone` · `extra`, `form` slots. Open with `openConfirmModal(id)` |
-| `<x-lifna::chart>` | `type` line, bar (stacked) · `series` `[['label', 'values', 'tone']]` with tones purple, blue, emerald, sky, amber, red, slate, dark · `labels`, `title`, `value`, `stats` `[['label', 'value']]`, `totals`, `max`, `format` closure, `height`, `description`, `wide` (spans a panel's full width). Plain SVG, no chart library |
-| `<x-lifna::chart-panel>` | Joins charts into one bordered card with dividers · `title`, `subtitle`, `icon`, `columns` 1, 2, 3 · `actions`, `footer` slots. |
-| `<x-lifna::usage-meter>` | `label`, `used`, `quota`, `unit`, `decimals`, `segments` |
-| `<x-lifna::label>`, `<x-lifna::input>`, `<x-lifna::field-error>` | `for` · `invalid` · `messages` |
+| `<x-lifna::button>` | `variant` primary (ink), secondary, ghost, accent, danger, warning · `size` sm, md, lg · `icon`, `iconRight`, `href`, `type` · `label` (required for icon-only; becomes the accessible name) · `pressed` (toggle button) · `loading`, `loadingLabel` |
+| `<x-lifna::link>` | Underlined, so it doesn't rely on colour · `href`, `external` (new tab, and says so), `subtle` (ink) |
+| `<x-lifna::dropdown>`, `-item`, `-separator` | Menu button (WAI-ARIA pattern: arrows, Home/End, type-ahead, Escape returns focus) · `id`, `label` or `ariaLabel`, `icon`, `align`, `variant` · item `href`, `icon`, `danger`, `disabled`, `checked`, `meta` |
+| `<x-lifna::command-palette>` | ⌘K/Ctrl K combobox · `items` `[['label', 'href', 'group', 'icon', 'hint', 'shortcut']]`, `placeholder`, `label`, `resultLabel`/`resultsLabel` (`:count`), `moveHint`, `openHint`, `shortcut` (false if the app owns ⌘K). Open with `data-lifna-open="lifna-command"` |
+| `<x-lifna::page-header>` | `title`, `subtitle`, `icon`, `breadcrumbs` (an `<ol>`; the last crumb can be a dropdown with `items`) · `meta`, `actions` slots |
+| `<x-lifna::tabs>`, `<x-lifna::tab>` | Section tabs; scroll sideways on phones and keep the active one in view · `href`, `active`, `icon`, `count`, `countLabel` |
+| `<x-lifna::nav-section>`, `<x-lifna::nav-item>` | Sidebar navigation; the active item gets the accent rail · `title` · `href`, `icon`, `active`, `count`, `countLabel`, `shortcut` |
+| `<x-lifna::logo>` | Any brand · `wordmark`, `product`, `label`, `icon` or `symbol` (or a `mark` slot), `layout` horizontal, stacked, `size` sm, md, lg |
+| `<x-lifna::product-icon>` | Brand tile with a white symbol · `label`, `icon` (Iconify) or `symbol` (SVG on a 24 grid), `size` xs–xl or pixels, `standalone`, `key` |
+| `<x-lifna::product-switcher>` | `items` `[['name', 'href', 'icon' or 'symbol', 'description', 'current']]`, `wordmark`, `switchLabel` · `trigger` slot |
+| `<x-lifna::kbd>` | Keyboard shortcut |
 
-Icons are Lucide names through Iconify: `icon="lucide:plus"`.
+**Forms**
+
+| Component | Key props |
+| --- | --- |
+| `<x-lifna::label>` | `for`, `optional`, `required` |
+| `<x-lifna::input>`, `<x-lifna::select>`, `<x-lifna::textarea>` | `hint` and `error` render the messages and wire `aria-describedby`/`aria-invalid` from the field's `id` · `invalid` · textarea `mono`. 40px tall with 16px text on phones (no iOS zoom), 32px from `sm` |
+| `<x-lifna::checkbox>`, `<x-lifna::radio>`, `<x-lifna::toggle>` | Real inputs with labels · `label`, `description`. Toggle is `role="switch"` |
+| `<x-lifna::field-error>` | `messages`, `id` |
+| `<x-lifna::search-input>` | `label`, `shortcut` |
+| `<x-lifna::settings-section>`, `<x-lifna::settings-row>` | Description left, controls right, Save in the `footer` slot saves just that group · `title`, `description`, `danger` · `label`, `description`, `for`, `stacked` |
+
+**Data and infrastructure**
+
+| Component | Key props |
+| --- | --- |
+| `<x-lifna::table>` | `caption` (required), `visibleCaption`, `stack` (rows become labelled blocks below 640px; give cells `data-label`, and the main cell `data-primary`) |
+| `<x-lifna::stats>` | One strip of headline figures · `items` `[['label', 'value', 'delta', 'trend' up/down, 'good', 'hint']]` |
+| `<x-lifna::chart>` | `type` line, bar (stacked) · `series` `[['label', 'values', 'tone']]`, tones ink, accent, grey, faint, info, success, warning, danger · `labels`, `title`, `level`, `value`, `stats`, `totals`, `max`, `format`, `height`, `description`, `wide`. Arrow keys read it point by point; a hidden table carries the data; lines after the first are dashed |
+| `<x-lifna::chart-panel>` | Joins charts into one bordered panel · `title`, `subtitle`, `icon`, `columns` · `actions`, `footer` slots |
+| `<x-lifna::health-summary>` | Compact health list, attention first · `items` `[['name', 'icon', 'status', 'state', 'detail', 'note', 'href']]`, `title`, `attention` (statuses that count), `healthyLabel`, `attentionLabel` (`:count`), `reviewLabel`, `level` |
+| `<x-lifna::resource-tree>` | Any three-level inventory (groups → items → children, plus resources the children share), with status and usage bars · `groups` (see the component's header), `level`, `warnAt`, `dangerAt`. Every list label comes from the data |
+| `<x-lifna::usage-meter>` | `role="meter"` with "Near limit"/"At limit" in words · `label`, `used`, `quota`, `unit`, `decimals`, `segments` |
+| `<x-lifna::progress>` | `label`, `value` (none = indeterminate), `max`, `showValue`, `tone` |
+| `<x-lifna::code-block>` | `filename`, `language`, `id`, `copy`, `maxHeight` |
+
+**Feedback and overlays**
+
+| Component | Key props |
+| --- | --- |
+| `<x-lifna::badge>`, `<x-lifna::status-dot>` | `tone`, `icon`, `pulse` (motion-safe) · `label` |
+| `<x-lifna::alert>` | `tone`, `title`, `icon`, `live` (announce it) · `actions` slot. Says its tone in words for screen readers |
+| `<x-lifna::toast>`, `<x-lifna::toast-region>` | `tone`, `icon`, `autoDismissMs` (pauses on hover and focus), `dismissible` · region `label` |
+| `<x-lifna::dialog>` | Native modal `<dialog>`: focus moves in, Tab wraps, Escape closes, focus returns · `id`, `title`, `description`, `size`, `drawer` · `footer` slot. Open with `data-lifna-open="id"` or `lifnaOpenDialog(id)` |
+| `<x-lifna::confirm-modal>` | `alertdialog` that starts on Cancel · `id`, `action`, `method`, `title`, `message`, `confirmLabel`, `confirmTone` · `extra`, `form` slots. Open with `openConfirmModal(id)` |
+| `<x-lifna::tooltip>` | Wrap one focusable element · `text`, `side`. Shows on hover and focus, Escape hides it |
+| `<x-lifna::empty-state>`, `<x-lifna::skeleton>` | `icon`, `title`, `description`, `level` · `action` slot · skeleton `label` |
+| `<x-lifna::card>` | `title`, `subtitle`, `level`, `padding`, `tone` · `actions` slot. Only for real objects |
+
+**Work and conversation**
+
+| Component | Key props |
+| --- | --- |
+| `<x-lifna::task-group>`, `<x-lifna::task-item>` | Collapsible group · `title`, `count`, `open` · item `href`, `title`, `status`, `state`, `states` (add or rename states: `['key' => ['label', 'tone']]`), `meta`, `time`, `active`, `unread` |
+| `<x-lifna::message>` | `author`, `role` person, assistant, system, `time`, `initials`, `icon` · `avatar` slot for any image or brand mark |
+| `<x-lifna::timeline>`, `<x-lifna::timeline-item>` | Ordered steps · `label` · `title`, `status` done, current, pending, failed, warning, skipped, `label` (spoken status), `time`, `last` |
+| `<x-lifna::approval-panel>` | Shows a decision the app supplies; owns no approval logic · `title`, `status` pending, approved, changes, stale or your own via `states`, `by`, `subject`, `subjectLabel`, `description`, `level` · `actions` slot |
+| `<x-lifna::side-panel>` | Contextual panel · `title`, `id` |
+| `<x-lifna::theme-script>`, `<x-lifna::theme-toggle>` | Light, dark or system theme, remembered per browser, no flash, follows the OS live in system mode |
 
 ## Changing the design
 
@@ -93,5 +186,9 @@ A change to a shared component or token is made here first, released as a tag, a
 
 ```bash
 composer install && composer test   # Blade component tests (Pest + Testbench)
-npm install && npm test             # token and preset tests
+npm install && npm test             # tokens: every contrast pairing, token roles, no raw palette classes
+npm run build:showcase              # showcase/dist/index.html, one self-contained file
+npm run test:browser                # axe-core, keyboard, focus, layout and visual regression on the showcase
 ```
+
+Browser tests use Playwright's Chromium (`npx playwright install chromium` once). Visual baselines live in `tests/browser/__screenshots__`; after an intended visual change, review the diff and run `npx playwright test visual --update-snapshots`.

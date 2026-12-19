@@ -3,3 +3,6 @@
 composer.lock
 .phpunit.result.cache
 .phpunit.cache
+/showcase/dist
+/test-results
+/playwright-report

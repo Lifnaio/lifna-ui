@@ -1,0 +1,61 @@
+<?php
+
+use Illuminate\Support\Facades\Blade;
+use Lifnaio\LifnaUi\Id;
+
+test('health summary only says healthy when every item is explicitly healthy', function (): void {
+    $verdict = function (array $items, ?string $summary = null): string {
+        $html = Blade::render('<x-lifna::health-summary :items="$items" :summary="$summary" />', ['items' => $items, 'summary' => $summary]);
+        preg_match('/data-health-verdict="([a-z]+)"/', $html, $m);
+
+        return $m[1];
+    };
+
+    expect($verdict([]))->toBe('unknown')
+        ->and($verdict([['name' => 'Site', 'status' => 'success']]))->toBe('healthy')
+        ->and($verdict([['name' => 'Site', 'status' => 'success'], ['name' => 'Queue', 'status' => 'pending']]))->toBe('pending')
+        ->and($verdict([['name' => 'Site']]))->toBe('pending')
+        ->and($verdict([['name' => 'Site', 'status' => 'success'], ['name' => 'Mail', 'status' => 'warning']]))->toBe('attention')
+        ->and($verdict([['name' => 'Site', 'status' => 'success']], 'unknown'))->toBe('unknown');
+    expect(Blade::render('<x-lifna::health-summary :items="[]" />'))->not->toContain('Everything is working')->toContain('Status unknown');
+    expect(Blade::render('<x-lifna::health-summary :items="[[\'name\' => \'Site\']]" />'))->toContain('Unknown');
+});
+
+test('status shown with a dot always comes with a word', function (): void {
+    $item = Blade::render('<x-lifna::dropdown-item status="warning">Redis</x-lifna::dropdown-item>');
+    $tree = Blade::render('<x-lifna::resource-tree :groups="$g" />', ['g' => [[
+        'name' => 'Group', 'items' => [[
+            'name' => 'Item',
+            'children' => [['name' => 'Staging', 'status' => 'danger']],
+            'resources' => [['name' => 'Redis', 'status' => 'warning'], ['name' => 'MySQL', 'status' => 'success']],
+        ]],
+    ]]]);
+
+    expect($item)->toContain('Warning');
+    expect($tree)->toMatch('/aria-hidden="true">Danger</')->toMatch('/<\/iconify-icon>Warning<\/span>/')
+        ->toContain('lucide:circle-check')->toContain('lucide:triangle-alert')->toContain('lucide:circle-x');
+});
+
+test('generated ids are unique, even for identical components', function (): void {
+    $html = Blade::render(str_repeat('<x-lifna::tooltip text="Copy"><button type="button">Copy</button></x-lifna::tooltip><x-lifna::health-summary title="Health" :items="[]" /><x-lifna::code-block>x</x-lifna::code-block>', 3)
+        . '<x-lifna::product-switcher :items="[[\'name\' => \'A\', \'href\' => \'/a\']]" /><x-lifna::product-switcher :items="[[\'name\' => \'A\', \'href\' => \'/a\']]" />');
+    preg_match_all('/\sid="([^"]+)"/', $html, $m);
+
+    expect($m[1])->not->toBeEmpty()->and(array_unique($m[1]))->toHaveCount(count($m[1]));
+    expect(Id::make('x'))->not->toBe(Id::make('x'));
+});
+
+test('a combobox value with no matching option still shows, selects and posts the same thing', function (): void {
+    $html = Blade::render('<x-lifna::combobox id="r" label="Region" name="region" value="old" :options="[[\'value\' => \'fsn1\', \'label\' => \'Falkenstein\']]" />');
+
+    expect($html)->toContain('value="old" placeholder')
+        ->toMatch('/data-value="old" data-label="old" aria-selected="true"\s+data-initial/')
+        ->toContain('<input type="hidden" name="region" value="old">');
+});
+
+test('command palette items without href are buttons that dispatch an action', function (): void {
+    $html = Blade::render('<x-lifna::command-palette empty-label="Nothing found" :items="[[\'label\' => \'Dark theme\', \'action\' => \'theme-dark\'], [\'label\' => \'Pin\', \'action\' => \'pin\', \'keepOpen\' => true], [\'label\' => \'Home\', \'href\' => \'/\']]" />');
+
+    expect($html)->toContain('data-command-action="theme-dark"')->toMatch('/data-command-action="pin"[^>]*data-keep-open/')
+        ->toContain('href="/"')->toContain('Nothing found')->not->toContain('project, task or setting');
+});
