@@ -286,3 +286,17 @@ test('filled buttons use interaction tokens for hover and press, never opacity',
         expect($html)->toContain("hover:bg-{$token}-hover")->toContain("active:bg-{$token}-active")->not->toMatch('/(hover|active):bg-[a-z-]+\/\d+/');
     }
 });
+
+test('tooltip links its trigger in the markup, keeping any description the trigger already has', function (): void {
+    expect(Blade::render('<x-lifna::tooltip text="Copies it" id="t1"><button type="button">Copy</button></x-lifna::tooltip>'))
+        ->toContain('<button aria-describedby="t1" type="button">');
+    expect(Blade::render('<x-lifna::tooltip text="Copies it" id="t2"><button type="button" aria-describedby="hint">Copy</button></x-lifna::tooltip>'))
+        ->toContain('aria-describedby="hint t2"');
+});
+
+test('a secondary button keeps its border colour, which a transparent base border once overrode', function (): void {
+    $secondary = Blade::render('<x-lifna::button variant="secondary">Save</x-lifna::button>');
+
+    expect($secondary)->toContain('border-line-strong')->not->toContain('border-transparent');
+    expect(Blade::render('<x-lifna::button>Deploy</x-lifna::button>'))->toContain('border-transparent');
+});
