@@ -98,8 +98,8 @@
         ['label' => 'Foundations', 'href' => '#foundations', 'group' => 'Design system', 'icon' => 'lucide:swatch-book'],
         ['label' => 'Brand', 'href' => '#brand', 'group' => 'Design system', 'icon' => 'lucide:palette'],
         ['label' => 'Accessibility', 'href' => '#accessibility', 'group' => 'Design system', 'icon' => 'lucide:accessibility'],
-        ['label' => 'Deploy production', 'href' => '#overview', 'group' => 'Actions', 'icon' => 'lucide:rocket', 'hint' => 'acme-storefront'],
-        ['label' => 'Open a shell', 'href' => '#overview', 'group' => 'Actions', 'icon' => 'lucide:terminal', 'hint' => 'production'],
+        ['label' => 'Deploy production', 'href' => '#overview-more', 'group' => 'Actions', 'icon' => 'lucide:rocket', 'hint' => 'acme-storefront'],
+        ['label' => 'Open a shell', 'href' => '#overview-more', 'group' => 'Actions', 'icon' => 'lucide:terminal', 'hint' => 'production'],
     ]" />
 
     <x-lifna::toast-region id="toasts" />
