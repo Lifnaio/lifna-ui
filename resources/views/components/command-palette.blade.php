@@ -1,12 +1,17 @@
 @props([
     'id' => 'lifna-command',
-    // [['label' => 'Deploy production', 'href' => '/…', 'group' => 'Actions', 'icon' => 'lucide:rocket', 'hint' => 'acme-storefront', 'shortcut' => 'D'], …]
+    // [['label' => 'Invite a teammate', 'href' => '/…', 'group' => 'Actions', 'icon' => 'lucide:user-plus', 'hint' => 'Settings', 'shortcut' => 'I'], …]
     'items' => [],
     'placeholder' => 'Search or jump to…',
+    'label' => 'Command palette',
+    'resultLabel' => ':count result', // :count is replaced; the plural form is used for anything but 1
+    'resultsLabel' => ':count results',
+    'moveHint' => 'to move',
+    'openHint' => 'to open',
 ])
 @php $groups = collect($items)->groupBy(fn ($i) => $i['group'] ?? 'Results'); @endphp
 {{-- ⌘K or Ctrl+K toggles it anywhere; arrows move, Enter opens, Escape closes. --}}
-<dialog id="{{ $id }}" data-lifna-command aria-label="Command palette"
+<dialog id="{{ $id }}" data-lifna-command aria-label="{{ $label }}"
     class="mx-auto mb-auto mt-[12vh] max-h-[70dvh] w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-card border border-line bg-surface p-0 text-fg shadow-overlay backdrop:bg-black/40 open:flex open:flex-col dark:backdrop:bg-black/60">
     <div class="flex items-center gap-2 border-b border-line px-3">
         <iconify-icon icon="lucide:search" class="text-base text-fg-subtle" aria-hidden="true"></iconify-icon>
@@ -37,8 +42,8 @@
         <p data-command-empty hidden class="px-3 py-8 text-center text-sm text-fg-muted">No matches. Try a project, task or setting name.</p>
     </div>
     <div class="flex items-center justify-between gap-3 border-t border-line bg-subtle/60 px-3 py-2 text-xs text-fg-muted">
-        <span class="flex items-center gap-1.5"><x-lifna::kbd>↑</x-lifna::kbd><x-lifna::kbd>↓</x-lifna::kbd> to move <x-lifna::kbd>↵</x-lifna::kbd> to open</span>
-        <span data-command-count role="status">{{ count($items) }} results</span>
+        <span class="flex items-center gap-1.5"><x-lifna::kbd>↑</x-lifna::kbd><x-lifna::kbd>↓</x-lifna::kbd> {{ $moveHint }} <x-lifna::kbd>↵</x-lifna::kbd> {{ $openHint }}</span>
+        <span data-command-count role="status" data-one="{{ $resultLabel }}" data-many="{{ $resultsLabel }}">{{ str_replace(':count', count($items), count($items) === 1 ? $resultLabel : $resultsLabel) }}</span>
     </div>
 </dialog>
 <x-lifna::behaviours />

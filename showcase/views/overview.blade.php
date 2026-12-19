@@ -135,17 +135,17 @@
         </div>
         <x-lifna::button variant="ghost" size="sm" iconRight="lucide:arrow-right" href="#servers">Servers</x-lifna::button>
     </div>
-    <x-lifna::pod-map :level="3" :servers="[[
-        'name' => 'pod-fsn1-2', 'region' => 'fsn1 · Falkenstein', 'pool' => 'Dedicated', 'specs' => 'CCX23 · 4 vCPU · 16 GB', 'status' => 'success', 'state' => 'Healthy', 'href' => '#servers',
-        'usage' => [['label' => 'CPU', 'value' => 38], ['label' => 'Memory', 'value' => 61], ['label' => 'Disk', 'value' => 44]],
-        'sites' => [[
-            'name' => 'acme-storefront-eu-replatform', 'domain' => 'shop.acme-storefront.eu',
-            'environments' => [
-                ['name' => 'Production', 'branch' => 'main', 'status' => 'success', 'state' => 'Live', 'workers' => 2],
-                ['name' => 'Staging', 'branch' => 'develop', 'status' => 'success', 'state' => 'Live', 'workers' => 1],
-                ['name' => 'Preview #48', 'branch' => 'feature/search-facets', 'status' => 'running', 'state' => 'Building'],
+    <x-lifna::resource-tree :level="3" :groups="[[
+        'name' => 'pod-fsn1-2', 'icon' => 'lucide:server', 'mono' => true, 'tag' => 'Dedicated', 'meta' => ['fsn1 · Falkenstein', ['CCX23 · 4 vCPU · 16 GB', 'mono' => true]], 'itemsLabel' => 'Sites on pod-fsn1-2', 'status' => 'success', 'state' => 'Healthy', 'href' => '#servers',
+        'metrics' => [['label' => 'CPU', 'value' => 38], ['label' => 'Memory', 'value' => 61], ['label' => 'Disk', 'value' => 44]],
+        'items' => [[
+            'name' => 'acme-storefront-eu-replatform', 'detail' => 'shop.acme-storefront.eu',
+            'childrenLabel' => 'Environments', 'children' => [
+                ['name' => 'Production', 'meta' => ['main', '2 workers'], 'status' => 'success', 'state' => 'Live'],
+                ['name' => 'Staging', 'meta' => ['develop', '1 worker'], 'status' => 'success', 'state' => 'Live'],
+                ['name' => 'Preview #48', 'meta' => ['feature/search-facets'], 'status' => 'running', 'state' => 'Building'],
             ],
-            'services' => [
+            'resourcesLabel' => 'Shared by these environments', 'resources' => [
                 ['name' => 'MySQL 8.4', 'icon' => 'lucide:database', 'meta' => '4.2 GB', 'status' => 'success'],
                 ['name' => 'Redis 7', 'icon' => 'lucide:layers', 'meta' => '210 MB', 'status' => 'warning', 'state' => 'Near memory limit'],
             ],

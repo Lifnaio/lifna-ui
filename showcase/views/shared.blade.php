@@ -12,7 +12,7 @@
 
     <p class="mb-4 max-w-2xl text-sm text-fg-muted">On shared hosting Lifna looks after the servers, so this page talks about the website and the services it uses, not the machines behind them.</p>
 
-    <x-lifna::service-health class="mb-6" :items="[
+    <x-lifna::health-summary title="Service health" class="mb-6" :items="[
         ['name' => 'Website', 'icon' => 'lucide:globe', 'status' => 'success', 'state' => 'Up', 'detail' => '99.99% · 212 ms p95'],
         ['name' => 'SSL certificate', 'icon' => 'lucide:lock', 'status' => 'success', 'state' => 'Valid', 'detail' => 'Renews 14 Feb 2027'],
         ['name' => 'Database', 'icon' => 'lucide:database', 'status' => 'success', 'state' => 'Healthy', 'detail' => '640 MB of 1 GB'],

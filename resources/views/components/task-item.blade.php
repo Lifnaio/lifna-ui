@@ -1,16 +1,29 @@
 @props([
     'href' => '#',
     'title',
-    'status' => 'neutral', // neutral | running | success | warning | danger | pending | review
-    'state' => null, // spoken and shown status, e.g. "Needs review"
-    'meta' => null, // e.g. "PIL-482 · acme-storefront"
+    'status' => 'neutral', // a key of $states
+    'state' => null, // spoken and shown status for this item only, e.g. "Needs review"
+    // Merged over the defaults below, so an app can add or rename states: ['blocked' => ['label' => 'Blocked', 'tone' => 'danger']]
+    // Tones: neutral | running | success | warning | danger | info | pending
+    'states' => [],
+    'meta' => null, // a copyable reference, e.g. "OPS-482"
     'time' => null, // e.g. "4m"
     'active' => false,
     'unread' => false,
 ])
 @php
-    $dot = ['neutral' => 'bg-fg-subtle', 'running' => 'bg-accent', 'success' => 'bg-success', 'warning' => 'bg-warning', 'danger' => 'bg-danger', 'review' => 'bg-info', 'pending' => 'border-[1.5px] border-fg-subtle bg-transparent'];
-    $labels = ['neutral' => 'Idle', 'running' => 'Working', 'success' => 'Done', 'warning' => 'Needs attention', 'danger' => 'Failed', 'review' => 'Needs review', 'pending' => 'Queued'];
+    $tones = ['neutral' => 'bg-fg-subtle', 'running' => 'bg-accent', 'success' => 'bg-success', 'warning' => 'bg-warning', 'danger' => 'bg-danger', 'info' => 'bg-info', 'pending' => 'border-[1.5px] border-fg-subtle bg-transparent'];
+    $all = array_replace_recursive([
+        'neutral' => ['label' => 'Idle', 'tone' => 'neutral'],
+        'running' => ['label' => 'Working', 'tone' => 'running'],
+        'success' => ['label' => 'Done', 'tone' => 'success'],
+        'warning' => ['label' => 'Needs attention', 'tone' => 'warning'],
+        'danger' => ['label' => 'Failed', 'tone' => 'danger'],
+        'review' => ['label' => 'Needs review', 'tone' => 'info'],
+        'pending' => ['label' => 'Queued', 'tone' => 'pending'],
+    ], $states);
+    $current = $all[$status] ?? ['label' => ucfirst($status), 'tone' => 'neutral'];
+    $dotClass = $tones[$current['tone'] ?? 'neutral'] ?? $tones['neutral'];
 @endphp
 {{-- Status is a dot plus a word, and running work shows no motion here: a sidebar of busy tasks should stay calm. --}}
 <a href="{{ $href }}" @if ($active) aria-current="page" @endif
@@ -22,7 +35,7 @@
     @if ($active)
         <span class="absolute bottom-2 left-0 top-2 w-[2px] rounded-r-full bg-accent forced-colors:bg-[Highlight]" aria-hidden="true"></span>
     @endif
-    <span class="mt-[7px] h-2 w-2 flex-shrink-0 rounded-full {{ $dot[$status] ?? $dot['neutral'] }} forced-colors:bg-[CanvasText]" aria-hidden="true"></span>
+    <span class="mt-[7px] h-2 w-2 flex-shrink-0 rounded-full {{ $dotClass }} forced-colors:bg-[CanvasText]" aria-hidden="true"></span>
     <span class="min-w-0 flex-1">
         <span class="flex items-baseline gap-2">
             <span class="line-clamp-2 min-w-0 flex-1 break-words text-sm {{ $active || $unread ? 'font-medium text-fg' : 'text-fg' }}">{{ $title }}</span>
@@ -31,7 +44,7 @@
             @endif
         </span>
         <span class="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-fg-muted">
-            <span>{{ $state ?? ($labels[$status] ?? '') }}</span>
+            <span>{{ $state ?? ($current['label'] ?? '') }}</span>
             @if ($meta)
                 <span class="min-w-0 truncate font-mono">{{ $meta }}</span>
             @endif

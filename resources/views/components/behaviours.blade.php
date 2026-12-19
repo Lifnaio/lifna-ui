@@ -181,7 +181,7 @@
                 if (empty) empty.hidden = visible.length > 0;
                 setCommandActive(d, visible[0]);
                 var count = d.querySelector('[data-command-count]');
-                if (count) count.textContent = visible.length + (visible.length === 1 ? ' result' : ' results');
+                if (count) count.textContent = (count.dataset[visible.length === 1 ? 'one' : 'many'] || ':count results').replace(':count', visible.length);
             };
 
             /* ── Toasts: one timer per toast, paused while hovered or focused and while the tab is hidden. ── */

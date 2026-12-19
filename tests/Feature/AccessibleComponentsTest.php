@@ -185,28 +185,42 @@ test('chart has a keyboard-readable plot, a data table alternative and dashes la
         ->toContain('stroke-dasharray');
 });
 
-test('service health lists each service with its state in words', function (): void {
-    $html = Blade::render('<x-lifna::service-health :items="[[\'name\' => \'Website\', \'status\' => \'success\', \'state\' => \'Up\', \'detail\' => \'182 ms\'], [\'name\' => \'Cron\', \'status\' => \'warning\', \'state\' => \'Late\', \'note\' => \'Last ran 3 hours ago\']]" />');
+test('health summary lists each item with its state in words, and its wording is configurable', function (): void {
+    $items = [['name' => 'Website', 'status' => 'success', 'state' => 'Up', 'detail' => '182 ms'], ['name' => 'Cron', 'status' => 'warning', 'state' => 'Late', 'note' => 'Last ran 3 hours ago', 'href' => '/cron']];
+    $html = Blade::render('<x-lifna::health-summary :items="$items" />', ['items' => $items]);
+    $custom = Blade::render('<x-lifna::health-summary title="Status" attention-label=":count to check" review-label="Open" :items="$items" />', ['items' => $items]);
+    $ok = Blade::render('<x-lifna::health-summary healthy-label="All good" :items="$items" />', ['items' => [$items[0]]]);
 
-    expect($html)->toContain('<ul')->toContain('Website')->toContain('Up')->toContain('Late')->toContain('Last ran 3 hours ago');
+    expect($html)->toContain('<ul')->toContain('Website')->toContain('Up')->toContain('Late')->toContain('Last ran 3 hours ago')->toContain('1 needs attention');
+    expect($custom)->toContain('1 to check')->toMatch('/>Open<span class="sr-only">: Cron/');
+    expect($ok)->toContain('All good');
 });
 
-test('pod map shows the server, its sites, environments and shared services', function (): void {
-    $servers = [[
-        'name' => 'pod-fsn1-2', 'region' => 'fsn1', 'pool' => 'Dedicated', 'status' => 'success', 'state' => 'Healthy',
-        'usage' => [['label' => 'CPU', 'value' => 38]],
-        'sites' => [[
-            'name' => 'acme-storefront', 'domain' => 'acme.shop',
-            'environments' => [['name' => 'Production', 'branch' => 'main', 'status' => 'success', 'state' => 'Live', 'workers' => 2]],
-            'services' => [['name' => 'MySQL 8.4', 'icon' => 'lucide:database', 'meta' => '4.2 GB', 'status' => 'success']],
+test('resource tree renders any three-level inventory with the labels it is given', function (): void {
+    $groups = [[
+        'name' => 'eu-central-1', 'icon' => 'lucide:server', 'tag' => 'Dedicated', 'status' => 'success', 'state' => 'Healthy',
+        'meta' => ['Frankfurt', ['4 vCPU', 'mono' => true]], 'metrics' => [['label' => 'CPU', 'value' => 38], ['label' => 'Disk', 'value' => 91]],
+        'itemsLabel' => 'Projects in eu-central-1',
+        'items' => [[
+            'name' => 'storefront', 'detail' => 'shop.example.com',
+            'childrenLabel' => 'Stages', 'children' => [['name' => 'Production', 'status' => 'success', 'state' => 'Live', 'meta' => ['main', '2 replicas']]],
+            'resourcesLabel' => 'Shared by these stages', 'resources' => [['name' => 'Database', 'icon' => 'lucide:database', 'meta' => '4.2 GB', 'status' => 'success', 'state' => 'Up']],
         ]],
     ]];
-    $html = Blade::render('<x-lifna::pod-map :servers="$servers" />', ['servers' => $servers]);
+    $html = Blade::render('<x-lifna::resource-tree :groups="$groups" :danger-at="95" />', ['groups' => $groups]);
 
     expect($html)
-        ->toContain('pod-fsn1-2')->toContain('Healthy')->toContain('acme-storefront')
-        ->toContain('Production')->toContain('Live')->toContain('MySQL 8.4')->toContain('Shared by these environments')
-        ->toContain('38%');
+        ->toContain('eu-central-1')->toContain('Healthy')->toContain('aria-label="Projects in eu-central-1"')->toContain('storefront')
+        ->toContain('aria-label="Stages"')->toContain('2 replicas')->toContain('Shared by these stages')->toContain('aria-label="Up"')
+        ->toContain('38%')->toContain('<span class="font-mono">4 vCPU</span>')
+        ->not->toContain('bg-danger" style="width: 91%');
+});
+
+test('resource tree knows nothing about any product', function (): void {
+    $source = file_get_contents(__DIR__ . '/../../resources/views/components/resource-tree.blade.php');
+    $code = preg_replace('/\/\*.*?\*\/|\{\{--.*?--\}\}/s', '', $source);
+
+    expect($code)->not->toMatch('/\b(site|environment|branch|worker|pod|server)s?\b/i');
 });
 
 test('task item marks the current task and says its state', function (): void {
@@ -226,17 +240,40 @@ test('timeline is an ordered list and marks the current step', function (): void
     expect($html)->toContain('<ol')->toContain('aria-label="Plan"')->toContain('aria-current="step"')->toMatch('/sr-only">\s*Done/');
 });
 
-test('approval names the revision it binds to and says when it has gone stale', function (): void {
-    $pending = Blade::render('<x-lifna::approval revision="a3f9e21" />');
-    $stale = Blade::render('<x-lifna::approval revision="e0d2c19" status="stale" :level="2" />');
+test('task states can be renamed and added by the app', function (): void {
+    $html = Blade::render('<x-lifna::task-item title="Ship" status="blocked" :states="[\'blocked\' => [\'label\' => \'Blocked\', \'tone\' => \'danger\']]" />');
+    $renamed = Blade::render('<x-lifna::task-item title="Ship" status="running" :states="[\'running\' => [\'label\' => \'In progress\']]" />');
 
-    expect($pending)->toContain('a3f9e21')->toContain('Waiting for your approval')->toContain('<h3');
-    expect($stale)->toContain('Approval no longer applies')->toContain('New commits arrived')->toContain('<h2');
+    expect($html)->toContain('Blocked')->toContain('bg-danger');
+    expect($renamed)->toContain('In progress')->toContain('bg-accent');
 });
 
-test('message from the agent uses the Pilot icon, a person gets initials', function (): void {
-    expect(Blade::render('<x-lifna::message author="Lifna Pilot" role="agent">Hi</x-lifna::message>'))->toContain('data-product-icon="pilot"');
+test('approval panel shows the decision it is given and owns no approval wording about commits', function (): void {
+    $pending = Blade::render('<x-lifna::approval-panel title="Publish the release" subject="v2.4.0" />');
+    $stale = Blade::render('<x-lifna::approval-panel title="Publish" subject="e0d2c19" subject-label="For revision" description="It changed after approval." status="stale" :level="2" />');
+    $custom = Blade::render('<x-lifna::approval-panel title="Budget" status="escalated" :states="[\'escalated\' => [\'label\' => \'Escalated\', \'tone\' => \'danger\', \'icon\' => \'lucide:arrow-up\']]" />');
+
+    expect($pending)->toContain('v2.4.0')->toContain('Waiting for approval')->toContain('<h3')->not->toContain('commit');
+    expect($stale)->toContain('Approval no longer applies')->toContain('For revision')->toContain('It changed after approval.')->toContain('<h2');
+    expect($custom)->toContain('Escalated')->toContain('border-danger-line')->toContain('lucide:arrow-up');
+});
+
+test('message takes any avatar or icon, and a person gets initials', function (): void {
+    expect(Blade::render('<x-lifna::message author="Build bot" icon="lucide:bot">Hi</x-lifna::message>'))->toContain('lucide:bot');
+    $custom = Blade::render(<<<'BLADE'
+        <x-lifna::message author="Bot">
+            <x-slot:avatar><img src="/a.png" alt=""></x-slot:avatar>
+            Hi
+        </x-lifna::message>
+        BLADE);
+    expect($custom)->toContain('/a.png')->not->toContain('data-product-icon');
     expect(Blade::render('<x-lifna::message author="Ada Okafor">Hi</x-lifna::message>'))->toContain('AO');
+});
+
+test('command palette wording is configurable', function (): void {
+    $html = Blade::render('<x-lifna::command-palette label="Go to" result-label=":count match" results-label=":count matches" :items="[[\'label\' => \'Home\', \'href\' => \'/\']]" />');
+
+    expect($html)->toContain('aria-label="Go to"')->toContain('1 match')->toContain('data-many=":count matches"');
 });
 
 test('search input is labelled and is a search field', function (): void {
