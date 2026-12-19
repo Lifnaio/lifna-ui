@@ -9,6 +9,14 @@
             if (window.lifnaBehaviours) return;
             window.lifnaBehaviours = true;
             var doc = document;
+            // Everything below acts only on markup this package rendered (data-lifna-* hooks), so an app's own
+            // dialogs, menus and shortcuts, or a third-party widget's, are left alone.
+            var MENU = '[role="menu"][data-lifna-menu]';
+            var ITEM = '[role="menuitem"], [role="menuitemradio"]';
+            var ourItem = function(el) {
+                var item = el && el.closest && el.closest(ITEM);
+                return item && item.closest(MENU) ? item : null;
+            };
             var focusable = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
             /* ── Live announcements: one polite region, so background updates never pile up as noise. ── */
@@ -52,9 +60,10 @@
             // Dialogs stack: a confirmation can open from a drawer, the palette from anywhere. The last one opened is on top.
             var openers = new WeakMap();
             var stack = [];
+            var isOurDialog = function(d) { return d instanceof HTMLDialogElement && (d.hasAttribute('data-lifna-dialog') || openers.has(d)); };
             var topDialog = function() {
                 stack = stack.filter(function(d) { return d.isConnected && d.open; });
-                return stack[stack.length - 1] || null;
+                return stack[stack.length - 1] || doc.querySelector('dialog[open][data-lifna-dialog]:modal');
             };
             var focusInto = function(d) {
                 var first = d.querySelector('[autofocus]') || d.querySelector('[data-lifna-initial-focus]') || d.querySelector(focusable);
@@ -70,10 +79,11 @@
                 stack.push(d);
                 focusInto(d);
             };
-            window.openConfirmModal = window.lifnaOpenDialog;
+            // v0.1 name, kept for apps that call it; never replaces a function the app defined itself.
+            if (typeof window.openConfirmModal !== 'function') window.openConfirmModal = window.lifnaOpenDialog;
             doc.addEventListener('close', function(e) {
                 var d = e.target;
-                if (!(d instanceof HTMLDialogElement)) return;
+                if (!isOurDialog(d)) return;
                 stack = stack.filter(function(x) { return x !== d; });
                 var opener = openers.get(d);
                 var under = topDialog();
@@ -359,7 +369,7 @@
                 var closer = el.closest('[data-lifna-close], [data-confirm-cancel]');
                 if (closer) { var cd = closer.closest('dialog'); if (cd) { cd.close(); return; } }
 
-                if (el instanceof HTMLDialogElement && el.open) {
+                if (isOurDialog(el) && el.open) {
                     // A click on the backdrop lands on the dialog element itself.
                     var r = el.getBoundingClientRect();
                     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) el.close();
@@ -368,11 +378,11 @@
 
                 var mb = el.closest('[data-lifna-menu-button]');
                 if (mb) { mb.getAttribute('aria-expanded') === 'true' ? closeMenu(mb, false) : openMenu(mb, false); return; }
-                if (el.closest('[role="menuitem"], [role="menuitemradio"]')) {
-                    var openMenuEl = el.closest('[role="menu"]');
+                if (ourItem(el)) {
+                    var openMenuEl = el.closest(MENU);
                     var owner = openMenuEl && doc.querySelector('[aria-controls="' + openMenuEl.id + '"]');
                     if (owner) setTimeout(function() { closeMenu(owner, true); }, 0);
-                } else if (!el.closest('[role="menu"]')) {
+                } else if (!el.closest(MENU)) {
                     closeAllMenus(null);
                 }
 
@@ -396,7 +406,7 @@
             // This runs in the capture phase on the document, before any handler on the item itself.
             ['click', 'auxclick', 'pointerup', 'mouseup'].forEach(function(type) {
                 doc.addEventListener(type, function(e) {
-                    var item = e.target.closest && e.target.closest('[role="menuitem"], [role="menuitemradio"]');
+                    var item = ourItem(e.target);
                     if (item && isDisabled(item)) { e.preventDefault(); e.stopImmediatePropagation(); }
                 }, true);
             });
@@ -404,8 +414,8 @@
             // Disabled buttons get no mousedown to cancel, so note the press and let the focusout check below undo it.
             var menuPress = null;
             doc.addEventListener('pointerdown', function(e) {
-                var menu = e.target.closest && e.target.closest('[role="menu"]');
-                var item = menu && e.target.closest('[role="menuitem"], [role="menuitemradio"]');
+                var menu = e.target.closest && e.target.closest(MENU);
+                var item = menu && e.target.closest(ITEM);
                 menuPress = menu && (!item || isDisabled(item)) ? menu : null;
                 if (menuPress) e.preventDefault();
             }, true);
@@ -416,11 +426,13 @@
 
             doc.addEventListener('keydown', function(e) {
                 var el = e.target;
-                var item = el.closest && el.closest('[role="menuitem"], [role="menuitemradio"]');
+                var item = ourItem(el);
                 if (item && isDisabled(item) && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+                // An app or widget that handled the key first keeps it.
+                if (e.defaultPrevented) return;
 
                 if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-                    var palette = doc.querySelector('dialog[data-lifna-command]');
+                    var palette = doc.querySelector('dialog[data-lifna-command][data-lifna-shortcut]');
                     if (palette) { e.preventDefault(); closeAllDrawers(false); palette.open ? palette.close() : window.lifnaOpenDialog(palette.id); return; }
                 }
 
@@ -431,12 +443,12 @@
                     var openBtn = doc.querySelector('[data-lifna-menu-button][aria-expanded="true"]');
                     if (openBtn) { e.preventDefault(); closeMenu(openBtn, true); return; }
                     hideTip();
-                    if (openDrawers.length && !doc.querySelector('dialog[open]:modal')) { e.preventDefault(); window.lifnaCloseDrawer(openDrawers[openDrawers.length - 1], true); return; }
+                    if (openDrawers.length && !topDialog()) { e.preventDefault(); window.lifnaCloseDrawer(openDrawers[openDrawers.length - 1], true); return; }
                 }
 
                 // Native modal dialogs let Tab leave for the browser toolbar; wrap instead, as the APG dialog pattern expects.
                 if (e.key === 'Tab') {
-                    var modal = topDialog() || doc.querySelector('dialog[open]:modal') || openDrawers[openDrawers.length - 1];
+                    var modal = topDialog() || openDrawers[openDrawers.length - 1];
                     if (modal) {
                         var stops = Array.prototype.filter.call(modal.querySelectorAll(focusable), function(n) { return n.getAttribute('tabindex') !== '-1' && (n.offsetParent !== null || n === doc.activeElement); });
                         if (stops.length) {
@@ -453,7 +465,7 @@
                     return;
                 }
 
-                var menu = el.closest && el.closest('[role="menu"]');
+                var menu = el.closest && el.closest(MENU);
                 if (menu) {
                     var items = menuItems(menu), i = items.indexOf(el), btn = doc.querySelector('[aria-controls="' + menu.id + '"]');
                     if (!items.length) {
@@ -501,7 +513,7 @@
                 }
                 // Leaving an open menu with the mouse or Tab closes it. Checked a tick later: when the focused item was
                 // removed rather than left, focus recovery keeps the menu open instead.
-                var menu = e.target.closest && e.target.closest('[role="menu"]');
+                var menu = e.target.closest && e.target.closest(MENU);
                 if (menu && !menu.contains(e.relatedTarget)) {
                     var left = e.target, btn = doc.querySelector('[aria-controls="' + menu.id + '"]');
                     setTimeout(function() {
@@ -538,7 +550,7 @@
                     if (items.length) items[0].focus(); else openMenuBtn.focus();
                 } else if (dialog) {
                     focusInto(dialog);
-                } else if (gone.matches && gone.matches('[role="menuitem"], [role="menuitemradio"]')) {
+                } else if (gone.matches && gone.matches(ITEM) && gone.hasAttribute('data-lifna-item')) {
                     focusFallback(null);
                 }
             };

@@ -130,7 +130,7 @@ test('workspace switcher is a menu button listing the app\'s workspaces with the
         ->toContain(', switch team')
         ->toContain('>AS<')
         ->toContain('>ND<')
-        ->toMatch('/href="\/t\/acme" role="menuitemradio" tabindex="-1"\s+aria-checked="true"/')
+        ->toMatch('/href="\/t\/acme" role="menuitemradio"[^>]*aria-checked="true"/')
         ->toContain('role="separator"')
         ->toContain('Create a team');
 });

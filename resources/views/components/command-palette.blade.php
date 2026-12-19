@@ -4,14 +4,15 @@
     'items' => [],
     'placeholder' => 'Search or jump to…',
     'label' => 'Command palette',
+    'shortcut' => true, // ⌘K / Ctrl+K opens it; false when the app owns that shortcut
     'resultLabel' => ':count result', // :count is replaced; the plural form is used for anything but 1
     'resultsLabel' => ':count results',
     'moveHint' => 'to move',
     'openHint' => 'to open',
 ])
 @php $groups = collect($items)->groupBy(fn ($i) => $i['group'] ?? 'Results'); @endphp
-{{-- ⌘K or Ctrl+K toggles it anywhere; arrows move, Enter opens, Escape closes. --}}
-<dialog id="{{ $id }}" data-lifna-command aria-label="{{ $label }}"
+{{-- ⌘K or Ctrl+K toggles it anywhere unless shortcut is false or the app handled the key first; arrows move, Enter opens, Escape closes. --}}
+<dialog id="{{ $id }}" data-lifna-dialog data-lifna-command @if ($shortcut) data-lifna-shortcut @endif aria-label="{{ $label }}"
     class="mx-auto mb-auto mt-[12vh] max-h-[70dvh] w-[calc(100%-2rem)] max-w-xl overflow-hidden rounded-card border border-line bg-surface p-0 text-fg shadow-overlay backdrop:bg-black/40 open:flex open:flex-col dark:backdrop:bg-black/60">
     <div class="flex items-center gap-2 border-b border-line px-3">
         <iconify-icon icon="lucide:search" class="text-base text-fg-subtle" aria-hidden="true"></iconify-icon>

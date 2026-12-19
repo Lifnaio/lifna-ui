@@ -12,7 +12,7 @@
         : "m-auto w-[calc(100%-2rem)] {$width} max-h-[calc(100dvh-2rem)] rounded-card border";
 @endphp
 {{-- Native <dialog> opened with showModal(): focus stays inside, Escape closes, the page behind is inert, and focus returns to the opener. --}}
-<dialog id="{{ $id }}" aria-labelledby="{{ $id }}-title" @if ($description) aria-describedby="{{ $id }}-description" @endif
+<dialog id="{{ $id }}" data-lifna-dialog aria-labelledby="{{ $id }}-title" @if ($description) aria-describedby="{{ $id }}-description" @endif
     {{ $attributes->merge(['class' => "{$frame} border-line bg-surface p-0 text-fg shadow-overlay backdrop:bg-black/40 open:flex open:flex-col dark:backdrop:bg-black/60"]) }}>
     <div class="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
         <div class="min-w-0">

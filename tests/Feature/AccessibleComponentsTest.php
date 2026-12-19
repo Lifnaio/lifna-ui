@@ -337,3 +337,17 @@ test('a secondary button keeps its border colour, which a transparent base borde
     expect($secondary)->toContain('border-line-strong')->not->toContain('border-transparent');
     expect(Blade::render('<x-lifna::button>Deploy</x-lifna::button>'))->toContain('border-transparent');
 });
+
+test('interactive components carry the data-lifna hooks the shared script is scoped to', function (): void {
+    $menu = Blade::render(<<<'BLADE'
+        <x-lifna::dropdown id="m" label="Actions">
+            <x-lifna::dropdown-item>Edit</x-lifna::dropdown-item>
+        </x-lifna::dropdown>
+        BLADE);
+
+    expect($menu)->toMatch('/role="menu" data-lifna-menu/')->toMatch('/role="menuitem" data-lifna-item/');
+    expect(Blade::render('<x-lifna::dialog id="d" title="T">x</x-lifna::dialog>'))->toMatch('/<dialog id="d" data-lifna-dialog/');
+    expect(Blade::render('<x-lifna::confirm-modal id="c" title="T" message="M" action="/x" />'))->toMatch('/<dialog id="c" data-lifna-dialog/');
+    expect(Blade::render('<x-lifna::command-palette />'))->toContain('data-lifna-shortcut');
+    expect(Blade::render('<x-lifna::command-palette :shortcut="false" />'))->not->toMatch('/<dialog[^>]*data-lifna-shortcut/');
+});

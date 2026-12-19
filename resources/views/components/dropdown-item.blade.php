@@ -12,9 +12,9 @@
         ($disabled ? 'cursor-not-allowed text-fg-subtle' : ($danger ? 'text-danger-fg hover:bg-danger-soft focus:bg-danger-soft' : 'text-fg hover:bg-subtle'));
 @endphp
 @if ($href && !$disabled)
-    <a href="{{ $href }}" role="{{ $role }}" tabindex="-1" @if ($checked !== null) aria-checked="{{ $checked ? 'true' : 'false' }}" @endif {{ $attributes->merge(['class' => $cls]) }}>
+    <a href="{{ $href }}" role="{{ $role }}" data-lifna-item tabindex="-1" @if ($checked !== null) aria-checked="{{ $checked ? 'true' : 'false' }}" @endif {{ $attributes->merge(['class' => $cls]) }}>
 @else
-    <button type="button" role="{{ $role }}" tabindex="-1" @if ($disabled) disabled aria-disabled="true" @endif @if ($checked !== null) aria-checked="{{ $checked ? 'true' : 'false' }}" @endif
+    <button type="button" role="{{ $role }}" data-lifna-item tabindex="-1" @if ($disabled) disabled aria-disabled="true" @endif @if ($checked !== null) aria-checked="{{ $checked ? 'true' : 'false' }}" @endif
         {{ $attributes->merge(['class' => $cls]) }}>
 @endif
     @if ($icon)

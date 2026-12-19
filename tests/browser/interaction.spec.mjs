@@ -213,3 +213,50 @@ test.describe('toasts', () => {
         await expect(page.locator('[data-lifna-live="polite"]')).toContainText('Backup started');
     });
 });
+
+// The shared script must only act on markup this package rendered. These stand in for an app's own widgets.
+test.describe('the shared script leaves other code alone', () => {
+    test.beforeEach(async ({ page }) => {
+        await open(page, 'components');
+        await page.evaluate(() => {
+            document.querySelector('main').insertAdjacentHTML('beforeend', `
+                <button type="button" id="app-open">Open app dialog</button>
+                <dialog id="app-dialog"><button type="button" id="app-inside">Inside</button></dialog>
+                <div role="menu" id="app-menu"><button role="menuitem" aria-disabled="true" id="app-item">App item</button></div>
+                <input id="app-search" aria-label="App search">`);
+            window.appEvents = [];
+            document.getElementById('app-open').addEventListener('click', () => document.getElementById('app-dialog').showModal());
+            document.getElementById('app-item').addEventListener('click', () => window.appEvents.push('item'));
+            document.getElementById('app-search').addEventListener('keydown', e => {
+                if (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); window.appEvents.push('shortcut'); }
+            });
+        });
+    });
+
+    test("an app's own dialog is not closed from its backdrop or refocused on close", async ({ page }) => {
+        await page.locator('#app-open').click();
+        await page.mouse.click(5, 5);
+        await expect(page.locator('#app-dialog')).toHaveAttribute('open', '');
+        await page.evaluate(() => document.getElementById('app-dialog').close());
+        await expect(page.locator('#main')).not.toBeFocused();
+        await expect(page.locator('#app-open')).toBeFocused();
+    });
+
+    test("an app's own menu item still gets its click, even when it marks itself disabled", async ({ page }) => {
+        await page.locator('#app-item').click({ force: true });
+        expect(await page.evaluate(() => window.appEvents)).toEqual(['item']);
+    });
+
+    test('a shortcut the app handled first does not open the palette', async ({ page }) => {
+        await page.locator('#app-search').focus();
+        await page.keyboard.press('Control+k');
+        expect(await page.evaluate(() => window.appEvents)).toEqual(['shortcut']);
+        await expect(page.locator('dialog[data-lifna-command]')).not.toHaveAttribute('open', '');
+    });
+});
+
+test('a function the app already called openConfirmModal is not replaced', async ({ page }) => {
+    await page.addInitScript(() => { window.openConfirmModal = function appOwn() { return 'app'; }; });
+    await open(page, 'components');
+    expect(await page.evaluate(() => window.openConfirmModal.name)).toBe('appOwn');
+});
