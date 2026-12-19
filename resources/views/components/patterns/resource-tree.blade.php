@@ -124,8 +124,9 @@
                                                 <span class="min-w-0 flex-1">
                                                     <span class="flex items-baseline justify-between gap-2">
                                                         <span class="line-clamp-2 min-w-0 text-sm text-fg [overflow-wrap:anywhere]">{{ $child['name'] }}<span class="sr-only">, {{ $child['state'] ?? ucfirst($cs) }}</span></span>
-                                                        @if (!empty($child['state']))
-                                                            <span class="flex-shrink-0 text-xs {{ $text[$cs] ?? 'text-fg-muted' }}" aria-hidden="true">{{ $child['state'] }}</span>
+                                                        {{-- Anything but healthy always shows its word, so the dot's colour is never the only signal. --}}
+                                                        @if (!empty($child['state']) || !in_array($cs, ['success', 'neutral'], true))
+                                                            <span class="flex-shrink-0 text-xs {{ $text[$cs] ?? 'text-fg-muted' }}" aria-hidden="true">{{ $child['state'] ?? ucfirst($cs) }}</span>
                                                         @endif
                                                     </span>
                                                     @if (!empty($child['meta']))
@@ -153,7 +154,12 @@
                                             <iconify-icon icon="{{ $res['icon'] ?? 'lucide:box' }}" class="flex-shrink-0 text-fg-muted" aria-hidden="true"></iconify-icon>
                                             <span class="min-w-0 flex-1 truncate text-fg">{{ $res['name'] }}</span>
                                             @if (!empty($res['meta']))<span class="font-mono text-xs text-fg-muted">{{ $res['meta'] }}</span>@endif
-                                            <span class="h-2 w-2 flex-shrink-0 rounded-full {{ $dot[$rs] ?? $dot['neutral'] }} forced-colors:bg-[CanvasText]" role="img" aria-label="{{ $res['state'] ?? ucfirst($rs) }}"></span>
+                                            @if (in_array($rs, ['success', 'neutral'], true))
+                                                <span class="h-2 w-2 flex-shrink-0 rounded-full {{ $dot[$rs] ?? $dot['neutral'] }} forced-colors:bg-[CanvasText]" role="img" aria-label="{{ $res['state'] ?? ucfirst($rs) }}"></span>
+                                            @else
+                                                {{-- Anything that isn't fine says so in words. --}}
+                                                <span class="flex flex-shrink-0 items-center gap-1.5 text-xs {{ $text[$rs] ?? 'text-fg-muted' }}"><span class="h-2 w-2 rounded-full {{ $dot[$rs] ?? $dot['neutral'] }} forced-colors:bg-[CanvasText]" aria-hidden="true"></span>{{ $res['state'] ?? ucfirst($rs) }}</span>
+                                            @endif
                                         </li>
                                     @endforeach
                                 </ul>

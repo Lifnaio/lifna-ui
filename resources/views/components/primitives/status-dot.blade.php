@@ -5,7 +5,7 @@
     'label' => null, // spoken status; defaults to the tone
 ])
 @php
-    // Pending is a hollow ring so status never relies on colour alone.
+    // Pending is a hollow ring. Always put the status in visible words beside the dot too: colour alone isn't enough (WCAG 1.4.1).
     $tones = [
         'neutral' => 'bg-fg-subtle',
         'success' => 'bg-success',
