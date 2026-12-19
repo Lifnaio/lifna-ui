@@ -4,6 +4,7 @@
     'size' => 'md',
     'icon' => true, // show the product tile
     'wordmark' => true,
+    'tone' => 'brand', // brand | mono | outline: one-colour versions for print, embossing and photos
 ])
 @use('Lifnaio\LifnaUi\Brand')
 @php
@@ -18,4 +19,5 @@
     :key="$key"
     :layout="$layout"
     :size="$size"
+    :tone="$tone"
     {{ $attributes }} />

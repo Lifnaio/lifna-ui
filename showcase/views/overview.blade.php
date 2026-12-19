@@ -141,9 +141,9 @@
         'items' => [[
             'name' => 'acme-storefront-eu-replatform', 'detail' => 'shop.acme-storefront.eu',
             'childrenLabel' => 'Environments', 'children' => [
-                ['name' => 'Production', 'meta' => ['main', '2 workers'], 'status' => 'success', 'state' => 'Live'],
-                ['name' => 'Staging', 'meta' => ['develop', '1 worker'], 'status' => 'success', 'state' => 'Live'],
-                ['name' => 'Preview #48', 'meta' => ['feature/search-facets'], 'status' => 'running', 'state' => 'Building'],
+                ['name' => 'Production', 'meta' => ['main', '2 workers'], 'status' => 'success', 'state' => 'Live', 'href' => '#project-settings'],
+                ['name' => 'Staging', 'meta' => ['develop', '1 worker'], 'status' => 'success', 'state' => 'Live', 'href' => '#project-settings'],
+                ['name' => 'Preview #48', 'meta' => ['feature/search-facets'], 'status' => 'running', 'state' => 'Building', 'href' => '#project-settings'],
             ],
             'resourcesLabel' => 'Shared by these environments', 'resources' => [
                 ['name' => 'MySQL 8.4', 'icon' => 'lucide:database', 'meta' => '4.2 GB', 'status' => 'success'],

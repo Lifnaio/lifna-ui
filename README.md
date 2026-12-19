@@ -53,7 +53,7 @@ In the layout `<head>`, put the theme script first so a dark page never flashes 
 
 The interactive components (menus, dialogs, tooltips, the command palette, toasts, copy buttons, keyboard-readable charts) share one small script, `<x-lifna::behaviours />`. Each of them includes it, and it prints once per page. It and the theme scripts carry Laravel's CSP nonce when you set one with `Vite::useCspNonce()`.
 
-Publish the product icons for favicons and app manifests with `php artisan vendor:publish --tag=lifna-brand` (writes `public/vendor/lifna-ui/brand/{cloud,pilot,energy}.svg`).
+Publish the product icons for favicons and app manifests with `php artisan vendor:publish --tag=lifna-brand` (writes `public/vendor/lifna-ui/brand/`: SVG and 32px PNG favicons, one-colour SVGs, and 180, 192 and 512px app icons for `apple-touch-icon` and web app manifests).
 
 Bundle the fonts instead of loading them from a CDN (`npm i @fontsource-variable/inter @fontsource-variable/jetbrains-mono`, then import both in `app.js`). Icons are Lucide names through Iconify (`<iconify-icon icon="lucide:plus">`).
 

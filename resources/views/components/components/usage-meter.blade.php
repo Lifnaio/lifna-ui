@@ -20,8 +20,9 @@
 <div {{ $attributes }}>
     {{-- The visible figures are the accessible text; the bar is a meter for assistive tech too. --}}
     <div class="flex flex-wrap items-center justify-between gap-x-3 text-xs text-fg-muted">
-        <span class="flex items-center gap-1.5 font-medium text-fg">{{ $label }}@if ($state)<span class="font-normal {{ $hard ? 'text-danger-fg' : 'text-warning-fg' }}">· {{ $state }}</span>@endif</span>
-        <span class="font-mono tabular-nums {{ $hard ? 'text-danger-fg font-medium' : ($warn ? 'text-warning-fg font-medium' : 'text-fg-muted') }}">
+        {{-- Inline text, so a long label wraps as a sentence and the state stays together after it. --}}
+        <span class="min-w-0 font-medium text-fg">{{ $label }}@if ($state) <span class="whitespace-nowrap font-normal {{ $hard ? 'text-danger-fg' : 'text-warning-fg' }}">· {{ $state }}</span>@endif</span>
+        <span class="whitespace-nowrap font-mono tabular-nums {{ $hard ? 'text-danger-fg font-medium' : ($warn ? 'text-warning-fg font-medium' : 'text-fg-muted') }}">
             {{ number_format($used, $decimals) }} / {{ number_format($quota) }} {{ $unit }} · {{ number_format(min($pct, 9.99) * 100, 0) }}%
         </span>
     </div>

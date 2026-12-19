@@ -228,8 +228,8 @@ CACHE_DRIVER=redis</x-lifna::textarea></div>
         <x-lifna::table caption="Domains">
             <thead><tr class="border-b border-line text-left text-xs text-fg-muted"><th scope="col" class="px-4 py-2 font-medium">Domain</th><th scope="col" class="px-4 py-2 font-medium">Certificate</th><th scope="col" class="px-4 py-2 text-right font-medium">Expires</th></tr></thead>
             <tbody class="divide-y divide-line">
-                <tr><td class="break-all px-4 py-2.5 font-mono text-xs text-fg" data-primary>shop.acme-storefront.eu</td><td class="px-4 py-2.5" data-label="Certificate"><x-lifna::badge tone="success">Valid</x-lifna::badge></td><td class="px-4 py-2.5 text-right font-mono text-xs tabular-nums text-fg-muted" data-label="Expires">14 Feb 2027</td></tr>
-                <tr><td class="break-all px-4 py-2.5 font-mono text-xs text-fg" data-primary>www.acme-storefront-europe-replatform-preview.example.com</td><td class="px-4 py-2.5" data-label="Certificate"><x-lifna::badge tone="warning">DNS pending</x-lifna::badge></td><td class="px-4 py-2.5 text-right font-mono text-xs tabular-nums text-fg-muted" data-label="Expires">—</td></tr>
+                <tr><td class="break-all px-4 py-2.5 font-mono text-xs text-fg" data-primary>shop.acme-storefront.eu</td><td class="px-4 py-2.5" data-label="Certificate"><x-lifna::badge tone="success">Valid</x-lifna::badge></td><td class="whitespace-nowrap px-4 py-2.5 text-right font-mono text-xs tabular-nums text-fg-muted" data-label="Expires">14 Feb 2027</td></tr>
+                <tr><td class="break-all px-4 py-2.5 font-mono text-xs text-fg" data-primary>www.acme-storefront-europe-replatform-preview.example.com</td><td class="px-4 py-2.5" data-label="Certificate"><x-lifna::badge tone="warning">DNS pending</x-lifna::badge></td><td class="whitespace-nowrap px-4 py-2.5 text-right font-mono text-xs tabular-nums text-fg-muted" data-label="Expires">—</td></tr>
             </tbody>
         </x-lifna::table>
         <x-slot:code>@verbatim<x-lifna::table caption="Domains">

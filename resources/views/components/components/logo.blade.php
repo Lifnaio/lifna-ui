@@ -7,6 +7,7 @@
     'key' => null, // passed to the tile's data-product-icon
     'layout' => 'horizontal', // horizontal | stacked
     'size' => 'md', // sm | md | lg
+    'tone' => 'brand', // brand | mono | outline, passed to the tile
     'standalone' => false,
 ])
 @php
@@ -21,7 +22,7 @@
     @isset($mark)
         {{ $mark }}
     @elseif ($hasMark)
-        <x-lifna::product-icon :icon="$icon" :symbol="$symbol" :key="$key" :standalone="$standalone" :size="$stacked ? $iconPx * 1.5 : $iconPx" aria-hidden="true" />
+        <x-lifna::product-icon :icon="$icon" :symbol="$symbol" :key="$key" :tone="$tone" :standalone="$standalone" :size="$stacked ? $iconPx * 1.5 : $iconPx" aria-hidden="true" />
     @endisset
     @if ($hasText)
         {{-- The wordmark is set tight and confident; the product name stays neutral, never brand-coloured. --}}
