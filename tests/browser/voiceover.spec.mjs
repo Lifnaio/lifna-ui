@@ -27,11 +27,13 @@ test('a menu button says it opens a menu, and items are announced as menu items'
     await load(page, voiceOver, 'components');
     await page.getByRole('button', { name: 'Actions', exact: true }).focus();
     await voiceOver.press('ArrowDown');
+    await page.waitForTimeout(1500);
     await voiceOver.press('ArrowDown');
+    await page.waitForTimeout(1500);
     await voiceOver.press('Escape');
     const said = await spoken(voiceOver, 'menu');
-    expect(said).toContain('open a shell');
-    expect(said).toMatch(/menu/);
+    expect(said).toMatch(/actions.*menu pop.?up button/);
+    expect(said).toMatch(/back up now.*menu item/);
 });
 
 test('a dialog announces its name and the field that takes focus', async ({ page, voiceOver }) => {
@@ -63,9 +65,11 @@ test('a chart reads its points with the arrow keys', async ({ page, voiceOver })
 
 test('the command palette announces its search field and result count', async ({ page, voiceOver }) => {
     await load(page, voiceOver, 'overview');
-    await page.keyboard.press('Meta+k');
+    await voiceOver.press('Command+k');
+    await page.waitForTimeout(1500);
     await voiceOver.type('found');
     await page.waitForTimeout(2000);
     const said = await spoken(voiceOver, 'command palette');
     expect(said).toMatch(/search or jump/);
+    expect(said).toMatch(/\d+ results?/);
 });

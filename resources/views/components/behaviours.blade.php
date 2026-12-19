@@ -390,6 +390,9 @@
             });
 
             var init = function() {
+                // Create both live regions up front: VoiceOver ignores a region that appears and fills at the same time.
+                region(false);
+                region(true);
                 initTooltips();
                 initTabs();
                 doc.querySelectorAll('[data-toast]').forEach(startToast);
