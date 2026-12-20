@@ -27,6 +27,13 @@ const shots = [
     ['overview-phone', 'overview', 390, 844],
 ];
 
+const examples = [
+    ['composer', 'patterns', 'ex-composer'],
+    ['composer-states', 'patterns', 'ex-composer-states'],
+    ['activity-summary', 'patterns', 'ex-activity-summary'],
+    ['steps', 'components', 'ex-steps'],
+];
+
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 for (const theme of ['light', 'dark']) {
@@ -41,6 +48,18 @@ for (const theme of ['light', 'dark']) {
         await page.addStyleTag({ content: 'aside[aria-label="Layout preview"] { display: none !important; }' });
         await page.screenshot({ path: `${out}/${name}-${theme}.png` });
         console.log(`${name}-${theme}.png`);
+    }
+    // One example on its own, at desktop and phone width: [file name, showcase view, example id]
+    for (const [name, view, id] of examples) {
+        for (const [size, width, height] of [['', 1440, 900], ['-phone', 390, 844]]) {
+            await page.setViewportSize({ width, height });
+            await page.goto(`${showcase}#${view}`);
+            await page.waitForFunction(() => window.lifnaBehaviours === true);
+            await page.evaluate(() => document.fonts.ready);
+            await page.addStyleTag({ content: '.sticky, [class*=":sticky"] { position: static !important; }' });
+            await page.locator(`#${id}`).screenshot({ path: `${out}/${name}${size}-${theme}.png` });
+            console.log(`${name}${size}-${theme}.png`);
+        }
     }
     await context.close();
 }

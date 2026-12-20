@@ -128,7 +128,7 @@ Components are grouped in layers, but every tag is flat (`<x-lifna::button>`):
 
 | Layer | Reach for it when | Examples |
 | --- | --- | --- |
-| Primitives | You need one control or mark | `button`, `input`, `badge`, `checkbox`, `link` |
+| Primitives | You need one control or mark | `button`, `input`, `badge`, `checkbox`, `link`, `steps` |
 | Components | You need a self-contained widget | `dialog`, `dropdown`, `table`, `chart`, `toast`, `command-palette` |
 | Patterns | A recurring composition fits your data | `health-summary`, `resource-tree`, `task-item`, `timeline`, `approval-panel`, `settings-section`, `composer`, `activity-summary` |
 | Layouts | You are building the shell or navigation | `app-shell`, `app-sidebar`, `top-nav`, `page-header`, `split-view` |
@@ -154,6 +154,13 @@ Some choices that come up often:
 | A box to write a message in | `composer`, with attachments and choices in its `tools` slot | A textarea with a separate Send button |
 | Finished activity in a conversation | `activity-summary`, folded to one line | A card for every step |
 | A short fixed sequence (a lifecycle, a setup) | `steps` | A row of badges |
+
+The three conversation components have their own page, with every property, slot and state: [conversation.md](conversation.md).
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="screenshots/composer-states-dark.png">
+  <img alt="A composer in four states: with an error, busy with Send switched off, busy with a Stop button, and disabled" src="screenshots/composer-states-light.png">
+</picture>
 
 ### Cards stay neutral
 

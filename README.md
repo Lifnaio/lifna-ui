@@ -20,11 +20,11 @@ New here? **[The UI guide](docs/guide.md)** shows the screens, the layouts and h
 
 ```bash
 composer config repositories.lifna-ui vcs https://github.com/Lifnaio/lifna-ui
-composer require lifnaio/lifna-ui:0.2.0
-npm install --save-dev github:Lifnaio/lifna-ui#v0.2.0
+composer require lifnaio/lifna-ui:0.3.0
+npm install --save-dev github:Lifnaio/lifna-ui#v0.3.0
 ```
 
-Pin an exact tag in both. Don't track `main`: it can hold work between releases. Upgrading from v0.1 or `dev-main`? Read [docs/migration-0.2.md](docs/migration-0.2.md).
+Pin an exact tag in both. Don't track `main`: it can hold work between releases. Composer reads the git tag and npm installs the same tag, so both resolve the same release. What changed in this one is in [docs/release-0.3.md](docs/release-0.3.md). Upgrading from v0.1 or `dev-main`? Read [docs/migration-0.2.md](docs/migration-0.2.md) first.
 
 `tailwind.config.js`:
 

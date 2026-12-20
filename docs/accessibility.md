@@ -2,7 +2,7 @@
 
 Target: WCAG 2.2 level AA. The components handle what they can, so apps get it by default. Passing the automated checks below is not proof of compliance: it means no known failures in what the tools can see. Each app still needs its own review with real assistive technology.
 
-Last assessed: 19 December 2026, v0.2.0 candidate (lifna-ui PR 6).
+Last assessed: 20 December 2026, v0.3.0 candidate (lifna-ui PR 10), for the conversation components; 19 December 2026, v0.2.0 candidate (lifna-ui PR 6), for everything else.
 
 ## What the components do for you
 
@@ -48,7 +48,8 @@ Last assessed: 19 December 2026, v0.2.0 candidate (lifna-ui PR 6).
 | Keyboard: skip link, menus, dialog focus trap and return, confirm starts on Cancel, palette, mobile drawer, chart arrows, tooltips, visible focus on every control | Playwright | `tests/browser/keyboard.spec.mjs` |
 | App shells: axe on every layout preview in both themes and with its drawer open, skip link, one current page per nav, drawer focus and inert background, collapse state, tooltips and persistence, 320px reflow, 24px targets | Playwright + axe-core | `tests/browser/navigation.spec.mjs` |
 | No overflow at 320, 390 and 768px; text spacing; 200% zoom; 200% browser text size; 24px targets; reduced motion; theme follow, persist and no flash | Playwright | `tests/browser/layout.spec.mjs` |
-| Visual regression of six representative pages in both themes | Playwright screenshots | `tests/browser/visual.spec.mjs` |
+| Composer, activity summary and steps: growing text box and its fallback, keyboard sending, busy and stop, sending once, errors, disabled, unique ids, attachments, tab order and focus marks, touch, 320px and 390px, large text, reduced motion, every state, axe in both themes | Playwright + axe-core | `tests/browser/conversation.spec.mjs` |
+| Visual regression of six representative pages, and of the four conversation examples at 1280px and 390px, in both themes | Playwright screenshots | `tests/browser/visual.spec.mjs` |
 
 CI runs the axe, keyboard, layout and interaction suites in Chromium, Firefox and WebKit. The state-contrast test and visual comparison run in Chromium. A VoiceOver smoke test (`tests/browser/voiceover.spec.mjs`, Guidepup) runs on a macOS runner in a separate workflow and prints what VoiceOver said.
 
@@ -68,9 +69,26 @@ Done with Playwright 1.63's headless Chromium on Linux, using the showcase.
 | Light and dark side by side for every component | Reviewed in the showcase compare mode. No pairing below the targets |
 | Long content (long project names, branches, commit messages) | Wraps without overflow in headers, tables, task lists and the pod map |
 
+## Conversation components, 20 December 2026
+
+Checked with Playwright 1.63 in Chromium, Firefox 155 and WebKit on Linux, using the showcase examples. See [conversation.md](conversation.md) for what each component does for accessibility.
+
+| Check | Result |
+| --- | --- |
+| Keyboard: type, new line, Ctrl+Enter, tab through tools to Send, remove an attachment, stop a reply | Pass in all three browsers. Focus returns to the text box after an attachment is added or removed and after Stop |
+| Focus visibility | Pass. The whole composer carries the ring while the caret is in the text; each tool, Send and each summary row show their own |
+| Growing text box | Pass. CSS `field-sizing` where supported, the script elsewhere (tested with `field-sizing` switched off), three scrolling lines with neither |
+| Status without colour | Pass. Each activity tone has its own mark and words; each step state has its own segment shape and label mark |
+| Narrow screens (320px and 390px) | Pass, no horizontal overflow. The composer's bar wraps and a long activity title moves its status underneath |
+| Large text (root font size 200% at 320px, equal to 400% zoom) | Pass for the three components, after the activity summary's words were allowed to wrap as a group |
+| Touch | Pass with touch emulation: tapping focuses the text box, sends, and opens a summary. Not tried on a device |
+| Reduced motion | Pass: the running mark stops turning and the chevron no longer animates |
+| Contrast | Pass: axe in both themes at 1280px and 390px with every summary open |
+| Screen reader | VoiceOver tests added for a composer error, a failed activity and the steps. They run on macOS in CI and have not been run anywhere else |
+
 ## Living alongside other code
 
-The shared script (`behaviours.blade.php`) only acts on markup this package rendered: dialogs with `data-lifna-dialog`, menus with `data-lifna-menu`, items with `data-lifna-item`, and the palette with `data-lifna-command`. An app's own `<dialog>`, `role="menu"` widget or third-party component is never closed, refocused, wrapped or blocked by it. A key the app has already handled (`event.preventDefault()`) is left alone, so an app that owns ⌘K wins, and `:shortcut="false"` turns the palette's shortcut off entirely. The script defines `lifnaOpenDialog`, `lifnaAnnounce` and `lifnaOverlays` (one Escape stack for dialogs, drawers and anything an app registers), and keeps the v0.1 name `openConfirmModal` only when the app hasn't defined its own. `tests/browser/interaction.spec.mjs` checks each of these.
+The shared script (`behaviours.blade.php`) only acts on markup this package rendered: dialogs with `data-lifna-dialog`, menus with `data-lifna-menu`, items with `data-lifna-item`, and the palette with `data-lifna-command`, and composers with `data-lifna-composer`. An app's own `<dialog>`, `role="menu"` widget or third-party component is never closed, refocused, wrapped or blocked by it. A key the app has already handled (`event.preventDefault()`) is left alone, so an app that owns ⌘K wins, and `:shortcut="false"` turns the palette's shortcut off entirely. The script defines `lifnaOpenDialog`, `lifnaAnnounce` and `lifnaOverlays` (one Escape stack for dialogs, drawers and anything an app registers), and keeps the v0.1 name `openConfirmModal` only when the app hasn't defined its own. `tests/browser/interaction.spec.mjs` checks each of these.
 
 ## Not verified, and known limitations
 

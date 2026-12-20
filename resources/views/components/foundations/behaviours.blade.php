@@ -906,6 +906,66 @@
             };
             if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init);
             else init();
+            /* ── Composer: a text box that grows, sends once, and sends from the keyboard. ── */
+            var COMPOSER = 'form[data-lifna-composer]';
+            // Browsers without CSS field-sizing get the same growing box from a measured height. The stylesheet's
+            // max-height still caps it, after which the box scrolls.
+            var sizesItself = !!(window.CSS && CSS.supports && CSS.supports('field-sizing', 'content'));
+            var sizeComposer = function(input) {
+                if (sizesItself || !input || !input.matches('[data-lifna-composer-input]')) return;
+                input.setAttribute('data-sized', '');
+                input.style.height = 'auto';
+                // Nothing to measure while it is hidden (a closed drawer); it is sized again on the next input or resize.
+                if (input.scrollHeight) input.style.height = input.scrollHeight + 'px';
+            };
+            var sizeComposers = function() { doc.querySelectorAll('[data-lifna-composer-input]').forEach(sizeComposer); };
+            doc.addEventListener('input', function(e) { sizeComposer(e.target); });
+            window.addEventListener('resize', sizeComposers);
+            if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', sizeComposers); else sizeComposers();
+
+            // Ctrl+Enter or Cmd+Enter sends, as Send would; Enter alone stays a new line, so a phone keyboard works as expected.
+            doc.addEventListener('keydown', function(e) {
+                if (e.key !== 'Enter' || !(e.ctrlKey || e.metaKey) || e.isComposing) return;
+                var form = e.target.closest && e.target.matches('[data-lifna-composer-input]') && e.target.closest(COMPOSER);
+                if (!form) return;
+                e.preventDefault();
+                var send = form.querySelector('[data-lifna-composer-send]');
+                if (send && send.disabled) return;
+                if (form.requestSubmit) form.requestSubmit(send || undefined); else form.submit();
+            });
+
+            // A message is sent once: while a reply is on its way only the stop control may submit, and a form that has
+            // just been sent ignores a second press until the page answers or the app says it is ready again.
+            doc.addEventListener('submit', function(e) {
+                var form = e.target.closest && e.target.closest(COMPOSER);
+                if (!form) return;
+                var stopping = e.submitter && e.submitter.closest('[data-lifna-composer-stop]');
+                if ((form.hasAttribute('data-busy') && !stopping) || form.hasAttribute('data-sending')) {
+                    e.preventDefault();
+                    return;
+                }
+                // Other listeners (an app sending with fetch) run first; if one cancelled the submit, the app owns the state.
+                setTimeout(function() {
+                    if (e.defaultPrevented) return;
+                    form.setAttribute('data-sending', '');
+                    // aria-disabled, not disabled: a disabled submit button would drop its own name and value from the request.
+                    var send = form.querySelector('[data-lifna-composer-send]');
+                    if (send) send.setAttribute('aria-disabled', 'true');
+                }, 0);
+            });
+            var readyComposer = function(form) {
+                form.removeAttribute('data-sending');
+                var send = form.querySelector('[data-lifna-composer-send]');
+                if (send) send.removeAttribute('aria-disabled');
+            };
+            var readyComposers = function() { doc.querySelectorAll(COMPOSER + '[data-sending]').forEach(readyComposer); };
+            // Coming back with the browser's Back button restores the page as it was left, mid-send.
+            window.addEventListener('pageshow', readyComposers);
+            doc.addEventListener('lifna:composer-ready', function(e) {
+                var form = e.target.closest && e.target.closest(COMPOSER);
+                if (form) readyComposer(form); else readyComposers();
+            });
+
             // If the focused element is removed (a menu re-rendered, a row deleted), focus would drop to <body> and the
             // keyboard user loses their place. Put it back somewhere sensible within the same menu or dialog.
             var lastFocus = null;
@@ -930,6 +990,7 @@
                 if (records.some(function(r) { return r.attributeName === 'data-collapsed' || r.type === 'childList' && Array.prototype.some.call(r.addedNodes, function(n) { return n.nodeType === 1 && (n.matches('[data-lifna-sidebar]') || n.querySelector('[data-lifna-sidebar]')); }); })) reconcileSidebars();
                 if (records.every(function(r) { return r.type === 'attributes'; })) return;
                 initTooltips();
+                sizeComposers();
                 doc.querySelectorAll('[data-toast]:not([data-started])').forEach(startToast);
                 recoverFocus();
             }).observe(doc.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-open', 'inert', 'data-collapsed'] });
