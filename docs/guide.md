@@ -130,7 +130,7 @@ Components are grouped in layers, but every tag is flat (`<x-lifna::button>`):
 | --- | --- | --- |
 | Primitives | You need one control or mark | `button`, `input`, `badge`, `checkbox`, `link` |
 | Components | You need a self-contained widget | `dialog`, `dropdown`, `table`, `chart`, `toast`, `command-palette` |
-| Patterns | A recurring composition fits your data | `health-summary`, `resource-tree`, `task-item`, `timeline`, `approval-panel`, `settings-section` |
+| Patterns | A recurring composition fits your data | `health-summary`, `resource-tree`, `task-item`, `timeline`, `approval-panel`, `settings-section`, `composer`, `activity-summary` |
 | Layouts | You are building the shell or navigation | `app-shell`, `app-sidebar`, `top-nav`, `page-header`, `split-view` |
 
 Patterns take generic data and every label from the app, so the same `resource-tree` can draw servers, sites or anything else with three levels.
@@ -151,6 +151,15 @@ Some choices that come up often:
 | A group of figures | `stats` or `chart-panel` | A row of separate cards |
 | Settings that save together | `settings-section` with Save in its `footer` | One Save for the whole page |
 | A menu of actions | `dropdown` | A custom popover |
+| A box to write a message in | `composer`, with attachments and choices in its `tools` slot | A textarea with a separate Send button |
+| Finished activity in a conversation | `activity-summary`, folded to one line | A card for every step |
+| A short fixed sequence (a lifecycle, a setup) | `steps` | A row of badges |
+
+### Cards stay neutral
+
+A card is a container, so it keeps the standard border and background in both themes. Put the meaning on something inside it: a `badge`, a `status-dot` with a word, an icon, or an `alert` when the reader has to act. A plan waiting for approval, a failed check and a finished step are all the same neutral card with a different badge.
+
+Reserve a tinted surface for an `alert`, which exists to interrupt. `card` and `approval-panel` still accept a `tone` for apps that already use it, but new screens should leave it unset.
 
 ## 6. Forms and settings
 
