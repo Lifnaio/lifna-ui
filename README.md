@@ -2,6 +2,13 @@
 
 Lifna's design system: design tokens, a Tailwind 3 preset, and Blade components. Lifna is the first app to use it.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png">
+  <img alt="An environment overview built with lifna-ui: sidebar navigation, page header, tabs, headline figures and traffic charts" src="docs/screenshots/overview-light.png">
+</picture>
+
+New here? **[The UI guide](docs/guide.md)** shows the screens, the layouts and how to build a page, with screenshots in both themes.
+
 | Part | Package | Path |
 | --- | --- | --- |
 | Tokens (single source of truth) | npm `@lifnaio/ui` | `tokens/tokens.json` |
@@ -68,7 +75,7 @@ Lifna's look is **ink and signal**: a monochrome product where colour always mea
 - Hairlines separate; shadows are kept for what floats. 6px controls, 10px panels.
 - WCAG 2.2 AA is built in: contrast, keyboard, focus, labels and target sizes are the components' job, not each app's. See [docs/accessibility.md](docs/accessibility.md).
 
-Open the showcase to see it all, in both themes: `npm run build:showcase` (needs `composer install`), then open `showcase/dist/index.html`.
+Open the showcase to see it all, in both themes: `npm run build:showcase` (needs `composer install`), then open `showcase/dist/index.html`. [docs/guide.md](docs/guide.md) walks through it with screenshots.
 
 ## Tokens and themes
 
@@ -202,6 +209,7 @@ composer install && composer test   # Blade component tests (Pest + Testbench)
 npm install && npm test             # tokens: every contrast pairing, token roles, no raw palette classes
 npm run build:showcase              # showcase/dist/index.html, one self-contained file
 npm run test:browser                # axe-core, keyboard, focus, layout and visual regression on the showcase
+npm run screenshots                 # docs/screenshots, used by the README and docs/guide.md
 ```
 
 Browser tests use Playwright's Chromium (`npx playwright install chromium` once). Visual baselines live in `tests/browser/__screenshots__`; after an intended visual change, review the diff and run `npx playwright test visual --update-snapshots`.

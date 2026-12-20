@@ -21,7 +21,7 @@
                 </x-slot:drawerFooter>
             </x-lifna::top-nav>
             <x-slot:end>
-                <x-lifna::command-trigger class="hidden w-56 xl:flex" />
+                <x-lifna::command-trigger class="hidden !w-56 xl:flex" />
                 <x-lifna::command-trigger variant="icon" class="xl:hidden" />
                 <x-lifna::button variant="ghost" icon="lucide:bell" label="Notifications" type="button" class="max-lg:!h-10 max-lg:!w-10" />
                 @include('showcase::layouts.account', ['id' => 'ct-account', 'demo' => 'demo-cloud-top'])

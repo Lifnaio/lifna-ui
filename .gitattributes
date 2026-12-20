@@ -1,0 +1,2 @@
+# Keep the guide screenshots out of Composer dist archives; npm already leaves docs out via "files".
+/docs/screenshots export-ignore
