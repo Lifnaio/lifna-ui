@@ -391,3 +391,35 @@ test('resource tree cards fill the width on phones and take columns and density'
     expect($html)->toContain('grid grid-cols-1 gap-2 sm:grid-cols-2')->toContain('px-4 py-2.5')->toContain('main · 2 workers')
         ->toMatch('/<a\s+href="\/c"[^>]*class="[^"]*w-full/s')->toContain('lucide:chevron-right');
 });
+
+test('entity card is named by its heading and its link covers the card', function (): void {
+    $html = Blade::render(<<<'BLADE'
+        <x-lifna::entity-card title="York Coppergate" href="/stores/388" id="store-388" meta="STORE-0388" initials="YC" link-hint="open store" :level="2">
+            <x-slot:facts><div><dt class="sr-only">Tills</dt><dd>1 till offline</dd></div></x-slot:facts>
+            <x-slot:attention><a href="/tills/3">Check till 3</a></x-slot:attention>
+        </x-lifna::entity-card>
+        BLADE);
+
+    expect($html)
+        ->toContain('<article aria-labelledby="store-388"')
+        ->toContain('<h2 id="store-388"')
+        ->toContain('href="/stores/388"')
+        ->toContain('after:absolute after:inset-0')
+        ->toContain('<span class="sr-only">, open store</span>')
+        ->toContain('STORE-0388')
+        ->toContain('<dl ')
+        // The action has to sit above the stretched link to stay clickable.
+        ->toMatch('/relative z-10[^>]*>\s*<a href="\/tills\/3"/');
+
+    expect(substr_count($html, '<a '))->toBe(2);
+});
+
+test('entity card without a link is a plain card with a generated heading id', function (): void {
+    $html = Blade::render('<x-lifna::entity-card title="Archive" icon="lucide:archive" />');
+
+    expect($html)
+        ->toMatch('/aria-labelledby="(entity-card-[A-Za-z0-9]{8})".*<h3 id="\\1"/s')
+        ->not->toContain('<a ')
+        ->not->toContain('lucide:chevron-right')
+        ->not->toContain('<dl');
+});

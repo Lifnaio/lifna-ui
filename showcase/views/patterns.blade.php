@@ -64,6 +64,47 @@
 ]" />@endverbatim</x-slot:code>
     </x-sc::example>
 
+    <x-sc::example title="Entity card" description="One thing a person owns, as a card they can open: a name, an identifier, a few independent facts, and what needs them. The title link covers the whole card, so the card is one tab stop, and any action in a slot sits above it.">
+        <div class="grid gap-4 p-4 lg:grid-cols-2">
+            <x-lifna::entity-card title="Leeds Briggate" href="#ex-entity-card" id="ex-card-leeds" meta="STORE-0412" description="Flagship · Open until 20:00" initials="LB" link-hint="open store">
+                <x-slot:facts>
+                    <div class="flex items-center gap-1.5">
+                        <dt class="sr-only">Tills</dt>
+                        <dd class="flex items-center gap-1.5 text-fg"><x-lifna::status-dot tone="success" label="Working" />All tills working</dd>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <dt class="sr-only">Last delivery</dt>
+                        <dd class="text-fg-muted">Delivery 2 hours ago</dd>
+                    </div>
+                </x-slot:facts>
+            </x-lifna::entity-card>
+            <x-lifna::entity-card title="York Coppergate" href="#ex-entity-card" id="ex-card-york" meta="STORE-0388" description="Standard · Open until 18:00" icon="lucide:store" link-hint="open store">
+                <x-slot:facts>
+                    <div class="flex items-center gap-1.5">
+                        <dt class="sr-only">Tills</dt>
+                        <dd class="flex items-center gap-1.5 text-fg"><x-lifna::status-dot tone="warning" label="Needs attention" />1 till offline</dd>
+                    </div>
+                </x-slot:facts>
+                <x-slot:attention>
+                    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 py-3">
+                        <p class="min-w-0 flex-1 basis-56 text-sm text-fg">Till 3 has been offline since 09:40.</p>
+                        <x-lifna::button variant="secondary" size="sm" href="#ex-entity-card">Check till 3</x-lifna::button>
+                    </div>
+                </x-slot:attention>
+            </x-lifna::entity-card>
+        </div>
+        <x-slot:code>@verbatim<x-lifna::entity-card title="York Coppergate" :href="route('stores.show', $store)" meta="STORE-0388"
+    description="Standard · Open until 18:00" icon="lucide:store" link-hint="open store">
+    <x-slot:facts>
+        <div><dt class="sr-only">Tills</dt><dd>1 till offline</dd></div>
+    </x-slot:facts>
+    <x-slot:attention>
+        <p>Till 3 has been offline since 09:40.</p>
+        <x-lifna::button variant="secondary" size="sm" :href="route('tills.show', $till)">Check till 3</x-lifna::button>
+    </x-slot:attention>
+</x-lifna::entity-card>@endverbatim</x-slot:code>
+    </x-sc::example>
+
     @php $ticketStates = ['new' => ['label' => 'New', 'tone' => 'info'], 'waiting' => ['label' => 'Waiting on customer', 'tone' => 'pending'], 'blocked' => ['label' => 'Blocked by supplier', 'tone' => 'danger'], 'solved' => ['label' => 'Solved', 'tone' => 'success']]; @endphp
     <x-sc::example title="Task list with custom states" description="The app names its own states and their tones; groups are native disclosures. Long titles wrap, references stay copyable in mono. Shown at a sidebar's width.">
         <div class="max-w-sm space-y-2">
