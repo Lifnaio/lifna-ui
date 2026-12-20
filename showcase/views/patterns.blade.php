@@ -2,7 +2,7 @@
     <x-lifna::page-header title="Patterns" subtitle="Reusable compositions shown with neutral data from a retail business, to prove they carry no product knowledge. The Cloud and Pilot scenarios use the same components." />
 
     <nav aria-label="Patterns on this page" class="mb-8 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        @foreach (['Resource tree', 'Health summary', 'Task list with custom states', 'Approval panel', 'Conversation', 'Multi-step journey', 'Settings page'] as $c)
+        @foreach (['Resource tree', 'Health summary', 'Task list with custom states', 'Approval panel', 'Conversation', 'Composer', 'Composer states', 'Activity summary', 'Multi-step journey', 'Settings page'] as $c)
             <a href="#ex-{{ \Illuminate\Support\Str::slug($c) }}" class="text-fg-muted underline decoration-line-control underline-offset-4 hover:text-fg hover:decoration-current">{{ $c }}</a>
         @endforeach
     </nav>
@@ -152,6 +152,67 @@
 <x-lifna::message author="Sam"><x-slot:avatar><img src="{{ $sam->avatar }}" alt="" class="h-8 w-8 rounded-full"></x-slot:avatar>…</x-lifna::message>@endverbatim</x-slot:code>
     </x-sc::example>
 
+    <x-sc::example title="Composer" description="One box for writing a message: the text grows as you type, and attachments, choices and Send sit inside the same border. Try it: type, attach a file, press Ctrl+Enter or Cmd+Enter. While a reply is on its way Send gives way to Stop, and a message can't be sent twice.">
+        <div class="max-w-2xl space-y-3" data-demo-conversation>
+            <div class="space-y-5" data-demo-thread aria-live="polite">
+                <x-lifna::message author="Jordan Lee" time="09:12">Can I return the jacket in store if I bought it online?</x-lifna::message>
+            </div>
+            <x-lifna::composer action="#composer-demo" id="demo-composer" label="Reply to Jordan" placeholder="Write a reply…" hint="Ctrl+Enter to send" maxlength="2000" data-demo-composer>
+                <x-slot:attachments><ul class="flex flex-wrap gap-1.5" aria-label="Attachments" data-demo-files></ul></x-slot:attachments>
+                <x-slot:tools>
+                    <label class="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-control text-fg-muted hover:bg-subtle hover:text-fg has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent [@media(pointer:coarse)]:h-10 [@media(pointer:coarse)]:w-10">
+                        <iconify-icon icon="lucide:paperclip" class="text-base" aria-hidden="true"></iconify-icon>
+                        <span class="sr-only">Attach files</span>
+                        <input type="file" name="files[]" multiple class="sr-only" data-demo-file-input>
+                    </label>
+                    <div class="w-28">
+                        <x-lifna::select name="tone" aria-label="Tone of voice">
+                            <option>Friendly</option>
+                            <option>Formal</option>
+                        </x-lifna::select>
+                    </div>
+                </x-slot:tools>
+            </x-lifna::composer>
+            <template data-demo-stop-template><x-lifna::button type="button" variant="secondary" size="sm" icon="lucide:square" data-demo-stop>Stop</x-lifna::button></template>
+        </div>
+        <x-slot:code>@verbatim<x-lifna::composer :action="route('messages.store')" label="Reply to Jordan" placeholder="Write a reply…"
+    hint="Ctrl+Enter to send" :error="$errors->first('body')" :busy="$replying">
+    <x-slot:attachments>…chips for chosen files…</x-slot:attachments>
+    <x-slot:tools>…an attach button, a select…</x-slot:tools>
+    <x-slot:stop><x-lifna::button variant="secondary" size="sm" icon="lucide:square" formaction="/stop">Stop</x-lifna::button></x-slot:stop>
+</x-lifna::composer>@endverbatim</x-slot:code>
+    </x-sc::example>
+
+    <x-sc::example title="Composer states" description="An error is announced and tied to the text box. Busy with no stop slot keeps Send in place but switched off. A closed conversation disables the whole box. Each composer on a page gets its own ids.">
+        <div class="max-w-2xl space-y-4">
+            <x-lifna::composer action="#" label="Message with an error" value="" error="Write a message before sending." />
+            <x-lifna::composer action="#" label="Message while a reply is on its way" :busy="true" value="Thanks, that answers it." />
+            <x-lifna::composer action="#" label="Message, with a stop control" :busy="true">
+                <x-slot:stop><x-lifna::button type="button" variant="secondary" size="sm" icon="lucide:square">Stop</x-lifna::button></x-slot:stop>
+            </x-lifna::composer>
+            <x-lifna::composer action="#" label="Message in a closed conversation" placeholder="This conversation is closed." :disabled="true" />
+        </div>
+        <x-slot:code>@verbatim<x-lifna::composer action="…" error="Write a message before sending." :focus="true" />
+<x-lifna::composer action="…" :busy="true" />
+<x-lifna::composer action="…" :busy="true"><x-slot:stop>…</x-slot:stop></x-lifna::composer>
+<x-lifna::composer action="…" :disabled="true" placeholder="This conversation is closed." />@endverbatim</x-slot:code>
+    </x-sc::example>
+
+    <x-sc::example title="Activity summary" description="Finished work folded to one line, so decisions and failures stay the loudest things in a conversation. Each status has its own mark as well as its colour, and is spoken; problems are also named in words. Open one with a click, Enter or Space." :compare="true">
+        <div class="max-w-2xl">
+            <x-lifna::activity-summary title="Read 12 files" meta="8s" tone="success">
+                <ul class="list-disc space-y-1 pl-5 text-fg-muted"><li>returns/policy.md</li><li>returns/store-locations.csv</li><li>and 10 more</li></ul>
+            </x-lifna::activity-summary>
+            <x-lifna::activity-summary title="Checking stock in the three nearest stores" tone="running">Two of three stores have answered.</x-lifna::activity-summary>
+            <x-lifna::activity-summary title="Looked up the order" meta="2s">Order 48213, paid by card on 3 December.</x-lifna::activity-summary>
+            <x-lifna::activity-summary title="The refund estimate uses last month's exchange rate" tone="warning">The rate is refreshed on the first working day of each month.</x-lifna::activity-summary>
+            <x-lifna::activity-summary title="Could not reach the payment provider" meta="30s" tone="danger" :open="true">The request timed out after 30 seconds. Nothing was charged or refunded.</x-lifna::activity-summary>
+        </div>
+        <x-slot:code>@verbatim<x-lifna::activity-summary title="Read 12 files" meta="8s" tone="success">…details…</x-lifna::activity-summary>
+<x-lifna::activity-summary title="Checking stock" tone="running">…</x-lifna::activity-summary>
+<x-lifna::activity-summary title="Could not reach the payment provider" tone="danger" status="Timed out" :open="true">…</x-lifna::activity-summary>@endverbatim</x-slot:code>
+    </x-sc::example>
+
     <x-sc::example title="Multi-step journey" description="An ordered list of steps; the current one is aria-current, and each status is spoken. Override the spoken word with label.">
         <x-lifna::timeline label="Opening a new store">
             <x-lifna::timeline-item title="Sign the lease" status="done" label="Signed" time="2 Dec" />
@@ -189,3 +250,77 @@
 </x-lifna::settings-section>@endverbatim</x-slot:code>
     </x-sc::example>
 </div>
+
+{{-- The showcase has no server, so this stands in for one: it shows what was sent, then plays a reply that can be stopped. --}}
+<script>
+(function() {
+    var demo = document.querySelector('[data-demo-conversation]');
+    if (!demo) return;
+    var form = demo.querySelector('[data-demo-composer]');
+    var input = form.querySelector('[data-lifna-composer-input]');
+    var files = form.querySelector('[data-demo-files]');
+    var thread = demo.querySelector('[data-demo-thread]');
+    var actions = form.querySelector('[data-lifna-composer-actions]');
+    var send = form.querySelector('[data-lifna-composer-send]');
+    var stop = document.createElement('span');
+    stop.className = 'contents';
+    stop.setAttribute('data-lifna-composer-stop', '');
+    stop.append(demo.querySelector('[data-demo-stop-template]').content.cloneNode(true));
+    var timer = null;
+    var say = function(author, text) {
+        var row = document.createElement('div');
+        row.setAttribute('data-demo-message', '');
+        var name = document.createElement('p');
+        name.className = 'text-sm font-medium text-fg';
+        name.textContent = author;
+        var body = document.createElement('p');
+        body.className = 'whitespace-pre-wrap break-words text-sm text-fg';
+        body.textContent = text;
+        row.append(name, body);
+        thread.append(row);
+    };
+    var settle = function(text) {
+        clearTimeout(timer);
+        form.removeAttribute('data-busy');
+        form.removeAttribute('aria-busy');
+        stop.replaceWith(send);
+        if (text) say('Help assistant', text);
+        input.focus();
+    };
+    form.querySelector('[data-demo-file-input]').addEventListener('change', function(e) {
+        Array.prototype.forEach.call(e.target.files, function(file) {
+            var item = document.createElement('li');
+            item.className = 'inline-flex max-w-full items-center gap-1 rounded-control border border-line bg-subtle py-0.5 pl-2 pr-0.5 text-xs text-fg';
+            var name = document.createElement('span');
+            name.className = 'truncate';
+            name.textContent = file.name;
+            var remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'flex h-6 w-6 items-center justify-center rounded-control text-fg-muted hover:bg-subtle-active hover:text-fg';
+            remove.setAttribute('aria-label', 'Remove ' + file.name);
+            remove.textContent = '×';
+            remove.addEventListener('click', function() { item.remove(); input.focus(); });
+            item.append(name, remove);
+            files.append(item);
+        });
+        e.target.value = '';
+        input.focus();
+    });
+    form.addEventListener('submit', function(e) {
+        e.preventDefault();
+        var text = input.value.trim();
+        if (!text || form.hasAttribute('data-busy')) return;
+        say('You', text + (files.children.length ? '\n(' + files.children.length + ' attached)' : ''));
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        files.replaceChildren();
+        form.setAttribute('data-busy', '');
+        form.setAttribute('aria-busy', 'true');
+        send.replaceWith(stop);
+        timer = setTimeout(function() { settle('Yes. Bring the order email to any store within 30 days.'); }, 4000);
+    });
+    form.addEventListener('click', function(e) {
+        if (e.target.closest('[data-demo-stop]')) settle('(Stopped before the reply was finished.)');
+    });
+})();
+</script>

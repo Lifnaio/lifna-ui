@@ -2,7 +2,7 @@
     <x-lifna::page-header title="Components" subtitle="Every shared component with its states. Open Usage under an example for the Blade that produced it." />
 
     <nav aria-label="Components on this page" class="mb-8 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        @foreach (['Buttons', 'Form fields', 'Choices', 'Menus', 'Tabs', 'Dialogs', 'Tooltips', 'Badges and status', 'Alerts', 'Progress', 'Charts', 'Tables', 'Code'] as $c)
+        @foreach (['Buttons', 'Form fields', 'Choices', 'Menus', 'Tabs', 'Dialogs', 'Tooltips', 'Badges and status', 'Alerts', 'Progress', 'Steps', 'Charts', 'Tables', 'Code'] as $c)
             <a href="#ex-{{ \Illuminate\Support\Str::slug($c) }}" class="text-fg-muted underline decoration-line-control underline-offset-4 hover:text-fg hover:decoration-current">{{ $c }}</a>
         @endforeach
     </nav>
@@ -211,6 +211,20 @@ CACHE_DRIVER=redis</x-lifna::textarea></div>
         <x-slot:code>@verbatim<x-lifna::progress label="Uploading backup" :value="64" />
 <x-lifna::progress label="Waiting for a worker" />
 <x-lifna::usage-meter label="Disk" :used="18.4" :quota="40" unit="GB" />@endverbatim</x-slot:code>
+    </x-sc::example>
+
+    <x-sc::example title="Steps" description="A short, fixed sequence. A done step is a solid segment with a tick, the current one is taller and bold, an upcoming one is an outline and a failed one is dashed with a cross, so no state depends on colour. Long labels wrap. The position is spoken as one sentence." :compare="true">
+        <div class="max-w-2xl space-y-6">
+            <x-lifna::steps :steps="['Order', 'Payment', 'Packing', 'Delivery']" :current="1" label="Order progress" />
+            <x-lifna::steps :steps="['Order', 'Payment', 'Packing', 'Delivery']" :current="2" :failed="true" label="Order progress" />
+            <x-lifna::steps :steps="['Order', 'Payment', 'Packing', 'Delivery']" :current="4" label="Order progress" />
+            <x-lifna::steps :steps="['Confirm the delivery address', 'Choose a collection point or a courier', 'Wait for the warehouse to pack the parcel', 'Delivered']" :current="1" label="Delivery set-up" />
+            <div class="max-w-[12rem]"><x-lifna::steps :steps="['Order', 'Payment', 'Packing', 'Delivery']" :current="2" :labels="false" label="Order progress" /></div>
+        </div>
+        <x-slot:code>@verbatim<x-lifna::steps :steps="['Order', 'Payment', 'Packing', 'Delivery']" :current="1" label="Order progress" />
+<x-lifna::steps :steps="$steps" :current="2" :failed="true" />
+<x-lifna::steps :steps="$steps" :current="count($steps)" />
+<x-lifna::steps :steps="$steps" :current="2" :labels="false" />@endverbatim</x-slot:code>
     </x-sc::example>
 
     <x-sc::example title="Charts" description="Focus a chart and use the arrow keys to read each point; screen readers also get the numbers as a table. Second and later lines are dashed so they differ without colour." :compare="true">

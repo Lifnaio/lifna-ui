@@ -78,3 +78,48 @@ test('the command palette announces its search field and result count', async ({
     expect(said).toMatch(/search or jump|completion/);
     expect(said).toMatch(/\d+ results?/);
 });
+
+test('a composer names its text box, reads its error and says when Send is switched off', async ({ page, voiceOver }) => {
+    await load(page, voiceOver, 'patterns');
+    await page.getByRole('textbox', { name: 'Message with an error' }).focus();
+    // VoiceOver doesn't follow focus a script moved into a text field, so leave and come back with the keyboard.
+    await voiceOver.press('Shift+Tab');
+    await voiceOver.press('Tab');
+    await page.waitForTimeout(1500);
+    const said = await spoken(voiceOver, 'composer error');
+    expect(said).toContain('message with an error');
+    expect(said).toMatch(/write a message before sending|invalid/);
+
+    await page.getByRole('textbox', { name: 'Reply to Jordan' }).focus();
+    await voiceOver.type('Is the store open on Sunday?');
+    await voiceOver.press('Control+Enter');
+    await page.waitForTimeout(2000);
+    const sent = await spoken(voiceOver, 'composer send');
+    // The demo thread is a polite live region, so what was sent is read back without moving focus.
+    expect(sent).toMatch(/is the store open on sunday|stop/);
+});
+
+test('an activity summary says its status in words and whether it is open', async ({ page, voiceOver }) => {
+    await load(page, voiceOver, 'patterns');
+    await page.locator('#ex-activity-summary details[data-tone="danger"] summary').first().focus();
+    await page.waitForTimeout(1500);
+    await voiceOver.press('Enter');
+    await page.waitForTimeout(1500);
+    const said = await spoken(voiceOver, 'activity summary');
+    expect(said).toContain('could not reach the payment provider');
+    expect(said).toContain('failed');
+    expect(said).toMatch(/expanded|collapsed|disclosure|summary/);
+});
+
+test('steps are read as a list with the position and each step\'s state', async ({ page, voiceOver }) => {
+    await load(page, voiceOver, 'components');
+    await page.locator('#ex-steps').scrollIntoViewIfNeeded();
+    // Steps aren't focusable, so read into them from the control before them with the VoiceOver cursor.
+    await page.locator('#ex-steps').evaluate(section => { section.setAttribute('tabindex', '-1'); section.focus(); });
+    for (let i = 0; i < 12; i++) {
+        await voiceOver.next();
+    }
+    const said = await spoken(voiceOver, 'steps');
+    expect(said).toMatch(/order progress\. step 2 of 4: payment/);
+    expect(said).toMatch(/order.*done/);
+});

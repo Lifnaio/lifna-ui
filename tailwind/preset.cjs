@@ -23,6 +23,9 @@ const tone = name => ({
 module.exports = {
     content: [],
     darkMode: ['selector', '[data-theme="dark"]'],
+    // Hover styles only where a pointer can hover. On touch screens a tapped control otherwise keeps its
+    // hover colour until something else is tapped, which reads as "still pressed".
+    future: { hoverOnlyWhenSupported: true },
     theme: {
         // Tailwind's breakpoints in em, not px: the same at the default 16px, but when someone raises the
         // browser's text size the layout steps down to the narrower design instead of overflowing.
