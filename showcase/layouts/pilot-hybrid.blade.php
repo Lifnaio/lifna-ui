@@ -18,7 +18,7 @@
                 <x-lifna::nav-item href="#demo-pilot-hybrid" icon="lucide:settings">Settings</x-lifna::nav-item>
             </x-lifna::top-nav>
             <x-slot:end>
-                <x-lifna::command-trigger class="hidden w-56 xl:flex" />
+                <x-lifna::command-trigger class="hidden !w-56 xl:flex" />
                 <x-lifna::command-trigger variant="icon" class="xl:hidden" />
                 @include('showcase::layouts.account', ['id' => 'ph-account', 'demo' => 'demo-pilot-hybrid'])
             </x-slot:end>
