@@ -82,6 +82,9 @@ test('the command palette announces its search field and result count', async ({
 test('a composer names its text box, reads its error and says when Send is switched off', async ({ page, voiceOver }) => {
     await load(page, voiceOver, 'patterns');
     await page.getByRole('textbox', { name: 'Message with an error' }).focus();
+    // VoiceOver doesn't follow focus a script moved into a text field, so leave and come back with the keyboard.
+    await voiceOver.press('Shift+Tab');
+    await voiceOver.press('Tab');
     await page.waitForTimeout(1500);
     const said = await spoken(voiceOver, 'composer error');
     expect(said).toContain('message with an error');
