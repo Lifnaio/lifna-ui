@@ -80,5 +80,13 @@
                 </{{ $tag }}>
             </li>
         @endforeach
+        {{-- Fill the last row, so an uneven count does not leave a cell showing the divider colour. --}}
+        @php $count = count($items); @endphp
+        @if ($count % 2 === 1)
+            <li class="hidden bg-surface sm:block lg:hidden" aria-hidden="true"></li>
+        @endif
+        @for ($i = 0; $i < (3 - ($count % 3)) % 3; $i++)
+            <li class="hidden bg-surface lg:block" aria-hidden="true"></li>
+        @endfor
     </ul>
 </section>

@@ -105,7 +105,7 @@ Files are grouped by layer under `resources/views/components/`, but every tag st
 | `foundations` | Page-level plumbing (tokens and fonts live in `css/` and `tokens/`) | `theme-script`, `behaviours` |
 | `primitives` | One control or mark | `button`, `input`, `badge`, `checkbox`, `link`, `product-icon` |
 | `components` | Self-contained widgets built from primitives | `dialog`, `dropdown`, `table`, `chart`, `toast`, `command-palette`, `logo`, `product-switcher` |
-| `patterns` | Recurring compositions that take generic data | `resource-tree`, `health-summary`, `task-item`, `timeline`, `message`, `approval-panel`, `settings-section` |
+| `patterns` | Recurring compositions that take generic data | `resource-tree`, `health-summary`, `entity-card`, `task-item`, `timeline`, `message`, `approval-panel`, `settings-section` |
 | `layouts` | Shells and navigation | `nav-item`, `page-header`, `side-panel` |
 
 None of them know about any product. Lifna's own logo, product icons and switcher are a separate, opt-in namespace:
@@ -169,6 +169,7 @@ Every component renders semantic HTML, works with the keyboard and has a visible
 | `<x-lifna::chart>` | `type` line, bar (stacked) · `series` `[['label', 'values', 'tone']]`, tones ink, accent, grey, faint, info, success, warning, danger · `labels`, `title`, `level`, `value`, `stats`, `totals`, `max`, `format`, `height`, `description`, `wide`. Arrow keys read it point by point; a hidden table carries the data; lines after the first are dashed |
 | `<x-lifna::chart-panel>` | Joins charts into one bordered panel · `title`, `subtitle`, `icon`, `columns` · `actions`, `footer` slots |
 | `<x-lifna::health-summary>` | Compact health list, attention first · `items` `[['name', 'icon', 'status', 'state', 'detail', 'note', 'href']]`, `title`, `attention` (statuses that count), `healthyLabel`, `attentionLabel` (`:count`), `reviewLabel`, `level` |
+| `<x-lifna::entity-card>` | One owned thing as a card that opens it; the title link covers the card · `title`, `href`, `id`, `meta`, `description`, `initials`, `icon`, `level`, `linkHint`, `attentionTone` · slots `media`, `facts` (dt/dd pairs), default (extra sections), `attention` (what needs the person, with its action) |
 | `<x-lifna::resource-tree>` | Any three-level inventory (groups → items → children, plus resources the children share), with status and usage bars · `groups` (see the component's header), `level`, `warnAt`, `dangerAt`. Every list label comes from the data |
 | `<x-lifna::usage-meter>` | `role="meter"` with "Near limit"/"At limit" in words · `label`, `used`, `quota`, `unit`, `decimals`, `segments` |
 | `<x-lifna::progress>` | `label`, `value` (none = indeterminate), `max`, `showValue`, `tone` |
