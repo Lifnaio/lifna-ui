@@ -68,3 +68,10 @@ for (const theme of ['light', 'dark']) {
         expect([...new Set(failures)]).toEqual([]);
     });
 }
+
+test('brand logos follow the nearest theme, so a light panel in a dark page keeps the light colour', async ({ page }) => {
+    await open(page, 'brand', { theme: 'dark' });
+    const color = theme => page.locator(`#ex-brand-logos [data-theme="${theme}"] [data-brand-logo="logzio"]`).evaluate(el => getComputedStyle(el).color);
+    expect(await color('light')).toBe('rgb(5, 52, 71)');
+    expect(await color('dark')).toBe('rgb(255, 255, 255)');
+});

@@ -1,0 +1,80 @@
+# Brand logos
+
+`<x-lifna::brand-logo>` draws the mark of a service an app connects to. The registry is `src/BrandLogos.php` and the marks are SVG files in `resources/brand-logos/`. They are written into the page when it renders, so an app makes no request for a logo and needs no copies of its own.
+
+```blade
+<x-lifna::brand-logo brand="github" size="sm" />              {{-- beside the name: decorative --}}
+<x-lifna::brand-logo brand="github" size="sm" label="GitHub" /> {{-- on its own: named --}}
+<x-lifna::brand-logo :brand="$server->provider" :label="true" /> {{-- named from the registry --}}
+<x-lifna::button><x-lifna::brand-logo brand="github" size="sm" mono />Connect GitHub</x-lifna::button>
+<x-lifna::provider-button provider="github" />
+<x-lifna::choice-card name="provider" value="hetzner" label="Hetzner" brand="hetzner" />
+```
+
+| Prop | What it does |
+| --- | --- |
+| `brand` | A key from the table below, or a name an app already stores: "Bunny.net", "Google Cloud" and "GCP" all work. |
+| `size` | `xs` 14px, `sm` 16px, `md` 20px (default), `lg` 24px, `xl` 32px. |
+| `label` | The accessible name, or `true` for the brand's own. Without it the logo is hidden from screen readers, which is right when the name is written beside it. |
+| `mono` | Uses the surrounding text colour, for a primary button. Marks with their own colours (Jira, Bitbucket, Google, Hetzner, Bunny.net) keep them. |
+
+## Where to use them
+
+| Place | How |
+| --- | --- |
+| Integration cards | `lg`, beside the name. The card stays neutral. |
+| Sign-in and connect buttons | `provider-button`, or `sm` in a secondary button. |
+| Provider selectors | `choice-card` with `brand`. |
+| Compact table rows | `sm` or `xs` before the name, or `sm` with a `label` when it is alone in the cell. |
+
+Don't use them in navigation or as interface icons: those stay monochrome Lucide. Don't recolour, stretch or crop them, set them larger than the product's own logo, or word things so that the owner seems to endorse Lifna.
+
+## What each owner allows
+
+Terms were read on 21 December 2026. This is a reading of public pages, not legal advice.
+
+- **Permitted:** the owner's published terms allow the mark for naming a real integration.
+- **No published terms:** none were found, so the mark is used only to name the service.
+- **Permission needed:** the owner's terms ask for permission or a licence first. No mark is bundled, and a two-letter monogram shows instead.
+
+| Key | Brand | Usage | Source of the mark | Terms |
+| --- | --- | --- | --- | --- |
+| `github` | GitHub | Permitted | Simple Icons 16.41 (CC0) | [Terms](https://brand.github.com/foundations/logo) |
+| `gitlab` | GitLab | Permission needed | None bundled | [Terms](https://handbook.gitlab.com/handbook/marketing/brand-and-product-marketing/brand/brand-activation/trademark-guidelines/) |
+| `bitbucket` | Bitbucket | Permitted | `@atlaskit/logo` 23.4 (Apache-2.0) | [Terms](https://www.atlassian.com/legal/trademark) |
+| `jira` | Jira | Permitted | `@atlaskit/logo` 23.4 (Apache-2.0) | [Terms](https://www.atlassian.com/legal/trademark) |
+| `atlassian` | Atlassian | Permitted | `@atlaskit/logo` 23.4 (Apache-2.0) | [Terms](https://www.atlassian.com/legal/trademark) |
+| `linear` | Linear | Permitted | Simple Icons 16.41 (CC0) | [Terms](https://linear.app/brand) |
+| `anthropic` | Anthropic | No published terms | Simple Icons 16.41 (CC0) |  |
+| `claude` | Claude | No published terms | Simple Icons 16.41 (CC0) |  |
+| `openai` | OpenAI | Permitted | `@lobehub/icons-static-svg` 1.107 (MIT) | [Terms](https://openai.com/brand/) |
+| `google-gemini` | Google Gemini | Permission needed | None bundled | [Terms](https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/) |
+| `google` | Google | Permitted, on sign-in buttons only | gilbarbara/logos (CC0) | [Terms](https://developers.google.com/identity/branding-guidelines) |
+| `hetzner` | Hetzner | No published terms | Simple Icons 16.41 (CC0) |  |
+| `digitalocean` | DigitalOcean | Permission needed | None bundled | [Terms](https://www.digitalocean.com/legal/trademark-usage-guidelines) |
+| `aws` | AWS | Permission needed | None bundled | [Terms](https://aws.amazon.com/trademark-guidelines) |
+| `google-cloud` | Google Cloud | Permission needed | None bundled | [Terms](https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/) |
+| `azure` | Azure | Permission needed | None bundled | [Terms](https://microsoft.com/legal/intellectualproperty/trademarks) |
+| `vultr` | Vultr | Permitted | Simple Icons 16.41 (CC0) | [Terms](https://www.vultr.com/company/brand-assets) |
+| `linode` | Linode | Permission needed | None bundled | [Terms](https://akamai.com/site/es/documents/akamai/akamai-brand-guide-for-third-party-use.pdf) |
+| `cloudflare` | Cloudflare | Permission needed | None bundled | [Terms](https://www.cloudflare.com/trademark/) |
+| `bunny` | Bunny.net | No published terms | gilbarbara/logos (CC0) |  |
+| `resend` | Resend | Permitted | Simple Icons 16.41 (CC0) | [Terms](https://resend.com/brand) |
+| `logzio` | Logz.io | No published terms | Logz.io's own documentation repository |  |
+| `stripe` | Stripe | Permitted | Simple Icons 16.41 (CC0) | [Terms](https://stripe.com/legal/marks) |
+| `drupal` | Drupal | Permitted | Simple Icons 16.41 (CC0) | [Terms](https://www.drupal.org/about/trademark) |
+| `laravel` | Laravel | Permission needed | None bundled | [Terms](https://laravel.com/legal/trademark) |
+| `lifna` | Lifna | Our own | `<x-lifna-brand::…>` |  |
+| `lifna-cloud` | Lifna Cloud | Our own | `<x-lifna-brand::…>` |  |
+| `lifna-pilot` | Lifna Pilot | Our own | `<x-lifna-brand::…>` |  |
+
+A brand that isn't in the registry gets a neutral plug. Nothing ever shows a made-up logo.
+
+All names and logos belong to their owners. Drupal is a registered trademark of Dries Buytaert. The MIT licence of this package doesn't cover them.
+
+## Add a brand, or its mark once permission is given
+
+1. Read the owner's terms and take the mark from its own press kit or package.
+2. Save it as `resources/brand-logos/<key>.svg` with `viewBox="0 0 24 24"`, centred, with no width, height, script or outside reference. Use `currentColor` for a one-colour mark. Keep the official colours in a multi-colour one.
+3. Add the entry in `src/BrandLogos.php`: `usage`, `terms`, `color` (one-colour marks with a brand colour), `dark` (only if the colour is under 3:1 on a dark surface, using the owner's own variant), and `scale` (about 0.9 for a mark that fills its square). For permission given later, change `usage` and drop `monogram`.
+4. Add it to this table and to the showcase's Brand page. The tests fail if a brand is missing from either.
