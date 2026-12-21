@@ -41,7 +41,7 @@
                 if (/\b(error|errors|fatal|panic|exception|fail(ed|ure)?|critical|emergency|alert)\b/i.test(t) && !/\b(0 errors|no errors|without errors)\b/i.test(t)) return 'error';
                 if (/\b(warn(ing)?|deprecated|notice)\b/i.test(t)) return 'warning';
                 if (/^\s*(✓|✔|\[ok\]|\[success\])|\b(succeeded|completed successfully|done\.?$)/i.test(t)) return 'success';
-                if (/^\s*(\$|>|#)\s/.test(t)) return 'command';
+                if (/^\s*(\$|>|#)\s|^Running .+\.\.\.$/.test(t)) return 'command';
                 return 'info';
             };
             var logClass = { error: 'text-terminal-error', warning: 'text-terminal-warning', success: 'text-terminal-success', command: 'text-terminal-fg font-semibold', info: 'text-terminal-fg' };

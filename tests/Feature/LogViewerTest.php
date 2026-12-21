@@ -55,3 +55,8 @@ test('log text is escaped, never rendered as markup', function (): void {
 
     expect($html)->not->toContain('<script>alert(1)</script>')->toContain('&lt;script&gt;');
 });
+
+test('step markers such as "Running drush cim..." read as commands', function (): void {
+    expect(LogLines::level('Running drush cim...'))->toBe('command')
+        ->and(LogLines::parse('[10:00:01] Running composer install...')['lines'][0]['level'])->toBe('command');
+});

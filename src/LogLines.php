@@ -59,7 +59,7 @@ final class LogLines
             preg_match('/\b(error|errors|fatal|panic|exception|fail(ed|ure)?|critical|emergency|alert)\b/i', $text) === 1 && preg_match('/\b(0 errors|no errors|without errors)\b/i', $text) !== 1 => 'error',
             preg_match('/\b(warn(ing)?|deprecated|notice)\b/i', $text) === 1 => 'warning',
             preg_match('/^\s*(✓|✔|\[ok\]|\[success\])|\b(succeeded|completed successfully|done\.?$)/i', $text) === 1 => 'success',
-            preg_match('/^\s*(\$|>|#)\s/', $text) === 1 => 'command',
+            preg_match('/^\s*(\$|>|#)\s|^Running .+\.\.\.$/', $text) === 1 => 'command',
             default => 'info',
         };
     }
