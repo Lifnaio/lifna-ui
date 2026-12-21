@@ -328,6 +328,34 @@
 
             /* ── Tabs: keep the current tab scrolled into view in an overflowing row, without moving the page. ── */
             var initTabs = function(root) {
+                (root || doc).querySelectorAll('[data-lifna-tabs-select]:not([data-select-built])').forEach(function(nav) {
+                    var links = nav.querySelectorAll('a[href]');
+                    if (links.length < 2) return;
+                    nav.setAttribute('data-select-built', '');
+                    var wrap = doc.createElement('div');
+                    wrap.className = 'sm:hidden ' + (nav.className.match(/\bmb-\S+/) || [''])[0];
+                    wrap.setAttribute('data-lifna-tabs-select-box', '');
+                    var id = 'lifna-tabs-select-' + Math.random().toString(36).slice(2, 8);
+                    var label = doc.createElement('label');
+                    label.className = 'mb-1.5 block text-xs font-medium text-fg-muted';
+                    label.setAttribute('for', id);
+                    label.textContent = nav.getAttribute('aria-label') || 'Sections';
+                    var select = doc.createElement('select');
+                    select.id = id;
+                    select.className = 'block h-10 w-full rounded-control border border-line-control bg-surface py-0 pl-2.5 pr-8 text-base text-fg shadow-surface focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25';
+                    links.forEach(function(a) {
+                        var option = doc.createElement('option');
+                        option.value = a.href;
+                        option.textContent = a.textContent.replace(/\s+/g, ' ').trim();
+                        if (a.hasAttribute('aria-current')) option.selected = true;
+                        select.appendChild(option);
+                    });
+                    select.addEventListener('change', function() { window.location.href = select.value; });
+                    wrap.appendChild(label);
+                    wrap.appendChild(select);
+                    nav.parentNode.insertBefore(wrap, nav);
+                    nav.classList.add('max-sm:hidden');
+                });
                 (root || doc).querySelectorAll('[data-lifna-tabs]').forEach(function(nav) {
                     var current = nav.querySelector('[aria-current]');
                     if (!current) return;

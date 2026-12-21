@@ -14,6 +14,8 @@ v0.3.1 is a small patch for products that put their navigation in a sidebar, so 
 
 ![Log viewer, light theme](screenshots/release-0.3.1/log-viewer-light.png)
 
+- **`tabs` `select` prop**: below 40rem the row of links becomes a labelled dropdown of the same links (its label is the nav's `label`), so a long set of sections never runs off a phone screen. Built by the behaviours script from the links themselves; without JavaScript the scrolling row stays.
+
 ## Changed
 
 - **Quieter warnings.** Warning-toned `alert`, `card`, `entity-card` attention panels and `health-summary` attention rows no longer use a yellow border or a tinted fill: they sit on the neutral surface and the warning icon or dot carries the tone (with its hidden word for screen readers, as before). Danger stays tinted so it still stands out.
