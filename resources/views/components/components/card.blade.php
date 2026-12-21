@@ -9,7 +9,8 @@
     $h = 'h' . max(2, min(6, (int) $level));
     $border = match ($tone) {
         'accent' => 'border-accent-line',
-        'warning' => 'border-warning-line',
+        // Warning cards keep the neutral border: a yellow outline reads as decoration, and the content says why.
+        'warning' => 'border-line',
         'danger' => 'border-danger-line',
         'success' => 'border-success-line',
         default => 'border-line',

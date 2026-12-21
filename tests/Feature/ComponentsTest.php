@@ -80,7 +80,9 @@ test('empty state renders its title and description', function (): void {
 test('alert uses role alert for warnings and status otherwise', function (): void {
     expect(Blade::render('<x-lifna::alert title="Careful">Body</x-lifna::alert>'))
         ->toContain('role="alert"')
-        ->toContain('bg-warning-soft')
+        ->toContain('text-warning-fg')
+        ->not->toContain('bg-warning-soft')
+        ->not->toContain('border-warning-line')
         ->toContain('Careful');
 
     expect(Blade::render('<x-lifna::alert tone="success">Done</x-lifna::alert>'))

@@ -4,7 +4,7 @@ Lifna is a developer platform people trust with production. The interface should
 
 ## 1. Ink carries the interface
 
-- Neutrals (`canvas`, `surface`, `subtle`, `line`, `line-strong`, `line-control`, `fg-subtle`, `fg-muted`, `fg`) do almost all the work. `line` and `line-strong` only separate; `line-control` outlines things you can operate and meets 3:1.
+- Neutrals (`canvas`, `surface`, `subtle`, `sidebar`, `line`, `line-strong`, `line-control`, `fg-subtle`, `fg-muted`, `fg`) do almost all the work. `line` and `line-strong` only separate; `line-control` outlines things you can operate and meets 3:1.
 - The primary action on a screen is ink: `<x-lifna::button>` with no variant. There is one per view, usually top right. Everything else is secondary or ghost.
 - No gradients, glows, dot grids or decorative colour.
 

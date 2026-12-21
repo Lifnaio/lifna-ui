@@ -16,7 +16,8 @@
 @php
     $dot = ['success' => 'bg-success', 'warning' => 'bg-warning', 'danger' => 'bg-danger', 'running' => 'bg-accent', 'neutral' => 'bg-fg-subtle', 'pending' => 'border-[1.5px] border-fg-subtle', 'unknown' => 'border-[1.5px] border-dashed border-fg-subtle'];
     $text = ['success' => 'text-success-fg', 'warning' => 'text-warning-fg', 'danger' => 'text-danger-fg', 'running' => 'text-accent-fg', 'neutral' => 'text-fg-muted', 'pending' => 'text-fg-muted'];
-    $soft = ['warning' => 'bg-warning-soft', 'danger' => 'bg-danger-soft'];
+    // Warnings sit on the quiet surface and let the dot carry the tone; only danger is tinted, so it stands out.
+    $soft = ['danger' => 'bg-danger-soft'];
     $flagged = array_values(array_filter($items, fn ($i) => in_array($i['status'] ?? '', $attention, true)));
     // Only report healthy when there is something to report and every item is explicitly healthy.
     $verdict = $summary ?? match (true) {

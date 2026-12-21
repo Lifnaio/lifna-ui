@@ -84,6 +84,7 @@ Change `tokens/tokens.json`, then run `npm run build:tokens` to regenerate `css/
 | Tailwind | Use |
 | --- | --- |
 | `bg-canvas`, `bg-surface`, `bg-subtle` | Page, panels, hover and sunken areas |
+| `bg-sidebar` | The app sidebar's own neutral grey, a step away from the page in both themes (`app-sidebar` uses it) |
 | `border-line` (default border), `border-line-strong` | Hairlines that separate (decorative, no contrast minimum) |
 | `border-line-control` | Borders that identify a control (fields, checkboxes, toggle tracks): 3:1 on canvas and surface |
 | `text-fg`, `text-fg-muted`, `text-fg-subtle`, `text-fg-inverse` | Primary, secondary and placeholder/meta text (all 4.5:1); text on ink |

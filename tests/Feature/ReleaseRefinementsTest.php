@@ -70,3 +70,17 @@ test('health summary picks columns that leave no empty cells', function (): void
     expect($render($items(4), 4))->toContain('lg:grid-cols-4');
     expect(substr_count($render($items(3), 2), 'aria-hidden="true"></li>'))->toBe(1);
 });
+
+test('0.3.1 gives sidebars their own neutral surface and quietens warnings', function (): void {
+    $sidebar = Blade::render('<x-lifna::app-sidebar id="s" label="Main">x</x-lifna::app-sidebar>');
+    expect($sidebar)->toContain('bg-sidebar')->not->toContain('bg-canvas');
+
+    $tokens = file_get_contents(__DIR__ . '/../../css/tokens.css');
+    expect(substr_count($tokens, '--lifna-sidebar:'))->toBe(3);
+
+    expect(Blade::render('<x-lifna::card tone="warning" title="T">x</x-lifna::card>'))->not->toContain('border-warning-line');
+    expect(Blade::render('<x-lifna::entity-card title="Site"><x-slot:attention>Fix it</x-slot:attention></x-lifna::entity-card>'))
+        ->not->toContain('bg-warning-soft');
+    expect(Blade::render('<x-lifna::health-summary :items="[[\'name\' => \'A\', \'status\' => \'warning\', \'state\' => \'Late\', \'note\' => \'Check\']]" />'))
+        ->not->toContain('bg-warning-soft');
+});

@@ -41,6 +41,7 @@ module.exports = {
             colors: {
                 purple: tokens.color.purple,
                 canvas: v('canvas'),
+                sidebar: v('sidebar'),
                 surface: v('surface'),
                 subtle: { DEFAULT: v('subtle'), active: v('subtle-active') },
                 ink: { hover: v('ink-hover'), active: v('ink-active') },

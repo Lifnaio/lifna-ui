@@ -17,7 +17,7 @@
         'danger' => 'border-danger-line bg-danger-soft/60',
         'info' => 'border-info-line bg-info-soft/60',
         'accent' => 'border-accent-line bg-accent-soft/60',
-        default => 'border-warning-line bg-warning-soft/60',
+        default => 'border-line bg-subtle/60',
     };
 @endphp
 {{-- One thing the person owns, as a card they can open. With href the title link covers the whole card, so anything
