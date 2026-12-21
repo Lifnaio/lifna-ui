@@ -532,6 +532,20 @@
                 var el = e.target.closest ? e.target : e.target.parentElement;
                 if (!el) return;
 
+                // Show or hide a password-input: swap the type, the visible word and aria-pressed, and keep the caret.
+                var reveal = el.closest('[data-lifna-password-toggle]');
+                if (reveal) {
+                    var field = doc.getElementById(reveal.getAttribute('aria-controls'));
+                    if (field) {
+                        var shown = field.type === 'password';
+                        field.type = shown ? 'text' : 'password';
+                        reveal.setAttribute('aria-pressed', shown ? 'true' : 'false');
+                        var word = reveal.querySelector('[data-lifna-password-word]');
+                        if (word) word.textContent = shown ? 'Hide' : 'Show';
+                    }
+                    return;
+                }
+
                 var opener = el.closest('[data-lifna-open]');
                 if (opener) { e.preventDefault(); window.lifnaOpenDialog(opener.dataset.lifnaOpen, opener); return; }
 

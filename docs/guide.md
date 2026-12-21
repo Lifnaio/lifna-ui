@@ -156,7 +156,7 @@ Some choices that come up often:
 | A long page of settings or details that should read at a glance | `disclosure`, each folded to a title and a one-line summary, blockers passed `open` | Every section expanded, or a home-made `<details>` |
 | A short fixed sequence (a lifecycle, a setup) | `steps` | A row of badges |
 
-The three conversation components have their own page, with every property, slot and state: [conversation.md](conversation.md).
+The three conversation components have their own page, with every property, slot and state: [conversation.md](conversation.md). Sign-in, registration and two-factor pages use `auth-shell` and its parts: [auth.md](auth.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="screenshots/composer-states-dark.png">

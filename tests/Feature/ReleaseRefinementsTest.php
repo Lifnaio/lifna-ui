@@ -79,3 +79,55 @@ it('folds a disclosure to its title and summary, opens it on request and keeps t
         ->toContain('Failing')
         ->not->toContain('rounded-card border border-line bg-surface');
 });
+
+it('lays out a sign-in page with the product mark, one heading and the card', function () {
+    $html = Blade::render('<x-lifna::auth-shell title="Sign in to Pilot" subtitle="Welcome back" home="/start">
+        <x-slot:mark><x-lifna-brand::logo product="pilot" size="lg" /></x-slot:mark>
+        <x-slot:notice><p>Demo</p></x-slot:notice>
+        <form>Fields</form>
+        <x-slot:after>New here?</x-slot:after>
+        <x-slot:footer><a href="/privacy">Privacy</a></x-slot:footer>
+    </x-lifna::auth-shell>');
+
+    expect($html)->toContain('<main id="main"')
+        ->toContain('href="/start"')
+        ->toContain('data-product-icon="pilot"')
+        ->toContain('<h1 class="text-center text-2xl')
+        ->toContain('Sign in to Pilot')
+        ->toContain('Welcome back')
+        ->toContain('Demo')
+        ->toContain('New here?')
+        ->toContain('<footer');
+    expect(substr_count($html, '<h1'))->toBe(1);
+});
+
+it('gives a password field a named Show button that never submits', function () {
+    $html = Blade::render('<x-lifna::password-input id="password" autocomplete="new-password" hint="At least 12 characters." />');
+
+    expect($html)->toContain('type="password"')
+        ->toContain('autocomplete="new-password"')
+        ->toContain('name="password"')
+        ->toContain('<button type="button" data-lifna-password-toggle aria-controls="password" aria-pressed="false"')
+        ->toContain('<span class="sr-only"> password</span>')
+        ->toContain('aria-describedby="password-hint"');
+});
+
+it('takes a one-time code in one field that paste and autofill can fill', function () {
+    $html = Blade::render('<x-lifna::code-input id="code" error="That code didn\'t work." />');
+
+    expect($html)->toContain('autocomplete="one-time-code"')->toContain('inputmode="numeric"')->toContain('maxlength="6"')
+        ->toContain('aria-invalid="true"')->toContain('aria-describedby="code-error"');
+    expect(substr_count($html, '<input'))->toBe(1);
+});
+
+it('draws a choice card as a labelled radio with an ink selected state and no coloured fill', function () {
+    $html = Blade::render('<x-lifna::choice-card name="account_type" value="team" id="account_team" label="A team" description="You will be the owner." icon="lucide:users-round" :checked="true" />');
+
+    expect($html)->toMatch('/<label\s+for="account_team"/')->toMatch('/type="radio"\s+id="account_team"\s+name="account_type" value="team"\s+checked/')
+        ->toContain('has-[:checked]:border-fg')->not->toContain('bg-accent');
+});
+
+it('hides a divider from screen readers and labels a provider button', function () {
+    expect(Blade::render('<x-lifna::divider label="or with email" />'))->toContain('aria-hidden="true"')->toContain('or with email')
+        ->and(Blade::render('<x-lifna::provider-button />'))->toContain('Continue with GitHub')->toContain('lucide:github');
+});
