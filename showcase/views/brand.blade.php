@@ -127,6 +127,30 @@
         </div>
     </x-sc::example>
 
+    <x-sc::example title="Third-party brand logos" description="Official marks for the services an app connects to: Git hosts, ticket tools, sign-in and AI providers, hosting and payments. Bundled with the package, never fetched. Each sits in the same square so a list of providers lines up; brand colour where the brand uses one, with its own lighter tint on dark, and the text colour where the brand asks for black and white. Keep the card, button or row around it neutral, and never use these in navigation. A service with no bundled mark gets a neutral monogram rather than a made-up logo. Lifna's own products use the product icons above." :compare="true">
+        <x-slot:code>@verbatim<x-lifna::brand-logo brand="github" />
+<x-lifna::brand-logo brand="jira" size="lg" label="Jira" />
+<x-lifna::brand-logo brand="stripe" mono />@endverbatim</x-slot:code>
+        <div class="space-y-5">
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-4">
+                @foreach (array_keys(\Lifnaio\LifnaUi\BrandLogos::LOGOS) as $b)
+                    <span class="inline-flex items-center gap-2 text-sm text-fg"><x-lifna::brand-logo :brand="$b" />{{ \Lifnaio\LifnaUi\BrandLogos::LOGOS[$b]['name'] }}</span>
+                @endforeach
+                <span class="inline-flex items-center gap-2 text-sm text-fg"><x-lifna::brand-logo brand="Upsun" />Upsun (no bundled mark)</span>
+            </div>
+            <div class="flex flex-wrap items-end gap-3">
+                @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
+                    <x-lifna::brand-logo brand="gitlab" :size="$s" />
+                @endforeach
+                <span class="text-xs text-fg-muted">xs to xl</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <x-lifna::button variant="secondary"><x-lifna::brand-logo brand="github" size="sm" />Continue with GitHub</x-lifna::button>
+                <x-lifna::button variant="secondary"><x-lifna::brand-logo brand="gitlab" size="sm" />Connect GitLab</x-lifna::button>
+            </div>
+        </div>
+    </x-sc::example>
+
     <x-sc::example title="Favicons and app icons" description="Generated from the components by npm run build:brand, so files never drift from the code. Favicons keep the rounded tile. App icons are full squares because iOS, Android and desktop launchers apply their own mask; the symbol sits inside the 80% safe circle.">
         <x-slot:code>@verbatim<link rel="icon" href="/vendor/lifna-ui/brand/pilot.svg" type="image/svg+xml">
 <link rel="icon" href="/vendor/lifna-ui/brand/pilot-32.png" sizes="32x32">

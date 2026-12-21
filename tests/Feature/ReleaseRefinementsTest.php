@@ -129,5 +129,5 @@ it('draws a choice card as a labelled radio with an ink selected state and no co
 
 it('hides a divider from screen readers and labels a provider button', function () {
     expect(Blade::render('<x-lifna::divider label="or with email" />'))->toContain('aria-hidden="true"')->toContain('or with email')
-        ->and(Blade::render('<x-lifna::provider-button />'))->toContain('Continue with GitHub')->toContain('lucide:github');
+        ->and(Blade::render('<x-lifna::provider-button />'))->toContain('Continue with GitHub')->toContain('data-brand-logo="github"')->toContain('aria-hidden="true"');
 });

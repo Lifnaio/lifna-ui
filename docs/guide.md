@@ -213,6 +213,8 @@ Every colour is a CSS variable, so one class works in both themes. Change a toke
   <img alt="The Brand page of the showcase: product icons and logos" src="screenshots/brand-light.png">
 </picture>
 
+Third-party services (GitHub, GitLab, Bitbucket, Jira, Atlassian, Anthropic, Claude, Google, Laravel, Stripe, Drupal) use `<x-lifna::brand-logo brand="github" />`: the official mark, bundled in `src/BrandLogos.php` from Simple Icons (CC0) with a link to each brand's guidelines, so nothing is fetched at run time. Every mark sits in the same square (`size` xs to xl), in the brand's colour with its own lighter tint in dark mode, or in the text colour where the brand asks for black and white; `mono` forces one colour. It is decorative unless you pass `label`. Keep what surrounds it neutral and don't use brand marks in navigation. A service with no bundled mark gets a neutral monogram, never an invented logo. `provider-button` uses these marks.
+
 Lifna's own logo, product icons and product switcher live in the opt-in `<x-lifna-brand::…>` namespace. The generic `<x-lifna::logo>`, `product-icon` and `product-switcher` take any wordmark and symbol, so another product can use lifna-ui without Lifna's branding.
 
 ## 9. Accessibility is built in
