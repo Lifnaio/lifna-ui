@@ -213,7 +213,7 @@
 <x-lifna::activity-summary title="Could not reach the payment provider" tone="danger" status="Timed out" :open="true">…</x-lifna::activity-summary>@endverbatim</x-slot:code>
     </x-sc::example>
 
-    <x-sc::example title="Disclosure" description="A section folded to its title and a one-line summary, so a long page of settings or details reads at a glance. Open with a click, Enter or Space; pass open for anything the reader must not miss." :compare="true">
+    <x-sc::example title="Disclosure" description="A section folded to its title and a one-line summary, so a long page of settings or details reads at a glance. Open with a click, Enter or Space; pass open for anything the reader must not miss.">
         <div class="max-w-2xl space-y-3">
             <x-lifna::disclosure title="Delivery" summary="Next-day courier · free over £40 · 3 regions">
                 <p class="px-5 py-4 text-sm text-fg-muted">Courier, thresholds and regions go here.</p>
