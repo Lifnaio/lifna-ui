@@ -160,6 +160,6 @@ it('hides a divider from screen readers and labels a provider button', function 
 test('tabs can offer phones a labelled dropdown of the same links', function (): void {
     $html = Blade::render('<x-lifna::tabs label="Settings sections" :select="true"><x-lifna::tab href="/a" :active="true">A</x-lifna::tab><x-lifna::tab href="/b">B</x-lifna::tab></x-lifna::tabs>');
 
-    expect($html)->toContain('data-lifna-tabs-select')->toContain('aria-label="Settings sections"')
-        ->and(Blade::render('<x-lifna::tabs>x</x-lifna::tabs>'))->not->toContain('data-lifna-tabs-select');
+    expect($html)->toMatch('/<nav data-lifna-tabs\s+data-lifna-tabs-select/')->toContain('aria-label="Settings sections"')
+        ->and(Blade::render('<x-lifna::tabs>x</x-lifna::tabs>'))->not->toMatch('/<nav data-lifna-tabs\s+data-lifna-tabs-select/');
 });
