@@ -548,8 +548,11 @@ test.describe('final targeted fixes', () => {
 });
 
 test.describe('log viewer', () => {
-    test('wraps, expands, copies without line numbers and stays dark in both themes', async ({ page, context }) => {
-        await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    test('wraps, expands, copies without line numbers and stays dark in both themes', async ({ page }) => {
+        // Firefox and WebKit grant no clipboard permissions to tests, so record what the page writes instead of reading it back.
+        await page.addInitScript(() => {
+            Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: text => { window.__copied = text; return Promise.resolve(); } } });
+        });
         await open(page, 'components');
         const log = page.locator('#ex-log-viewer [data-lifna-log]').first();
         const wrap = log.getByRole('button', { name: 'Wrap' });
@@ -565,7 +568,8 @@ test.describe('log viewer', () => {
         await expect(expand).toHaveText('Collapse');
 
         await log.getByRole('button', { name: 'Copy' }).click();
-        const copied = await page.evaluate(() => navigator.clipboard.readText());
+        await expect.poll(() => page.evaluate(() => typeof window.__copied)).toBe('string');
+        const copied = await page.evaluate(() => window.__copied);
         expect(copied.split('\n')[0]).toBe('2026-12-21 10:00:01 $ composer install --no-dev --optimize-autoloader');
         expect(copied).not.toContain('Error: Error:');
 
