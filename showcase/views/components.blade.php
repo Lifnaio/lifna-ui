@@ -263,4 +263,14 @@ CACHE_DRIVER=redis</x-lifna::textarea></div>
 [14:03:01] Switching traffic … done</x-lifna::code-block>
         <x-slot:code>@verbatim<x-lifna::code-block filename="deploy.log">{{ $log }}</x-lifna::code-block>@endverbatim</x-slot:code>
     </x-sc::example>
+
+    <x-sc::example title="Log viewer" description="Every log uses one terminal: dark in both themes, monospaced, with the source, line numbers, timestamps and severity. The first error is marked with a bar and a spoken word. Wrap, expand, copy and download act on the lines shown; huge logs draw only their last lines. Loading, live, empty and failed states read the same everywhere." :compare="true">
+        @php $demoLog = implode("\n", ["2026-12-21 10:00:01 \$ composer install --no-dev --optimize-autoloader", "2026-12-21 10:00:14 Installing dependencies from lock file", "2026-12-21 10:00:31 Warning: package drupal/console is abandoned", "2026-12-21 10:00:32 \$ drush updatedb -y", "2026-12-21 10:00:40 [success] No pending updates.", "2026-12-21 10:00:41 \$ drush config:import -y", "2026-12-21 10:00:44 Error: Configuration import failed: views.view.products depends on missing module commerce_wishlist", "2026-12-21 10:00:44 Stopped at step 3 of 4. Nothing was changed."]); @endphp
+        <x-lifna::log-viewer source="deploy #42 · production" max-height="max-h-64" :log="$demoLog" highlight="first-error" />
+        <div class="mt-4 grid gap-4 sm:grid-cols-3">
+            <x-lifna::log-viewer source="cron" state="loading" max-height="max-h-24" />
+            <x-lifna::log-viewer source="worker" state="streaming" max-height="max-h-24" />
+            <x-lifna::log-viewer source="backup" state="failed" failed-message="The server did not answer." max-height="max-h-24" />
+        </div>
+    </x-sc::example>
 </div>

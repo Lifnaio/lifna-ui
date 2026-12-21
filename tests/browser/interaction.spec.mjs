@@ -546,3 +546,35 @@ test.describe('final targeted fixes', () => {
         await expect(page.locator('#demo-menu-menu')).toBeHidden();
     });
 });
+
+test.describe('log viewer', () => {
+    test('wraps, expands, copies without line numbers and stays dark in both themes', async ({ page, context }) => {
+        await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+        await open(page, 'components');
+        const log = page.locator('#ex-log-viewer [data-lifna-log]').first();
+        const wrap = log.getByRole('button', { name: 'Wrap' });
+        await expect(wrap).toHaveAttribute('aria-pressed', 'true');
+        await wrap.focus();
+        await page.keyboard.press('Enter');
+        await expect(wrap).toHaveAttribute('aria-pressed', 'false');
+        await expect(log).toHaveAttribute('data-wrap', 'false');
+
+        const expand = log.locator('[data-log-expand]');
+        await expand.click();
+        await expect(expand).toHaveAttribute('aria-expanded', 'true');
+        await expect(expand).toHaveText('Collapse');
+
+        await log.getByRole('button', { name: 'Copy' }).click();
+        const copied = await page.evaluate(() => navigator.clipboard.readText());
+        expect(copied.split('\n')[0]).toBe('2026-12-21 10:00:01 $ composer install --no-dev --optimize-autoloader');
+        expect(copied).not.toContain('Error: Error:');
+
+        const bg = () => log.evaluate(el => getComputedStyle(el).backgroundColor);
+        const light = await bg();
+        await page.emulateMedia({ colorScheme: 'dark' });
+        expect(await bg()).toBe(light);
+
+        await page.evaluate(() => window.lifnaLog.append(document.querySelector('#ex-log-viewer [data-lifna-log]').id, 'line nine\nError: line ten'));
+        await expect(log.locator('[data-log-line="10"][data-level="error"]')).toHaveCount(1);
+    });
+});

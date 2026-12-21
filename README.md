@@ -175,6 +175,7 @@ Every component renders semantic HTML, works with the keyboard and has a visible
 | `<x-lifna::usage-meter>` | `role="meter"` with "Near limit"/"At limit" in words · `label`, `used`, `quota`, `unit`, `decimals`, `segments` |
 | `<x-lifna::progress>` | `label`, `value` (none = indeterminate), `max`, `showValue`, `tone` |
 | `<x-lifna::code-block>` | `filename`, `language`, `id`, `copy`, `maxHeight` |
+| `<x-lifna::log-viewer>` | `log` (text or lines), `source`, `filename`, `state` (ready, loading, streaming, empty, failed), `emptyMessage`, `failedMessage`, `maxHeight`, `maxLines`, `wrap`, `lineNumbers`, `highlight` (first-error, errors, none), `copy`, `download`, `downloadUrl`, `expandable`, `id`. JS: `lifnaLog.append(id, text)`, `lifnaLog.set(id, text, state)` |
 
 **Feedback and overlays**
 
