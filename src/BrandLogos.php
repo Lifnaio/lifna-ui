@@ -2,66 +2,129 @@
 
 namespace Lifnaio\LifnaUi;
 
+use Illuminate\Support\Str;
+
 /**
- * Third-party brand marks for <x-lifna::brand-logo>: integrations, sign-in and AI providers, Git hosts, ticket tools and
- * payments. Bundled as data, never fetched, so self-hosted apps make no outbound requests for them.
- *
- * Paths come from Simple Icons (CC0, https://simpleicons.org), which traces each brand's official mark; each entry links
- * the brand's own guidelines. A null colour means the brand asks for a one-colour mark (black on light, white on dark),
- * so it takes the text colour. 'dark' is the brand's own lighter tint where its colour is too dark on a dark surface.
- * Lifna's own products are not here: they are <x-lifna-brand::product-icon>.
+ * The one registry of brands <x-lifna::brand-logo> knows: Git hosts, ticket tools, AI and hosting providers, services
+ * and Lifna's own products. Marks are SVG files in resources/brand-logos, inlined at render and never fetched.
+ * docs/brand-logos.md covers each brand's source and terms, and how to add one.
  */
 final class BrandLogos
 {
-    /** @var array<string, array{name: string, color: ?string, dark: ?string, guidelines: string, path: string}> */
-    public const LOGOS = [
-        'github' => ['name' => 'GitHub', 'color' => null, 'dark' => null, 'guidelines' => 'https://github.com/logos',
-            'path' => 'M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12'],
-        'gitlab' => ['name' => 'GitLab', 'color' => '#FC6D26', 'dark' => '#FC6D26', 'guidelines' => 'https://about.gitlab.com/handbook/marketing/corporate-marketing/brand-activation/trademark-guidelines/',
-            'path' => 'm23.6004 9.5927-.0337-.0862L20.3.9814a.851.851 0 0 0-.3362-.405.8748.8748 0 0 0-.9997.0539.8748.8748 0 0 0-.29.4399l-2.2055 6.748H7.5375l-2.2057-6.748a.8573.8573 0 0 0-.29-.4412.8748.8748 0 0 0-.9997-.0537.8585.8585 0 0 0-.3362.4049L.4332 9.5015l-.0325.0862a6.0657 6.0657 0 0 0 2.0119 7.0105l.0113.0087.03.0213 4.976 3.7264 2.462 1.8633 1.4995 1.1321a1.0085 1.0085 0 0 0 1.2197 0l1.4995-1.1321 2.4619-1.8633 5.006-3.7489.0125-.01a6.0682 6.0682 0 0 0 2.0094-7.003z'],
-        'bitbucket' => ['name' => 'Bitbucket', 'color' => '#0052CC', 'dark' => '#4C9AFF', 'guidelines' => 'https://atlassian.design/foundations/logos',
-            'path' => 'M.778 1.213a.768.768 0 00-.768.892l3.263 19.81c.084.5.515.868 1.022.873H19.95a.772.772 0 00.77-.646l3.27-20.03a.768.768 0 00-.768-.891zM14.52 15.53H9.522L8.17 8.466h7.561z'],
-        'jira' => ['name' => 'Jira', 'color' => '#0052CC', 'dark' => '#4C9AFF', 'guidelines' => 'https://atlassian.design/foundations/logos/',
-            'path' => 'M11.571 11.513H0a5.218 5.218 0 0 0 5.232 5.215h2.13v2.057A5.215 5.215 0 0 0 12.575 24V12.518a1.005 1.005 0 0 0-1.005-1.005zm5.723-5.756H5.736a5.215 5.215 0 0 0 5.215 5.214h2.129v2.058a5.218 5.218 0 0 0 5.215 5.214V6.758a1.001 1.001 0 0 0-1.001-1.001zM23.013 0H11.455a5.215 5.215 0 0 0 5.215 5.215h2.129v2.057A5.215 5.215 0 0 0 24 12.483V1.005A1.001 1.001 0 0 0 23.013 0Z'],
-        'atlassian' => ['name' => 'Atlassian', 'color' => '#0052CC', 'dark' => '#4C9AFF', 'guidelines' => 'https://atlassian.design/foundations/logos',
-            'path' => 'M7.12 11.084a.683.683 0 00-1.16.126L.075 22.974a.703.703 0 00.63 1.018h8.19a.678.678 0 00.63-.39c1.767-3.65.696-9.203-2.406-12.52zM11.434.386a15.515 15.515 0 00-.906 15.317l3.95 7.9a.703.703 0 00.628.388h8.19a.703.703 0 00.63-1.017L12.63.38a.664.664 0 00-1.196.006z'],
-        'anthropic' => ['name' => 'Anthropic', 'color' => null, 'dark' => null, 'guidelines' => 'https://www.anthropic.com',
-            'path' => 'M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.5409Zm-.3712 10.2232 2.2914-5.9456 2.2914 5.9456Z'],
-        'claude' => ['name' => 'Claude', 'color' => '#D97757', 'dark' => '#D97757', 'guidelines' => 'https://claude.ai',
-            'path' => 'm4.7144 15.9555 4.7174-2.6471.079-.2307-.079-.1275h-.2307l-.7893-.0486-2.6956-.0729-2.3375-.0971-2.2646-.1214-.5707-.1215-.5343-.7042.0546-.3522.4797-.3218.686.0608 1.5179.1032 2.2767.1578 1.6514.0972 2.4468.255h.3886l.0546-.1579-.1336-.0971-.1032-.0972L6.973 9.8356l-2.55-1.6879-1.3356-.9714-.7225-.4918-.3643-.4614-.1578-1.0078.6557-.7225.8803.0607.2246.0607.8925.686 1.9064 1.4754 2.4893 1.8336.3643.3035.1457-.1032.0182-.0728-.164-.2733-1.3539-2.4467-1.445-2.4893-.6435-1.032-.17-.6194c-.0607-.255-.1032-.4674-.1032-.7285L6.287.1335 6.6997 0l.9957.1336.419.3642.6192 1.4147 1.0018 2.2282 1.5543 3.0296.4553.8985.2429.8318.091.255h.1579v-.1457l.1275-1.706.2368-2.0947.2307-2.6957.0789-.7589.3764-.9107.7468-.4918.5828.2793.4797.686-.0668.4433-.2853 1.8517-.5586 2.9021-.3643 1.9429h.2125l.2429-.2429.9835-1.3053 1.6514-2.0643.7286-.8196.85-.9046.5464-.4311h1.0321l.759 1.1293-.34 1.1657-1.0625 1.3478-.8804 1.1414-1.2628 1.7-.7893 1.36.0729.1093.1882-.0183 2.8535-.607 1.5421-.2794 1.8396-.3157.8318.3886.091.3946-.3278.8075-1.967.4857-2.3072.4614-3.4364.8136-.0425.0304.0486.0607 1.5482.1457.6618.0364h1.621l3.0175.2247.7892.522.4736.6376-.079.4857-1.2142.6193-1.6393-.3886-3.825-.9107-1.3113-.3279h-.1822v.1093l1.0929 1.0686 2.0035 1.8092 2.5075 2.3314.1275.5768-.3218.4554-.34-.0486-2.2039-1.6575-.85-.7468-1.9246-1.621h-.1275v.17l.4432.6496 2.3436 3.5214.1214 1.0807-.17.3521-.6071.2125-.6679-.1214-1.3721-1.9246L14.38 17.959l-1.1414-1.9428-.1397.079-.674 7.2552-.3156.3703-.7286.2793-.6071-.4614-.3218-.7468.3218-1.4753.3886-1.9246.3157-1.53.2853-1.9004.17-.6314-.0121-.0425-.1397.0182-1.4328 1.9672-2.1796 2.9446-1.7243 1.8456-.4128.164-.7164-.3704.0667-.6618.4008-.5889 2.386-3.0357 1.4389-1.882.929-1.0868-.0062-.1579h-.0546l-6.3385 4.1164-1.1293.1457-.4857-.4554.0608-.7467.2307-.2429 1.9064-1.3114Z'],
-        'laravel' => ['name' => 'Laravel', 'color' => '#FF2D20', 'dark' => '#FF2D20', 'guidelines' => 'https://github.com/laravel/art/tree/5a8325b064634b900f25dbb6f1cafd888b2d2211',
-            'path' => 'M23.642 5.43a.364.364 0 01.014.1v5.149c0 .135-.073.26-.189.326l-4.323 2.49v4.934a.378.378 0 01-.188.326L9.93 23.949a.316.316 0 01-.066.027c-.008.002-.016.008-.024.01a.348.348 0 01-.192 0c-.011-.002-.02-.008-.03-.012-.02-.008-.042-.014-.062-.025L.533 18.755a.376.376 0 01-.189-.326V2.974c0-.033.005-.066.014-.098.003-.012.01-.02.014-.032a.369.369 0 01.023-.058c.004-.013.015-.022.023-.033l.033-.045c.012-.01.025-.018.037-.027.014-.012.027-.024.041-.034H.53L5.043.05a.375.375 0 01.375 0L9.93 2.647h.002c.015.01.027.021.04.033l.038.027c.013.014.02.03.033.045.008.011.02.021.025.033.01.02.017.038.024.058.003.011.01.021.013.032.01.031.014.064.014.098v9.652l3.76-2.164V5.527c0-.033.004-.066.013-.098.003-.01.01-.02.013-.032a.487.487 0 01.024-.059c.007-.012.018-.02.025-.033.012-.015.021-.03.033-.043.012-.012.025-.02.037-.028.014-.01.026-.023.041-.032h.001l4.513-2.598a.375.375 0 01.375 0l4.513 2.598c.016.01.027.021.042.031.012.01.025.018.036.028.013.014.022.03.034.044.008.012.019.021.024.033.011.02.018.04.024.06.006.01.012.021.015.032zm-.74 5.032V6.179l-1.578.908-2.182 1.256v4.283zm-4.51 7.75v-4.287l-2.147 1.225-6.126 3.498v4.325zM1.093 3.624v14.588l8.273 4.761v-4.325l-4.322-2.445-.002-.003H5.04c-.014-.01-.025-.021-.04-.031-.011-.01-.024-.018-.035-.027l-.001-.002c-.013-.012-.021-.025-.031-.04-.01-.011-.021-.022-.028-.036h-.002c-.008-.014-.013-.031-.02-.047-.006-.016-.014-.027-.018-.043a.49.49 0 01-.008-.057c-.002-.014-.006-.027-.006-.041V5.789l-2.18-1.257zM5.23.81L1.47 2.974l3.76 2.164 3.758-2.164zm1.956 13.505l2.182-1.256V3.624l-1.58.91-2.182 1.255v9.435zm11.581-10.95l-3.76 2.163 3.76 2.163 3.759-2.164zm-.376 4.978L16.21 7.087 14.63 6.18v4.283l2.182 1.256 1.58.908zm-8.65 9.654l5.514-3.148 2.756-1.572-3.757-2.163-4.323 2.489-3.941 2.27z'],
-        'stripe' => ['name' => 'Stripe', 'color' => '#635BFF', 'dark' => '#7A73FF', 'guidelines' => 'https://stripe.com/newsroom/information',
-            'path' => 'M13.976 9.15c-2.172-.806-3.356-1.426-3.356-2.409 0-.831.683-1.305 1.901-1.305 2.227 0 4.515.858 6.09 1.631l.89-5.494C18.252.975 15.697 0 12.165 0 9.667 0 7.589.654 6.104 1.872 4.56 3.147 3.757 4.992 3.757 7.218c0 4.039 2.467 5.76 6.476 7.219 2.585.92 3.445 1.574 3.445 2.583 0 .98-.84 1.545-2.354 1.545-1.875 0-4.965-.921-6.99-2.109l-.9 5.555C5.175 22.99 8.385 24 11.714 24c2.641 0 4.843-.624 6.328-1.813 1.664-1.305 2.525-3.236 2.525-5.732 0-4.128-2.524-5.851-6.594-7.305h.003z'],
-        'drupal' => ['name' => 'Drupal', 'color' => '#0678BE', 'dark' => '#3BA3E0', 'guidelines' => 'https://www.drupal.org/about/media-kit/logos',
-            'path' => 'M15.78 5.113C14.09 3.425 12.48 1.815 11.998 0c-.48 1.815-2.09 3.425-3.778 5.113-2.534 2.53-5.405 5.4-5.405 9.702a9.184 9.185 0 1018.368 0c0-4.303-2.871-7.171-5.405-9.702M6.72 16.954c-.563-.019-2.64-3.6 1.215-7.416l2.55 2.788a.218.218 0 01-.016.325c-.61.625-3.204 3.227-3.527 4.126-.066.186-.164.18-.222.177M12 21.677a3.158 3.158 0 01-3.158-3.159 3.291 3.291 0 01.787-2.087c.57-.696 2.37-2.655 2.37-2.655s1.774 1.988 2.367 2.649a3.09 3.09 0 01.792 2.093A3.158 3.158 0 0112 21.677m6.046-5.123c-.068.15-.223.398-.431.405-.371.014-.411-.177-.686-.583-.604-.892-5.864-6.39-6.848-7.455-.866-.935-.122-1.595.223-1.94C10.736 6.547 12 5.285 12 5.285s3.766 3.574 5.336 6.016c1.57 2.443 1.029 4.556.71 5.253'],
-        'google' => ['name' => 'Google', 'color' => '#4285F4', 'dark' => '#4285F4', 'guidelines' => 'https://about.google/brand-resource-center/brand-elements/',
-            'path' => 'M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z'],
-        'hetzner' => ['name' => 'Hetzner', 'color' => '#D50C2D', 'dark' => '#D50C2D', 'guidelines' => 'https://www.hetzner.com',
-            'path' => 'M0 0v24h24V0H0zm4.602 4.025h2.244c.509 0 .716.215.716.717v5.64h8.883v-5.64c0-.509.215-.717.717-.717h2.229c.5 0 .71.23.724.717v14.516c0 .509-.215.717-.717.717h-2.23c-.51 0-.717-.215-.717-.717v-5.735H7.562v5.735c0 .516-.215.717-.716.717H4.602c-.51 0-.717-.208-.717-.717V4.742c0-.509.207-.717.717-.717z'],
-        'digitalocean' => ['name' => 'DigitalOcean', 'color' => '#0080FF', 'dark' => '#0080FF', 'guidelines' => 'https://www.digitalocean.com/press/',
-            'path' => 'M12.04 0C5.408-.02.005 5.37.005 11.992h4.638c0-4.923 4.882-8.731 10.064-6.855a6.95 6.95 0 014.147 4.148c1.889 5.177-1.924 10.055-6.84 10.064v-4.61H7.391v4.623h4.61V24c7.86 0 13.967-7.588 11.397-15.83-1.115-3.59-3.985-6.446-7.575-7.575A12.8 12.8 0 0012.039 0zM7.39 19.362H3.828v3.564H7.39zm-3.563 0v-2.978H.85v2.978z'],
-        'googlecloud' => ['name' => 'Google Cloud', 'color' => '#4285F4', 'dark' => '#4285F4', 'guidelines' => 'https://cloud.google.com',
-            'path' => 'M12.19 2.38a9.344 9.344 0 0 0-9.234 6.893c.053-.02-.055.013 0 0-3.875 2.551-3.922 8.11-.247 10.941l.006-.007-.007.03a6.717 6.717 0 0 0 4.077 1.356h5.173l.03.03h5.192c6.687.053 9.376-8.605 3.835-12.35a9.365 9.365 0 0 0-2.821-4.552l-.043.043.006-.05A9.344 9.344 0 0 0 12.19 2.38zm-.358 4.146c1.244-.04 2.518.368 3.486 1.15a5.186 5.186 0 0 1 1.862 4.078v.518c3.53-.07 3.53 5.262 0 5.193h-5.193l-.008.009v-.04H6.785a2.59 2.59 0 0 1-1.067-.23h.001a2.597 2.597 0 1 1 3.437-3.437l3.013-3.012A6.747 6.747 0 0 0 8.11 8.24c.018-.01.04-.026.054-.023a5.186 5.186 0 0 1 3.67-1.69z'],
-        'cloudflare' => ['name' => 'Cloudflare', 'color' => '#F38020', 'dark' => '#F38020', 'guidelines' => 'https://www.cloudflare.com/trademark/',
-            'path' => 'M16.5088 16.8447c.1475-.5068.0908-.9707-.1553-1.3154-.2246-.3164-.6045-.499-1.0615-.5205l-8.6592-.1123a.1559.1559 0 0 1-.1333-.0713c-.0283-.042-.0351-.0986-.021-.1553.0278-.084.1123-.1484.2036-.1562l8.7359-.1123c1.0351-.0489 2.1601-.8868 2.5537-1.9136l.499-1.3013c.0215-.0561.0293-.1128.0147-.168-.5625-2.5463-2.835-4.4453-5.5499-4.4453-2.5039 0-4.6284 1.6177-5.3876 3.8614-.4927-.3658-1.1187-.5625-1.794-.499-1.2026.119-2.1665 1.083-2.2861 2.2856-.0283.31-.0069.6128.0635.894C1.5683 13.171 0 14.7754 0 16.752c0 .1748.0142.3515.0352.5273.0141.083.0844.1475.1689.1475h15.9814c.0909 0 .1758-.0645.2032-.1553l.12-.4268zm2.7568-5.5634c-.0771 0-.1611 0-.2383.0112-.0566 0-.1054.0415-.127.0976l-.3378 1.1744c-.1475.5068-.0918.9707.1543 1.3164.2256.3164.6055.498 1.0625.5195l1.8437.1133c.0557 0 .1055.0263.1329.0703.0283.043.0351.1074.0214.1562-.0283.084-.1132.1485-.204.1553l-1.921.1123c-1.041.0488-2.1582.8867-2.5527 1.914l-.1406.3585c-.0283.0713.0215.1416.0986.1416h6.5977c.0771 0 .1474-.0489.169-.126.1122-.4082.1757-.837.1757-1.2803 0-2.6025-2.125-4.727-4.7344-4.727'],
-        'bunny' => ['name' => 'bunny.net', 'color' => '#FFAA49', 'dark' => '#FFAA49', 'guidelines' => 'https://bunny.net',
-            'path' => 'm12.978 3.828 5.642 3.104L13.436 0c-.86 1.126-1.033 2.59-.459 3.828ZM10.398 15.03c.688 0 1.262.563 1.262 1.294 0 .676-.574 1.239-1.32 1.239-.688 0-1.261-.563-1.261-1.239.057-.675.63-1.294 1.32-1.294ZM6.497 1.033l15.832 8.444c.402.169.516.62.344 1.013a.512.512 0 0 1-.344.338 10.919 10.919 0 0 1-3.9 1.463l-3.328 6.643s-1.032 2.308-3.9 1.407c1.204-1.182 2.638-2.252 2.638-4.053 0-1.914-1.549-3.434-3.499-3.434-1.95 0-3.5 1.52-3.5 3.434 0 2.364 2.41 3.378 3.73 5.01.573.844.516 1.97-.173 2.702-1.606-1.576-4.76-4.278-6.08-6.023a5.55 5.55 0 0 1-1.147-3.096c.114-2.477 1.835-4.616 4.244-5.348.746-.225 1.492-.281 2.238-.281 1.032.056 2.065.394 2.983.9 1.434.789 2.065.62 3.04-.225.573-.45 1.204-1.97.23-2.308a6.096 6.096 0 0 0-.976-.225C13.152 7.056 9.994 6.72 8.847 6.1 7.01 5.087 5.749 3.003 6.497 1.034ZM2.46 8.656c.631 0 1.21.516 1.21 1.187v1.186H2.46c-.631 0-1.21-.516-1.21-1.186 0-.62.526-1.187 1.21-1.187Z'],
-        'resend' => ['name' => 'Resend', 'color' => null, 'dark' => null, 'guidelines' => 'https://resend.com/brand',
-            'path' => 'M14.679 0c4.648 0 7.413 2.765 7.413 6.434s-2.765 6.434-7.413 6.434H12.33L24 24h-8.245l-8.88-8.44c-.636-.588-.93-1.273-.93-1.86 0-.831.587-1.565 1.713-1.883l4.574-1.224c1.737-.465 2.936-1.81 2.936-3.572 0-2.153-1.761-3.4-3.939-3.4H0V0z'],
-        'redis' => ['name' => 'Redis', 'color' => '#FF4438', 'dark' => '#FF4438', 'guidelines' => 'https://redis.io/brand-guidelines',
-            'path' => 'M22.71 13.145c-1.66 2.092-3.452 4.483-7.038 4.483-3.203 0-4.397-2.825-4.48-5.12.701 1.484 2.073 2.685 4.214 2.63 4.117-.133 6.94-3.852 6.94-7.239 0-4.05-3.022-6.972-8.268-6.972-3.752 0-8.4 1.428-11.455 3.685C2.59 6.937 3.885 9.958 4.35 9.626c2.648-1.904 4.748-3.13 6.784-3.744C8.12 9.244.886 17.05 0 18.425c.1 1.261 1.66 4.648 2.424 4.648.232 0 .431-.133.664-.365a100.49 100.49 0 0 0 5.54-6.765c.222 3.104 1.748 6.898 6.014 6.898 3.819 0 7.604-2.756 9.33-8.965.2-.764-.73-1.361-1.261-.73zm-4.349-5.013c0 1.959-1.926 2.922-3.685 2.922-.941 0-1.664-.247-2.235-.568 1.051-1.592 2.092-3.225 3.21-4.973 1.972.334 2.71 1.43 2.71 2.619z'],
-        'meilisearch' => ['name' => 'Meilisearch', 'color' => '#FF5CAA', 'dark' => '#FF5CAA', 'guidelines' => 'https://www.meilisearch.com',
-            'path' => 'm6.505 18.998 4.434-11.345a4.168 4.168 0 0 1 3.882-2.651h2.674l-4.434 11.345a4.169 4.169 0 0 1-3.883 2.651H6.505Zm6.505 0 4.434-11.345a4.169 4.169 0 0 1 3.883-2.651H24l-4.434 11.345a4.168 4.168 0 0 1-3.882 2.651H13.01Zm-13.01 0L4.434 7.653a4.168 4.168 0 0 1 3.882-2.651h2.674L6.556 16.347a4.169 4.169 0 0 1-3.883 2.651H0Z'],
-        'rabbitmq' => ['name' => 'RabbitMQ', 'color' => '#FF6600', 'dark' => '#FF6600', 'guidelines' => 'https://www.rabbitmq.com/trademark-guidelines.html',
-            'path' => 'M23.035 9.601h-7.677a.956.956 0 01-.962-.962V.962a.956.956 0 00-.962-.956H10.56a.956.956 0 00-.962.956V8.64a.956.956 0 01-.962.962H5.762a.956.956 0 01-.961-.962V.962A.956.956 0 003.839 0H.959a.956.956 0 00-.956.962v22.076A.956.956 0 00.965 24h22.07a.956.956 0 00.962-.962V10.58a.956.956 0 00-.962-.98zm-3.86 8.152a1.437 1.437 0 01-1.437 1.443h-1.924a1.437 1.437 0 01-1.436-1.443v-1.917a1.437 1.437 0 011.436-1.443h1.924a1.437 1.437 0 011.437 1.443z'],
-        'newrelic' => ['name' => 'New Relic', 'color' => '#1CE783', 'dark' => '#1CE783', 'guidelines' => 'https://newrelic.com/about/media-assets#guidelines',
-            'path' => 'M8.0015 14.3091v7.384L12.0008 24V12.0008L1.6078 5.9996v4.6167ZM12.0008 0 2.8232 5.2976 6.8209 7.606l5.1799-2.9893 6.3936 3.6913v7.384l-5.1783 2.9908v4.6167l9.176-5.2991V5.9996Z'],
+    /** The brand's published terms allow its mark for naming an integration. */
+    public const PERMITTED = 'permitted';
+
+    /** The brand publishes no terms; its mark is used only to name the service. */
+    public const UNSTATED = 'unstated';
+
+    /** The brand's published terms ask for permission first. No mark is bundled, so a monogram shows until it is given. */
+    public const PERMISSION_NEEDED = 'permission-needed';
+
+    /** Lifna's own marks, drawn by the lifna-brand components. */
+    public const OWN = 'own';
+
+    /**
+     * color: null when the file has its own colours, or when the brand's mark is black or white and so takes the text colour.
+     * dark: only where the brand's colour is too dark for a dark surface.
+     * scale: optical balance. Marks that fill their square look bigger than open ones, so they are drawn slightly smaller.
+     *
+     * @var array<string, array{name: string, usage: string, terms?: string, color?: string, dark?: string, scale?: float, monogram?: string, component?: string, props?: array<string, string>}>
+     */
+    public const BRANDS = [
+        'github' => ['name' => 'GitHub', 'usage' => self::PERMITTED, 'terms' => 'https://brand.github.com/foundations/logo'],
+        'gitlab' => ['name' => 'GitLab', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'GL', 'terms' => 'https://handbook.gitlab.com/handbook/marketing/brand-and-product-marketing/brand/brand-activation/trademark-guidelines/'],
+        'bitbucket' => ['name' => 'Bitbucket', 'usage' => self::PERMITTED, 'scale' => 0.9, 'terms' => 'https://www.atlassian.com/legal/trademark'],
+
+        'jira' => ['name' => 'Jira', 'usage' => self::PERMITTED, 'scale' => 0.9, 'terms' => 'https://www.atlassian.com/legal/trademark'],
+        'atlassian' => ['name' => 'Atlassian', 'usage' => self::PERMITTED, 'color' => '#1868DB', 'dark' => '#357DE8', 'terms' => 'https://www.atlassian.com/legal/trademark'],
+        'linear' => ['name' => 'Linear', 'usage' => self::PERMITTED, 'color' => '#232326', 'dark' => '#F7F8F8', 'scale' => 0.96, 'terms' => 'https://linear.app/brand'],
+
+        'anthropic' => ['name' => 'Anthropic', 'usage' => self::UNSTATED],
+        'claude' => ['name' => 'Claude', 'usage' => self::UNSTATED, 'color' => '#D97757'],
+        'openai' => ['name' => 'OpenAI', 'usage' => self::PERMITTED, 'terms' => 'https://openai.com/brand/'],
+        'google-gemini' => ['name' => 'Google Gemini', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'Ge', 'terms' => 'https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/'],
+
+        // Google allows its G on a "Sign in with Google" button, in its own four colours only.
+        'google' => ['name' => 'Google', 'usage' => self::PERMITTED, 'terms' => 'https://developers.google.com/identity/branding-guidelines'],
+
+        'hetzner' => ['name' => 'Hetzner', 'usage' => self::UNSTATED, 'scale' => 0.88],
+        'digitalocean' => ['name' => 'DigitalOcean', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'DO', 'terms' => 'https://www.digitalocean.com/legal/trademark-usage-guidelines'],
+        'aws' => ['name' => 'AWS', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'AW', 'terms' => 'https://aws.amazon.com/trademark-guidelines'],
+        'google-cloud' => ['name' => 'Google Cloud', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'GC', 'terms' => 'https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/'],
+        'azure' => ['name' => 'Azure', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'Az', 'terms' => 'https://microsoft.com/legal/intellectualproperty/trademarks'],
+        'vultr' => ['name' => 'Vultr', 'usage' => self::PERMITTED, 'color' => '#007BFC', 'terms' => 'https://www.vultr.com/company/brand-assets'],
+        'linode' => ['name' => 'Linode', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'Li', 'terms' => 'https://akamai.com/site/es/documents/akamai/akamai-brand-guide-for-third-party-use.pdf'],
+
+        'cloudflare' => ['name' => 'Cloudflare', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'CF', 'terms' => 'https://www.cloudflare.com/trademark/'],
+        'bunny' => ['name' => 'Bunny.net', 'usage' => self::UNSTATED],
+        'resend' => ['name' => 'Resend', 'usage' => self::PERMITTED, 'scale' => 0.92, 'terms' => 'https://resend.com/brand'],
+        'logzio' => ['name' => 'Logz.io', 'usage' => self::UNSTATED, 'color' => '#053447', 'dark' => '#FFFFFF'],
+        'newrelic' => ['name' => 'New Relic', 'usage' => self::PERMITTED, 'color' => '#000000', 'dark' => '#1CE783', 'terms' => 'https://newrelic.com/about/media-assets'],
+        'redis' => ['name' => 'Redis', 'usage' => self::UNSTATED, 'color' => '#FF4438'],
+        'meilisearch' => ['name' => 'Meilisearch', 'usage' => self::UNSTATED, 'color' => '#FF5CAA'],
+        'rabbitmq' => ['name' => 'RabbitMQ', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'RQ', 'terms' => 'https://www.rabbitmq.com/trademark-guidelines.html'],
+        'stripe' => ['name' => 'Stripe', 'usage' => self::PERMITTED, 'color' => '#635BFF', 'scale' => 0.92, 'terms' => 'https://stripe.com/legal/marks'],
+
+        'drupal' => ['name' => 'Drupal', 'usage' => self::PERMITTED, 'color' => '#0678BE', 'terms' => 'https://www.drupal.org/about/trademark'],
+        'laravel' => ['name' => 'Laravel', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'La', 'terms' => 'https://laravel.com/legal/trademark'],
+
+        // The company has no symbol yet, so Lifna itself is its wordmark: wider than the square every other mark sits in.
+        'lifna' => ['name' => 'Lifna', 'usage' => self::OWN, 'component' => 'lifna-brand::logo'],
+        'lifna-cloud' => ['name' => 'Lifna Cloud', 'usage' => self::OWN, 'component' => 'lifna-brand::product-icon', 'props' => ['product' => 'cloud']],
+        'lifna-pilot' => ['name' => 'Lifna Pilot', 'usage' => self::OWN, 'component' => 'lifna-brand::product-icon', 'props' => ['product' => 'pilot']],
     ];
 
-    /** @return array{name: string, color: ?string, dark: ?string, guidelines: string, path: string}|null */
-    public static function get(string $brand): ?array
+    /** Other names apps already store for the same brand. */
+    private const ALIASES = [
+        'digital-ocean' => 'digitalocean',
+        'gemini' => 'google-gemini',
+        'amazon-web-services' => 'aws',
+        'googlecloud' => 'google-cloud',
+        'gcp' => 'google-cloud',
+        'microsoft-azure' => 'azure',
+        'bunny-net' => 'bunny',
+        'bunnynet' => 'bunny',
+        'new-relic' => 'newrelic',
+        'logz-io' => 'logzio',
+    ];
+
+    /** @var array<string, string> */
+    private static array $svg = [];
+
+    /** The registry key for a key, display name or alias ("Bunny.net", "GCP"), or null for a brand that isn't registered. */
+    public static function key(?string $brand): ?string
     {
-        return self::LOGOS[strtolower(trim($brand))] ?? null;
+        $slug = Str::slug((string) $brand);
+        $key = self::ALIASES[$slug] ?? $slug;
+
+        return isset(self::BRANDS[$key]) ? $key : null;
+    }
+
+    /** @return array{name: string, usage: string, terms?: string, color?: string, dark?: string, scale?: float, monogram?: string, component?: string, props?: array<string, string>}|null */
+    public static function get(?string $brand): ?array
+    {
+        $key = self::key($brand);
+
+        return $key === null ? null : self::BRANDS[$key];
+    }
+
+    public static function path(string $key): string
+    {
+        return dirname(__DIR__) . "/resources/brand-logos/{$key}.svg";
+    }
+
+    /** What goes inside the mark's <svg>, or null when no mark is bundled. Gradient ids are made unique, as one page can show a mark many times. */
+    public static function markup(string $key): ?string
+    {
+        if (! is_file(self::path($key))) {
+            return null;
+        }
+        $svg = self::$svg[$key] ??= trim((string) preg_replace('/^\s*<svg[^>]*>|<\/svg>\s*$/', '', (string) file_get_contents(self::path($key))));
+        if (! str_contains($svg, 'url(#')) {
+            return $svg;
+        }
+        $id = Id::make('brand');
+
+        return preg_replace(['/ id="([^"]+)"/', '/url\(#([^)]+)\)/'], [' id="' . $id . '-$1"', 'url(#' . $id . '-$1)'], $svg);
     }
 }
