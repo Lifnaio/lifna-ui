@@ -59,3 +59,23 @@ test('command palette items without href are buttons that dispatch an action', f
     expect($html)->toContain('data-command-action="theme-dark"')->toMatch('/data-command-action="pin"[^>]*data-keep-open/')
         ->toContain('href="/"')->toContain('Nothing found')->not->toContain('project, task or setting');
 });
+
+it('folds a disclosure to its title and summary, opens it on request and keeps the heading level', function () {
+    $html = Blade::render('<x-lifna::disclosure title="Jira" summary="3 projects linked" id="jira">Settings</x-lifna::disclosure>');
+
+    expect($html)->toContain('<details id="jira" data-lifna-disclosure')
+        ->not->toMatch('/data-lifna-disclosure\s+open/')
+        ->toContain('<h3 id="jira-title"')
+        ->toContain('data-lifna-disclosure-summary>3 projects linked</span>')
+        ->toContain('aria-hidden="true"')
+        ->toContain('rounded-card border border-line bg-surface');
+
+    $open = Blade::render('<x-lifna::disclosure title="Repositories" :open="true" :level="2" :framed="false">
+        <x-slot:aside><x-lifna::badge tone="danger">Failing</x-lifna::badge></x-slot:aside>
+        Body
+    </x-lifna::disclosure>');
+    expect($open)->toMatch('/data-lifna-disclosure\s+open/')
+        ->toContain('<h2 id=')
+        ->toContain('Failing')
+        ->not->toContain('rounded-card border border-line bg-surface');
+});
