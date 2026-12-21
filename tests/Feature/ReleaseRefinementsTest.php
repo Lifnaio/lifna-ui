@@ -59,3 +59,14 @@ test('command palette items without href are buttons that dispatch an action', f
     expect($html)->toContain('data-command-action="theme-dark"')->toMatch('/data-command-action="pin"[^>]*data-keep-open/')
         ->toContain('href="/"')->toContain('Nothing found')->not->toContain('project, task or setting');
 });
+
+test('health summary picks columns that leave no empty cells', function (): void {
+    $items = fn (int $n): array => array_map(fn (int $i): array => ['name' => "Item $i", 'status' => 'success'], range(1, $n));
+    $render = fn (array $items, ?int $columns = null): string => Blade::render('<x-lifna::health-summary :items="$items" :columns="$columns" />', ['items' => $items, 'columns' => $columns]);
+
+    expect($render($items(4)))->not->toContain('lg:grid-cols-3')->not->toContain('lg:grid-cols-4')->not->toContain('hidden bg-surface lg:block');
+    expect($render($items(6)))->toContain('lg:grid-cols-3')->not->toContain('hidden bg-surface lg:block');
+    expect(substr_count($render($items(5)), 'hidden bg-surface lg:block'))->toBe(1);
+    expect($render($items(4), 4))->toContain('lg:grid-cols-4');
+    expect(substr_count($render($items(3), 2), 'aria-hidden="true"></li>'))->toBe(1);
+});

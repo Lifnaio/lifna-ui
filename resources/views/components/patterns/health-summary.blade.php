@@ -11,6 +11,7 @@
     'unknownLabel' => 'Status unknown',
     'attentionLabel' => null, // e.g. ':count need attention'; :count is replaced
     'reviewLabel' => 'Review', // link text for a note's href
+    'columns' => null, // 2 | 3 | 4 cells per row from 64em; left out, it picks the one that leaves no empty cells (2 or 4 items: 2, otherwise 3)
 ])
 @php
     $dot = ['success' => 'bg-success', 'warning' => 'bg-warning', 'danger' => 'bg-danger', 'running' => 'bg-accent', 'neutral' => 'bg-fg-subtle', 'pending' => 'border-[1.5px] border-fg-subtle', 'unknown' => 'border-[1.5px] border-dashed border-fg-subtle'];
@@ -60,7 +61,11 @@
             </div>
         @endif
     @endforeach
-    <ul class="grid gap-px bg-line sm:grid-cols-2 lg:grid-cols-3">
+    @php
+        $count = count($items);
+        $columns = in_array((int) $columns, [2, 3, 4], true) ? (int) $columns : (in_array($count, [2, 4], true) ? 2 : 3);
+    @endphp
+    <ul @class(['grid gap-px bg-line sm:grid-cols-2', 'lg:grid-cols-3' => $columns === 3, 'lg:grid-cols-4' => $columns === 4])>
         @foreach ($items as $item)
             @php $status = $item['status'] ?? 'unknown'; $tag = !empty($item['href']) ? 'a' : 'div'; @endphp
             <li class="bg-surface">
@@ -81,12 +86,13 @@
             </li>
         @endforeach
         {{-- Fill the last row, so an uneven count does not leave a cell showing the divider colour. --}}
-        @php $count = count($items); @endphp
         @if ($count % 2 === 1)
-            <li class="hidden bg-surface sm:block lg:hidden" aria-hidden="true"></li>
+            <li @class(['hidden bg-surface sm:block', 'lg:hidden' => $columns !== 2]) aria-hidden="true"></li>
         @endif
-        @for ($i = 0; $i < (3 - ($count % 3)) % 3; $i++)
-            <li class="hidden bg-surface lg:block" aria-hidden="true"></li>
-        @endfor
+        @if ($columns !== 2)
+            @for ($i = 0; $i < ($columns - ($count % $columns)) % $columns; $i++)
+                <li class="hidden bg-surface lg:block" aria-hidden="true"></li>
+            @endfor
+        @endif
     </ul>
 </section>

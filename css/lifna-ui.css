@@ -314,6 +314,17 @@
             flex: 1 0 auto;
             overflow: visible;
         }
+
+        /* Drawers are used by touch: every control in one is at least 44px tall (WCAG 2.5.5), whatever its desktop size.
+           Inline links in running text are unaffected, since min-height does not apply to inline boxes. */
+        [data-lifna-drawer] :is(a[href], button) {
+            min-height: 2.75rem;
+        }
+
+        [data-lifna-drawer] [data-lifna-drawer-close] {
+            height: 2.75rem;
+            width: 2.75rem;
+        }
     }
 
     .lifna-drawer-backdrop {
