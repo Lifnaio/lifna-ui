@@ -35,7 +35,7 @@
     </x-lifna::dialog>
 
     <div class="flex">
-        <aside class="sticky top-0 hidden h-screen w-64 flex-shrink-0 flex-col border-r border-line bg-canvas lg:flex" aria-label="Sidebar">
+        <aside class="sticky top-0 hidden h-screen w-64 flex-shrink-0 flex-col border-r border-line bg-surface lg:flex" aria-label="Sidebar">
             <div class="flex h-14 items-center justify-between gap-2 px-4">
                 <x-lifna-brand::product-switcher current="cloud" :products="[
                     ['product' => 'cloud', 'href' => '#overview', 'description' => 'Hosting for Drupal and Laravel'],

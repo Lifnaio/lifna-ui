@@ -130,7 +130,7 @@ Components are grouped in layers, but every tag is flat (`<x-lifna::button>`):
 | --- | --- | --- |
 | Primitives | You need one control or mark | `button`, `input`, `badge`, `checkbox`, `link`, `steps` |
 | Components | You need a self-contained widget | `dialog`, `dropdown`, `table`, `chart`, `toast`, `command-palette` |
-| Patterns | A recurring composition fits your data | `health-summary`, `resource-tree`, `task-item`, `timeline`, `approval-panel`, `settings-section`, `composer`, `activity-summary` |
+| Patterns | A recurring composition fits your data | `health-summary`, `resource-tree`, `task-item`, `timeline`, `approval-panel`, `settings-section`, `disclosure`, `composer`, `activity-summary` |
 | Layouts | You are building the shell or navigation | `app-shell`, `app-sidebar`, `top-nav`, `page-header`, `split-view` |
 
 Patterns take generic data and every label from the app, so the same `resource-tree` can draw servers, sites or anything else with three levels.
@@ -153,9 +153,10 @@ Some choices that come up often:
 | A menu of actions | `dropdown` | A custom popover |
 | A box to write a message in | `composer`, with attachments and choices in its `tools` slot | A textarea with a separate Send button |
 | Finished activity in a conversation | `activity-summary`, folded to one line | A card for every step |
+| A long page of settings or details that should read at a glance | `disclosure`, each folded to a title and a one-line summary, blockers passed `open` | Every section expanded, or a home-made `<details>` |
 | A short fixed sequence (a lifecycle, a setup) | `steps` | A row of badges |
 
-The three conversation components have their own page, with every property, slot and state: [conversation.md](conversation.md).
+The three conversation components have their own page, with every property, slot and state: [conversation.md](conversation.md). Sign-in, registration and two-factor pages use `auth-shell` and its parts: [auth.md](auth.md).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="screenshots/composer-states-dark.png">
@@ -211,6 +212,8 @@ Every colour is a CSS variable, so one class works in both themes. Change a toke
   <source media="(prefers-color-scheme: dark)" srcset="screenshots/brand-dark.png">
   <img alt="The Brand page of the showcase: product icons and logos" src="screenshots/brand-light.png">
 </picture>
+
+Third-party services (GitHub, GitLab, Bitbucket, Jira, Atlassian, Anthropic, Claude, Google, Laravel, Stripe, Drupal) use `<x-lifna::brand-logo brand="github" />`: the official mark, bundled in `src/BrandLogos.php` from Simple Icons (CC0) with a link to each brand's guidelines, so nothing is fetched at run time. Every mark sits in the same square (`size` xs to xl), in the brand's colour with its own lighter tint in dark mode, or in the surrounding text colour where the brand asks for black and white (so it reads inside a primary button too); `mono` forces one colour. It is decorative unless you pass `label`. Keep what surrounds it neutral and don't use brand marks in navigation. A service with no bundled mark gets a neutral monogram, never an invented logo. `provider-button` uses these marks.
 
 Lifna's own logo, product icons and product switcher live in the opt-in `<x-lifna-brand::…>` namespace. The generic `<x-lifna::logo>`, `product-icon` and `product-switcher` take any wordmark and symbol, so another product can use lifna-ui without Lifna's branding.
 

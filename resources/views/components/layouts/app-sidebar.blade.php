@@ -16,6 +16,8 @@
     One sidebar, three behaviours: persistent, collapsible to an icon rail, and an off-canvas drawer on small screens,
     so the navigation is written once. Inside it, mark text that should become a tooltip when collapsed with
     data-sidebar-label, and anything to drop with data-sidebar-hide; the shared components already do.
+    The sidebar sits on the surface colour, like the header, so it reads as app chrome against the canvas
+    behind the page in both themes; hover and current states use subtle, which shows on it.
 --}}
 <div id="{{ $id }}" data-lifna-sidebar @if ($drawer) data-lifna-drawer @endif @if ($collapsible) data-collapsible @endif
     data-collapsed="{{ $collapsible && $collapsed ? 'true' : 'false' }}" @if ($persist) data-persist="{{ $persist }}" @endif
@@ -37,10 +39,11 @@
     @isset($header)
         <div data-sidebar-header {{ $header->attributes->class(['flex flex-shrink-0 flex-col gap-2 px-3 pt-3']) }}>{{ $header }}</div>
     @endisset
-    @if ($title)
-        <h2 data-sidebar-label class="px-5 pb-1 pt-5 text-sm font-semibold text-fg @if ($drawer) max-lg:sr-only @endif">{{ $title }}</h2>
-    @endif
     <nav aria-label="{{ $label }}" class="min-h-0 flex-1 overflow-y-auto px-3 pb-4 pt-2">
+        {{-- Inside the landmark, so no content sits outside one (axe "region"). --}}
+        @if ($title)
+            <h2 data-sidebar-label class="px-2 pb-1 pt-3 text-sm font-semibold text-fg @if ($drawer) max-lg:sr-only @endif">{{ $title }}</h2>
+        @endif
         {{ $slot }}
     </nav>
     @isset($footer)
