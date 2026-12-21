@@ -19,9 +19,9 @@ test('a brand logo is the bundled official mark, in the brand colour with its da
 });
 
 test('brands that ask for a one-colour mark, and mono logos, take the text colour', function (): void {
-    expect(Blade::render('<x-lifna::brand-logo brand="github" />'))->toContain('text-fg')->not->toContain('--brand-mark');
+    expect(Blade::render('<x-lifna::brand-logo brand="github" />'))->toContain('fill-current')->not->toContain('text-fg')->not->toContain('--brand-mark');
     expect(Blade::render('<x-lifna::brand-logo brand="anthropic" />'))->not->toContain('--brand-mark');
-    expect(Blade::render('<x-lifna::brand-logo brand="stripe" mono />'))->toContain('text-fg')->not->toContain('--brand-mark');
+    expect(Blade::render('<x-lifna::brand-logo brand="stripe" mono />'))->toContain('fill-current')->not->toContain('text-fg')->not->toContain('--brand-mark');
 });
 
 test('a name with no bundled mark gets a neutral monogram, never an invented logo', function (): void {
