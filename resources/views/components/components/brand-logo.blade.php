@@ -1,5 +1,5 @@
 @props([
-    'brand', // github | gitlab | bitbucket | jira | atlassian | anthropic | claude | laravel | stripe | drupal, or any name
+    'brand', // github | gitlab | bitbucket | jira | atlassian | anthropic | claude | laravel | stripe | drupal | hetzner | digitalocean | googlecloud | cloudflare | bunny | redis | meilisearch | rabbitmq | resend | newrelic, or any name
     'size' => 'md', // xs 0.875rem | sm 1rem | md 1.25rem | lg 1.5rem | xl 2rem
     'label' => null, // the accessible name; leave out when the brand's name is written beside the mark
     'mono' => false, // one colour (the surrounding text colour), e.g. in a primary button or on a coloured background
