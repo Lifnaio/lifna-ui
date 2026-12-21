@@ -20,6 +20,7 @@ v0.3.1 is a small patch for products that put their navigation in a sidebar, so 
 
 - **`health-summary`** takes `columns` (2, 3 or 4 cells per row from 64em). Left out, it picks two columns for two or four items and three otherwise, so a four-item summary no longer leaves two empty cells on wide screens. Filler cells are still added when a row cannot be filled, so no divider colour shows through.
 - **Drawers**: below 64em, every button and link block in a drawer (nav items, switchers, search, theme choices, the close button) is at least 44px tall (WCAG 2.5.5 target size). Desktop sidebars keep their compact sizes.
+- **`chart`** keeps a `null` value as a gap: bars leave the slot empty, lines break around it, and the tip and screen reader table say the `missing` text (default "No data") instead of 0. Missing measurements no longer look like zero.
 
 ## Tests
 

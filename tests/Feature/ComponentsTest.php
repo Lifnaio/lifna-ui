@@ -177,6 +177,20 @@ test('chart formats its axis and tips and survives having no data', function ():
     expect($html)->toContain('data-chart-max>$0.00<')->not->toContain('<rect');
 });
 
+test('chart keeps unmeasured points as gaps, never zeros', function (): void {
+    $html = Blade::render(<<<'BLADE'
+        <x-lifna::chart title="Visitors" missing="Not counted"
+            :series="[['label' => 'Visitors', 'values' => [4, null, 8, 2]]]"
+            :labels="['Mon', 'Tue', 'Wed', 'Thu']" />
+        BLADE);
+
+    expect($html)
+        ->toContain('points="0,50 0,50"')
+        ->toContain('points="2.667,0 4,75"')
+        ->toContain('<td>Not counted</td>')
+        ->not->toContain('<td>0</td>');
+});
+
 test('chart panel joins charts into one card with a footer row', function (): void {
     $html = Blade::render(<<<'BLADE'
         <x-lifna::chart-panel title="lifna_cloud" subtitle="Laravel MySQL" icon="lucide:database">
