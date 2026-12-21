@@ -34,7 +34,7 @@ Don't use them in navigation or as interface icons: those stay monochrome Lucide
 Terms were read on 21 December 2026. This is a reading of public pages, not legal advice.
 
 - **Permitted:** the owner's published terms allow the mark for naming a real integration.
-- **No published terms:** none were found, so the mark is used only to name the service.
+- **No published terms:** no public page setting them out was found, so the mark is used only to name the service.
 - **Permission needed:** the owner's terms ask for permission or a licence first. No mark is bundled, and a two-letter monogram shows instead.
 
 | Key | Brand | Usage | Source of the mark | Terms |
@@ -61,6 +61,10 @@ Terms were read on 21 December 2026. This is a reading of public pages, not lega
 | `bunny` | Bunny.net | No published terms | gilbarbara/logos (CC0) |  |
 | `resend` | Resend | Permitted | Simple Icons 16.41 (CC0) | [Terms](https://resend.com/brand) |
 | `logzio` | Logz.io | No published terms | Logz.io's own documentation repository |  |
+| `newrelic` | New Relic | Permitted | Simple Icons 16.41 (CC0) | [Terms](https://newrelic.com/about/media-assets) |
+| `redis` | Redis | No published terms | Simple Icons 16.41 (CC0) |  |
+| `meilisearch` | Meilisearch | No published terms | Simple Icons 16.41 (CC0) |  |
+| `rabbitmq` | RabbitMQ | Permission needed | None bundled | [Terms](https://www.rabbitmq.com/trademark-guidelines.html) |
 | `stripe` | Stripe | Permitted | Simple Icons 16.41 (CC0) | [Terms](https://stripe.com/legal/marks) |
 | `drupal` | Drupal | Permitted | Simple Icons 16.41 (CC0) | [Terms](https://www.drupal.org/about/trademark) |
 | `laravel` | Laravel | Permission needed | None bundled | [Terms](https://laravel.com/legal/trademark) |
@@ -76,5 +80,5 @@ All names and logos belong to their owners. Drupal is a registered trademark of 
 
 1. Read the owner's terms and take the mark from its own press kit or package.
 2. Save it as `resources/brand-logos/<key>.svg` with `viewBox="0 0 24 24"`, centred, with no width, height, script or outside reference. Use `currentColor` for a one-colour mark. Keep the official colours in a multi-colour one.
-3. Add the entry in `src/BrandLogos.php`: `usage`, `terms`, `color` (one-colour marks with a brand colour), `dark` (only if the colour is under 3:1 on a dark surface, using the owner's own variant), and `scale` (about 0.9 for a mark that fills its square). For permission given later, change `usage` and drop `monogram`.
+3. Add the entry in `src/BrandLogos.php`: `usage`, `terms`, `color` (one-colour marks with a brand colour), `dark` (only if the colour fades into a dark surface, using the owner's own variant), and `scale` (about 0.9 for a mark that fills its square). For permission given later, change `usage` and drop `monogram`.
 4. Add it to this table and to the showcase's Brand page. The tests fail if a brand is missing from either.

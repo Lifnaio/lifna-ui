@@ -134,7 +134,7 @@
             'Tickets' => ['jira', 'linear', 'atlassian'],
             'AI and sign-in' => ['anthropic', 'claude', 'openai', 'google-gemini', 'google'],
             'Hosting' => ['hetzner', 'digitalocean', 'aws', 'google-cloud', 'azure', 'vultr', 'linode'],
-            'Services' => ['cloudflare', 'bunny', 'resend', 'logzio', 'stripe'],
+            'Services' => ['cloudflare', 'bunny', 'resend', 'logzio', 'newrelic', 'redis', 'meilisearch', 'rabbitmq', 'stripe'],
             'Frameworks' => ['drupal', 'laravel'],
             'Lifna' => ['lifna', 'lifna-cloud', 'lifna-pilot'],
         ];
@@ -216,20 +216,28 @@
         </fieldset>
     </x-sc::example>
 
-    <x-sc::example title="Compact table rows" description="Size sm or xs before the name. When the logo is the only thing in a cell, give it a label." :compare="true">
+    <x-sc::example title="Compact table rows" description="Size sm or xs before the name. When the logo is the only thing in a cell, give it a label." :pad="false">
         <x-slot:code>@verbatim<td data-label="Host"><x-lifna::brand-logo brand="github" size="sm" label="GitHub" /></td>@endverbatim</x-slot:code>
-        <x-lifna::table caption="Repositories and where they run" :stack="false">
-            <thead><tr class="border-b border-line text-left text-xs text-fg-muted"><th scope="col" class="px-3 py-2 font-medium">Repository</th><th scope="col" class="px-3 py-2 font-medium">Host</th><th scope="col" class="px-3 py-2 font-medium">Server</th></tr></thead>
-            <tbody class="divide-y divide-line">
-                @foreach ([['storefront', 'github', 'hetzner'], ['billing-api', 'bitbucket', 'vultr'], ['docs', 'gitlab', 'digitalocean']] as [$repo, $git, $host])
-                    <tr>
-                        <th scope="row" class="px-3 py-2 text-left font-medium text-fg">{{ $repo }}</th>
-                        <td class="px-3 py-2"><x-lifna::brand-logo :brand="$git" size="sm" :label="true" /></td>
-                        <td class="px-3 py-2 text-fg"><span class="inline-flex items-center gap-1.5"><x-lifna::brand-logo :brand="$host" size="xs" />{{ $logos::BRANDS[$host]['name'] }}</span></td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </x-lifna::table>
+        <div class="grid gap-px bg-line xl:grid-cols-2">
+            {{-- One panel per theme by hand rather than compare, because each table needs its own name. --}}
+            @foreach (['light', 'dark'] as $mode)
+                <div data-theme="{{ $mode }}" class="min-w-0 bg-canvas p-5 text-fg">
+                    <p class="mb-3 text-xs font-medium text-fg-muted">{{ ucfirst($mode) }}</p>
+                    <x-lifna::table :caption="'Repositories and where they run, ' . $mode" :stack="false">
+                        <thead><tr class="border-b border-line text-left text-xs text-fg-muted"><th scope="col" class="px-3 py-2 font-medium">Repository</th><th scope="col" class="px-3 py-2 font-medium">Host</th><th scope="col" class="px-3 py-2 font-medium">Server</th></tr></thead>
+                        <tbody class="divide-y divide-line">
+                            @foreach ([['storefront', 'github', 'hetzner'], ['billing-api', 'bitbucket', 'vultr'], ['docs', 'gitlab', 'digitalocean']] as [$repo, $git, $host])
+                                <tr>
+                                    <th scope="row" class="px-3 py-2 text-left font-medium text-fg">{{ $repo }}</th>
+                                    <td class="px-3 py-2"><x-lifna::brand-logo :brand="$git" size="sm" :label="true" /></td>
+                                    <td class="px-3 py-2 text-fg"><span class="inline-flex items-center gap-1.5"><x-lifna::brand-logo :brand="$host" size="xs" />{{ $logos::BRANDS[$host]['name'] }}</span></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </x-lifna::table>
+                </div>
+            @endforeach
+        </div>
     </x-sc::example>
 
     <x-sc::example title="Favicons and app icons" description="Generated from the components by npm run build:brand, so files never drift from the code. Favicons keep the rounded tile. App icons are full squares because iOS, Android and desktop launchers apply their own mask; the symbol sits inside the 80% safe circle.">

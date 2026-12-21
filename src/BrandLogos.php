@@ -59,6 +59,10 @@ final class BrandLogos
         'bunny' => ['name' => 'Bunny.net', 'usage' => self::UNSTATED],
         'resend' => ['name' => 'Resend', 'usage' => self::PERMITTED, 'scale' => 0.92, 'terms' => 'https://resend.com/brand'],
         'logzio' => ['name' => 'Logz.io', 'usage' => self::UNSTATED, 'color' => '#053447', 'dark' => '#FFFFFF'],
+        'newrelic' => ['name' => 'New Relic', 'usage' => self::PERMITTED, 'color' => '#000000', 'dark' => '#1CE783', 'terms' => 'https://newrelic.com/about/media-assets'],
+        'redis' => ['name' => 'Redis', 'usage' => self::UNSTATED, 'color' => '#FF4438'],
+        'meilisearch' => ['name' => 'Meilisearch', 'usage' => self::UNSTATED, 'color' => '#FF5CAA'],
+        'rabbitmq' => ['name' => 'RabbitMQ', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'RQ', 'terms' => 'https://www.rabbitmq.com/trademark-guidelines.html'],
         'stripe' => ['name' => 'Stripe', 'usage' => self::PERMITTED, 'color' => '#635BFF', 'scale' => 0.92, 'terms' => 'https://stripe.com/legal/marks'],
 
         'drupal' => ['name' => 'Drupal', 'usage' => self::PERMITTED, 'color' => '#0678BE', 'terms' => 'https://www.drupal.org/about/trademark'],
@@ -75,10 +79,12 @@ final class BrandLogos
         'digital-ocean' => 'digitalocean',
         'gemini' => 'google-gemini',
         'amazon-web-services' => 'aws',
+        'googlecloud' => 'google-cloud',
         'gcp' => 'google-cloud',
         'microsoft-azure' => 'azure',
         'bunny-net' => 'bunny',
         'bunnynet' => 'bunny',
+        'new-relic' => 'newrelic',
         'logz-io' => 'logzio',
     ];
 
