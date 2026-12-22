@@ -36,11 +36,18 @@ Terms were read on 21 December 2026. This is a reading of public pages, not lega
 - **Permitted:** the owner's published terms allow the mark for naming a real integration.
 - **No published terms:** no public page setting them out was found, so the mark is used only to name the service.
 - **Permission needed:** the owner's terms ask for permission or a licence first. No mark is bundled, and a two-letter monogram shows instead.
+- **Owner's decision:** the terms refuse or restrict the mark, and Lifna's owner chose to show it anyway, only to name a real integration.
+
+### GitLab
+
+Chris Archer asked for GitLab's logo in place of the monogram on 22 December 2026. GitLab's trademark guidelines, read again that day, let anyone use the **name** to say truthfully that a product works with GitLab. They say requests to use the **logo** in product interfaces, integrations and sign-in buttons will generally be refused, and they give intellectualproperty@gitlab.com for questions. The package licence covers copying the file, not the trademark.
+
+So this is a risk Lifna has accepted, not a permission it holds. The mark is unaltered, in full colour, as GitLab's design guide asks. To go back to the monogram, set `usage` to `PERMISSION_NEEDED`, add `'monogram' => 'GL'` and delete `resources/brand-logos/gitlab.svg`.
 
 | Key | Brand | Usage | Source of the mark | Terms |
 | --- | --- | --- | --- | --- |
 | `github` | GitHub | Permitted | Simple Icons 16.41 (CC0) | [Terms](https://brand.github.com/foundations/logo) |
-| `gitlab` | GitLab | Permission needed | None bundled | [Terms](https://handbook.gitlab.com/handbook/marketing/brand-and-product-marketing/brand/brand-activation/trademark-guidelines/) |
+| `gitlab` | GitLab | Owner's decision | GitLab's own `@gitlab/svgs` 3.177 (MIT) | [Terms](https://handbook.gitlab.com/handbook/marketing/brand-and-product-marketing/brand/brand-activation/trademark-guidelines/) |
 | `bitbucket` | Bitbucket | Permitted | `@atlaskit/logo` 23.4 (Apache-2.0) | [Terms](https://www.atlassian.com/legal/trademark) |
 | `jira` | Jira | Permitted | `@atlaskit/logo` 23.4 (Apache-2.0) | [Terms](https://www.atlassian.com/legal/trademark) |
 | `atlassian` | Atlassian | Permitted | `@atlaskit/logo` 23.4 (Apache-2.0) | [Terms](https://www.atlassian.com/legal/trademark) |
