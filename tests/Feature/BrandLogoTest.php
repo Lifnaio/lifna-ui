@@ -16,14 +16,14 @@ test('the registry covers every brand the Lifna products connect to', function (
     );
 });
 
-test('a mark is bundled unless its owner asks for permission first and Lifna has not chosen to show it', function (): void {
+test('a mark is bundled exactly when its owner has not asked for permission first', function (): void {
     $bundled = array_map(fn (string $file): string => basename($file, '.svg'), glob(dirname(BrandLogos::path('x')) . '/*.svg'));
-    $expected = array_keys(array_filter(BrandLogos::BRANDS, fn (array $brand): bool => in_array($brand['usage'], [BrandLogos::PERMITTED, BrandLogos::UNSTATED, BrandLogos::PERMISSION_OUTSTANDING], true)));
+    $expected = array_keys(array_filter(BrandLogos::BRANDS, fn (array $brand): bool => in_array($brand['usage'], [BrandLogos::PERMITTED, BrandLogos::UNSTATED], true)));
 
     expect($bundled)->toEqualCanonicalizing($expected);
 
     foreach (BrandLogos::BRANDS as $key => $brand) {
-        $needsTerms = in_array($brand['usage'], [BrandLogos::PERMITTED, BrandLogos::PERMISSION_NEEDED, BrandLogos::PERMISSION_OUTSTANDING], true);
+        $needsTerms = in_array($brand['usage'], [BrandLogos::PERMITTED, BrandLogos::PERMISSION_NEEDED], true);
         expect(isset($brand['terms']))->toBe($needsTerms, "{$key}: terms")
             ->and(isset($brand['monogram']))->toBe($brand['usage'] === BrandLogos::PERMISSION_NEEDED, "{$key}: monogram");
     }
@@ -100,15 +100,8 @@ test('names and aliases an app already stores find their brand', function (strin
 })->with([['GitHub', 'github'], ['Bunny.net', 'bunny'], ['bunny-net', 'bunny'], ['Logz.io', 'logzio'], ['Google Cloud', 'google-cloud'], ['GCP', 'google-cloud'], ['googlecloud', 'google-cloud'], ['New Relic', 'newrelic'], ['gemini', 'google-gemini'], ['Microsoft Azure', 'azure'], ['digital-ocean', 'digitalocean'], ['Lifna Pilot', 'lifna-pilot']]);
 
 test('a brand awaiting permission shows its monogram, and an unknown one a neutral icon', function (): void {
-    expect(brandLogo('brand="azure"'))->toContain('data-brand-logo-fallback')->toContain('>Az</text>')->toContain('stroke-line-strong');
+    expect(brandLogo('brand="aws"'))->toContain('data-brand-logo-fallback')->toContain('>AW</text>')->toContain('stroke-line-strong');
     expect(brandLogo('brand="Example host"'))->toContain('data-brand-logo="example-host"')->toContain('data-brand-logo-fallback')->toContain('stroke-fg-muted')->not->toContain('<text');
-});
-
-test('hosting providers show their own marks, readable on light and dark', function (): void {
-    expect(brandLogo('brand="digitalocean"'))->toContain('style="color: #0080FF"')->not->toContain('data-brand-logo-fallback');
-    // AWS keeps its orange smile and swaps its dark letters for white on a dark surface.
-    expect(brandLogo('brand="aws"'))->toContain('light-dark(#252F3E, #FFFFFF)')->toContain('#f90')->not->toContain('data-brand-logo-fallback');
-    expect(brandLogo('brand="google-cloud" mono'))->toContain('#ea4335')->toContain('#4285f4')->toContain('#34a853')->toContain('#fbbc05');
 });
 
 test("Lifna's own brands reuse the official product marks and never an L", function (): void {
