@@ -163,3 +163,9 @@ test('tabs can offer phones a labelled dropdown of the same links', function ():
     expect($html)->toMatch('/<nav data-lifna-tabs\s+data-lifna-tabs-select/')->toContain('aria-label="Settings sections"')
         ->and(Blade::render('<x-lifna::tabs>x</x-lifna::tabs>'))->not->toMatch('/<nav data-lifna-tabs\s+data-lifna-tabs-select/');
 });
+
+test('a choice card can show the command it stands for, and a stat can be words', function (): void {
+    expect(Blade::render('<x-lifna::choice-card name="p" value="cron" label="Drupal cron" meta="drush cron" />'))->toMatch('/<code class="[^"]*font-mono[^"]*">drush cron<\/code>/')
+        ->and(Blade::render('<x-lifna::choice-card name="p" value="own" label="Your own" />'))->not->toContain('<code')
+        ->and(Blade::render('<x-lifna::stats :items="[[\'label\' => \'Status\', \'value\' => \'Paused\', \'mono\' => false]]" />'))->toContain('Paused')->not->toContain('font-mono text-lg');
+});

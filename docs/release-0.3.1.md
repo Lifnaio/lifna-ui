@@ -16,8 +16,13 @@ v0.3.1 is a small patch for products that put their navigation in a sidebar, so 
 
 - **`tabs` `select` prop**: below 40rem the row of links becomes a labelled dropdown of the same links (its label is the nav's `label`), so a long set of sections never runs off a phone screen. Built by the behaviours script from the links themselves; without JavaScript the scrolling row stays.
 
+- **`log-viewer` `compact` prop**: the same dark terminal for a short command, such as a preview of what will run. Only the source and Copy show.
+- **`choice-card` `meta` prop**: one mono line under the label, such as the command a preset runs.
+- **`stats` items take `'mono' => false`** for a value in words rather than a number.
+
 ## Changed
 
+- **`log-viewer`** reads a leading `[notice]` tag as ordinary output instead of a warning. A bare "Notice:" is still a warning.
 - **Quieter warnings.** Warning-toned `alert`, `card`, `entity-card` attention panels and `health-summary` attention rows no longer use a yellow border or a tinted fill: they sit on the neutral surface and the warning icon or dot carries the tone (with its hidden word for screen readers, as before). Danger stays tinted so it still stands out.
 
 - **`health-summary`** takes `columns` (2, 3 or 4 cells per row from 64em). Left out, it picks two columns for two or four items and three otherwise, so a four-item summary no longer leaves two empty cells on wide screens. Filler cells are still added when a row cannot be filled, so no divider colour shows through.

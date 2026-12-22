@@ -60,3 +60,17 @@ test('step markers such as "Running drush cim..." read as commands', function ()
     expect(LogLines::level('Running drush cim...'))->toBe('command')
         ->and(LogLines::parse('[10:00:01] Running composer install...')['lines'][0]['level'])->toBe('command');
 });
+
+test('a compact viewer shows a command with only its source and Copy', function (): void {
+    $html = explode('<script', Blade::render('<x-lifna::log-viewer log="drush cron" source="Production" :compact="true" />'))[0];
+
+    expect($html)->toContain('drush cron')->toContain('data-log-copy')->toContain('bg-terminal')->toContain('role="group"')
+        ->not->toContain('<button type="button" data-log-wrap')->not->toContain('<button type="button" data-log-expand')
+        ->not->toContain('data-log-download="')->not->toContain('data-log-count>')->not->toContain('w-10 shrink-0 select-none');
+});
+
+test('a tool tagging progress as [notice] is not a warning, but a bare PHP notice is', function (): void {
+    expect(LogLines::level(' [notice] 212 products in the feed'))->toBe('info')
+        ->and(LogLines::level('PHP Notice: Undefined index'))->toBe('warning')
+        ->and(LogLines::level(' [notice] Import failed'))->toBe('error');
+});

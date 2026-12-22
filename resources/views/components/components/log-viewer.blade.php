@@ -14,9 +14,13 @@
     'download' => true,
     'downloadUrl' => null, // an authorised URL for the full log, used instead of the lines on the page
     'expandable' => true,
+    'compact' => false, // a short command rather than a log: no line numbers, count, wrap, expand or download, only copy
     'id' => null,
 ])
 @php
+    if ($compact) {
+        [$lineNumbers, $expandable, $download, $highlight] = [false, false, false, 'none'];
+    }
     $id ??= \Lifnaio\LifnaUi\Id::make('log');
     $parsed = \Lifnaio\LifnaUi\LogLines::parse($log, (int) $maxLines);
     $lines = $parsed['lines'];
@@ -36,15 +40,17 @@
             @if ($state === 'streaming')
                 <span class="inline-flex shrink-0 items-center gap-1 text-terminal-success"><span class="h-1.5 w-1.5 rounded-full bg-terminal-success motion-safe:animate-pulse" aria-hidden="true"></span>Live</span>
             @endif
-            @if ($lines !== [])
+            @if ($lines !== [] && !$compact)
                 <span class="shrink-0" data-log-count>· {{ $truncated ? 'last ' . number_format(count($lines)) . ' of ' . number_format($parsed['total']) . ' lines' : number_format(count($lines)) . ' ' . (count($lines) === 1 ? 'line' : 'lines') }}</span>
             @endif
         </span>
         @if ($showActions)
             <span class="-mr-1.5 flex items-center gap-0.5">
+                @unless ($compact)
                 <button type="button" data-log-wrap aria-pressed="{{ $wrap ? 'true' : 'false' }}" class="flex h-7 items-center gap-1.5 rounded-control px-2 text-xs text-terminal-muted hover:bg-terminal-line hover:text-terminal-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
                     <iconify-icon icon="lucide:wrap-text" aria-hidden="true"></iconify-icon><span>Wrap</span>
                 </button>
+                @endunless
                 @if ($expandable)
                     <button type="button" data-log-expand aria-expanded="false" aria-controls="{{ $id }}-body" class="flex h-7 items-center gap-1.5 rounded-control px-2 text-xs text-terminal-muted hover:bg-terminal-line hover:text-terminal-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
                         <iconify-icon icon="lucide:maximize-2" aria-hidden="true"></iconify-icon><span data-log-expand-label>Expand</span>
@@ -70,7 +76,7 @@
         @endif
     </figcaption>
     {{-- Focusable so keyboard users can scroll; the region is named so screen readers can find it. --}}
-    <div id="{{ $id }}-body" tabindex="0" role="log" aria-live="{{ $state === 'streaming' ? 'polite' : 'off' }}" aria-label="{{ $source }} log" data-log-body
+    <div id="{{ $id }}-body" tabindex="0" role="{{ $compact ? 'group' : 'log' }}" @unless ($compact) aria-live="{{ $state === 'streaming' ? 'polite' : 'off' }}" @endunless aria-label="{{ $source }}{{ $compact ? '' : ' log' }}" data-log-body
         class="{{ $maxHeight }} overflow-auto py-2 font-mono text-xs leading-5 group-data-[expanded=true]/log:max-h-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent">
         @if ($state === 'loading')
             <p class="flex items-center gap-2 px-4 py-2 text-terminal-muted" role="status"><iconify-icon icon="lucide:loader-circle" class="motion-safe:animate-spin" aria-hidden="true"></iconify-icon>Loading the log…</p>
