@@ -23,7 +23,7 @@
     data-collapsed="{{ $collapsible && $collapsed ? 'true' : 'false' }}" @if ($persist) data-persist="{{ $persist }}" @endif
     style="--lifna-sidebar-width: {{ $widths[$width] ?? $width }}"
     {{ $attributes->class([
-        'lifna-sidebar flex flex-col border-line bg-surface lg:border-r',
+        'lifna-sidebar flex flex-col border-line bg-sidebar lg:border-r',
         'max-lg:hidden' => $mobile === 'hidden',
         'max-lg:border-b' => $mobile === 'inline',
     ]) }}>

@@ -8,12 +8,12 @@
     'totals' => false, // show each series' total under its legend entry
     'max' => null,
     'axis' => false, // print the first, middle and last label under the plot
-    'missing' => 'No data', // what a null point says in the tip, the keyboard readout and the table
     'format' => null, // fn (float $value): string, for the axis, totals and tips
     'height' => 'h-24',
     'description' => null, // one-sentence summary of what the chart shows, read before the data
     'wide' => false, // span every column of a chart panel
     'level' => 3, // heading level of the title
+    'missing' => 'No data', // shown for a null value: a gap in the chart, never a zero
 ])
 @php
     // Series lean on ink and greys; colour is for the one series that matters and for status. Every tone used for
@@ -44,6 +44,7 @@
     $format ??= fn ($v) => rtrim(rtrim(number_format((float) $v, 2), '0'), '.');
     $series = array_values(array_map(fn ($s, $n) => [
         'label' => $s['label'] ?? '',
+        // Null means nothing was measured: it stays a gap instead of turning into a zero.
         'values' => array_map(fn ($v) => $v === null ? null : (float) $v, array_values($s['values'] ?? [])),
         'tone' => $tones[$s['tone'] ?? 'accent'] ?? $tones['accent'],
         'dash' => $type === 'line' ? ($dashes[$n % 4]) : null,
@@ -52,34 +53,34 @@
     $isBar = $type === 'bar';
     $peak = 0;
     for ($i = 0; $i < $count; $i++) {
-        $column = array_map(fn ($s) => $s['values'][$i] ?? 0, $series);
+        $column = array_map(fn ($s) => $s['values'][$i] ?? 0.0, $series);
         $peak = max($peak, $isBar ? array_sum($column) : max($column ?: [0]));
     }
     $top = (float) ($max ?? $peak);
     // A point is missing when no series has a figure for it.
     $gaps = array_values(array_filter(range(0, max($count - 1, 0)), fn ($i) => $count > 0 && array_filter($series, fn ($s) => ($s['values'][$i] ?? null) !== null) === []));
-    $say = fn (?float $v) => $v === null ? $missing : $format($v);
     $scale = $top > 0 ? $top : 1;
     $width = max($count, 1);
     $x = fn (int $i) => $count > 1 ? $i * $width / ($count - 1) : $width / 2;
     $y = fn (float $v) => round(100 - min($v, $scale) / $scale * 100, 3);
-    // One line per run of figures, broken where data is missing.
-    $runs = function (array $values) use ($x, $y): array {
-        $runs = [[]];
-        foreach ($values as $i => $v) {
-            if ($v === null) {
-                $runs[] = [];
-            } else {
-                $runs[array_key_last($runs)][] = round($x($i), 3).','.$y($v);
-            }
-        }
-
-        return array_filter($runs);
-    };
     // Roughly 30 faint gridlines whatever the period.
     $gridStep = max(1, (int) ceil($count / 30));
     $showLegend = count($series) > 1 || $totals;
     $h = 'h' . max(2, min(6, (int) $level));
+    $show = fn (?float $v) => $v === null ? $missing : $format($v);
+    // A line breaks at every gap, so it never draws through days with no data.
+    $segments = function (array $values) use ($x, $y): array {
+        $runs = [[]];
+        foreach ($values as $i => $v) {
+            if ($v === null) {
+                $runs[] = [];
+                continue;
+            }
+            $runs[count($runs) - 1][] = round($x($i), 3).','.$y($v);
+        }
+
+        return array_values(array_filter($runs));
+    };
     $plotLabel = trim(($title ?? 'Chart') . '. ' . ($description ?? '') . ' Use the arrow keys to read each point.');
 @endphp
 <div {{ $attributes->class(['min-w-0 rounded-card border border-line bg-surface px-4 pb-3 pt-3.5 shadow-surface', 'sm:col-span-full' => $wide]) }} data-chart="{{ $type }}">
@@ -112,7 +113,7 @@
                                 {{ $s['label'] }}
                             </span>
                             @if ($totals)
-                                <span class="pl-3.5 font-mono font-medium tabular-nums text-fg">{{ $format(array_sum($s['values'])) }}</span>
+                                <span class="pl-3.5 font-mono font-medium tabular-nums text-fg">{{ $format(array_sum(array_filter($s['values'], fn ($v) => $v !== null))) }}</span>
                             @endif
                         </li>
                     @endforeach
@@ -156,10 +157,10 @@
                     @endfor
                 @else
                     @foreach ($series as $s)
-                        @foreach ($runs($s['values']) as $run)
+                        @foreach ($segments($s['values']) as $points)
                             <polyline fill="none" class="{{ $s['tone']['stroke'] }}" stroke-width="{{ $s['dash'] ? 1.5 : 2 }}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"
                                 @if ($s['dash']) stroke-dasharray="{{ $s['dash'] }}" @endif
-                                points="{{ implode(' ', count($run) === 1 ? [$run[0], $run[0]] : $run) }}" />
+                                points="{{ count($points) === 1 ? $points[0].' '.$points[0] : implode(' ', $points) }}" />
                         @endforeach
                     @endforeach
                 @endif
@@ -188,7 +189,7 @@
                                     @if (count($series) > 1)
                                         <span class="h-2 w-2 rounded-[2px] {{ $s['tone']['bg'] }}"></span>{{ $s['label'] }}
                                     @endif
-                                    <span class="ml-auto pl-3 font-mono font-medium tabular-nums">{{ $say($s['values'][$i] ?? null) }}</span>
+                                    <span class="ml-auto pl-3 font-mono font-medium tabular-nums">{{ $show($s['values'][$i] ?? null) }}</span>
                                 </p>
                             @endforeach
                         </div>
@@ -227,7 +228,7 @@
                 <tr>
                     <th scope="row">{{ $labels[$i] ?? $i + 1 }}</th>
                     @foreach ($series as $s)
-                        <td>{{ $say($s['values'][$i] ?? null) }}</td>
+                        <td>{{ $show($s['values'][$i] ?? null) }}</td>
                     @endforeach
                 </tr>
             @endfor

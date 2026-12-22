@@ -426,10 +426,12 @@ test('entity card without a link is a plain card with a generated heading id', f
 
 test('health summary fills an uneven last row instead of showing the divider colour', function (): void {
     $item = ['name' => 'Checkout', 'status' => 'success', 'state' => 'Working'];
-    $render = fn (int $count): string => Blade::render('<x-lifna::health-summary :items="$items" />', ['items' => array_fill(0, $count, $item)]);
+    $render = fn (int $count, ?int $columns = null): string => Blade::render('<x-lifna::health-summary :items="$items" :columns="$columns" />', ['items' => array_fill(0, $count, $item), 'columns' => $columns]);
 
-    expect(substr_count($render(4), 'aria-hidden="true"></li>'))->toBe(2)
-        ->and(substr_count($render(4), 'hidden bg-surface lg:block'))->toBe(2)
+    // Four items default to two columns (no fillers); asked for three, the last row is filled.
+    expect(substr_count($render(4), 'aria-hidden="true"></li>'))->toBe(0)
+        ->and(substr_count($render(4, 3), 'aria-hidden="true"></li>'))->toBe(2)
+        ->and(substr_count($render(4, 3), 'hidden bg-surface lg:block'))->toBe(2)
         ->and(substr_count($render(5), 'hidden bg-surface sm:block lg:hidden'))->toBe(1)
         ->and(substr_count($render(5), 'hidden bg-surface lg:block'))->toBe(1)
         ->and(substr_count($render(6), 'aria-hidden="true"></li>'))->toBe(0);

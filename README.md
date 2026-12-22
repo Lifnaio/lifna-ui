@@ -84,6 +84,7 @@ Change `tokens/tokens.json`, then run `npm run build:tokens` to regenerate `css/
 | Tailwind | Use |
 | --- | --- |
 | `bg-canvas`, `bg-surface`, `bg-subtle` | Page, panels, hover and sunken areas |
+| `bg-sidebar` | The app sidebar's own neutral grey, a step away from the page in both themes (`app-sidebar` uses it) |
 | `border-line` (default border), `border-line-strong` | Hairlines that separate (decorative, no contrast minimum) |
 | `border-line-control` | Borders that identify a control (fields, checkboxes, toggle tracks): 3:1 on canvas and surface |
 | `text-fg`, `text-fg-muted`, `text-fg-subtle`, `text-fg-inverse` | Primary, secondary and placeholder/meta text (all 4.5:1); text on ink |
@@ -174,6 +175,7 @@ Every component renders semantic HTML, works with the keyboard and has a visible
 | `<x-lifna::usage-meter>` | `role="meter"` with "Near limit"/"At limit" in words · `label`, `used`, `quota`, `unit`, `decimals`, `segments` |
 | `<x-lifna::progress>` | `label`, `value` (none = indeterminate), `max`, `showValue`, `tone` |
 | `<x-lifna::code-block>` | `filename`, `language`, `id`, `copy`, `maxHeight` |
+| `<x-lifna::log-viewer>` | `log` (text or lines), `source`, `filename`, `state` (ready, loading, streaming, empty, failed), `emptyMessage`, `failedMessage`, `maxHeight`, `maxLines`, `wrap`, `lineNumbers`, `highlight` (first-error, errors, none), `copy`, `download`, `downloadUrl`, `expandable`, `id`. JS: `lifnaLog.append(id, text)`, `lifnaLog.set(id, text, state)` |
 
 **Feedback and overlays**
 

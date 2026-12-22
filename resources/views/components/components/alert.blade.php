@@ -6,7 +6,7 @@
 ])
 @php
     $tones = [
-        'warning' => ['box' => 'border-warning-line bg-warning-soft', 'icon' => 'text-warning-fg', 'glyph' => 'lucide:triangle-alert', 'word' => 'Warning'],
+        'warning' => ['box' => 'border-line bg-surface', 'icon' => 'text-warning-fg', 'glyph' => 'lucide:triangle-alert', 'word' => 'Warning'],
         'danger' => ['box' => 'border-danger-line bg-danger-soft', 'icon' => 'text-danger-fg', 'glyph' => 'lucide:circle-x', 'word' => 'Error'],
         'success' => ['box' => 'border-success-line bg-success-soft', 'icon' => 'text-success-fg', 'glyph' => 'lucide:circle-check', 'word' => 'Success'],
         'info' => ['box' => 'border-info-line bg-info-soft', 'icon' => 'text-info-fg', 'glyph' => 'lucide:info', 'word' => 'Note'],

@@ -1,7 +1,7 @@
-@props(['label', 'description' => null, 'icon' => null, 'brand' => null, 'name', 'value', 'checked' => false, 'id' => null])
+@props(['label', 'description' => null, 'meta' => null, 'icon' => null, 'brand' => null, 'name', 'value', 'checked' => false, 'id' => null])
 {{-- A radio as a card, for a choice that needs a line of explanation. Selected is an ink border and a filled radio,
      never a coloured fill or ring; the accent appears only as the keyboard focus outline. Group several in a
-     fieldset with a legend. For a choice of provider, pass brand (see brand-logo) instead of icon. --}}
+     fieldset with a legend. meta is one mono line under the label, such as the command a preset runs. For a choice of provider, pass brand (see brand-logo) instead of icon. --}}
 <label @if ($id) for="{{ $id }}" @endif {{ $attributes->class([
     'relative flex cursor-pointer items-start gap-2.5 rounded-control border border-line-control bg-surface px-3 py-2.5 transition-colors hover:border-fg-subtle',
     'has-[:checked]:border-fg',
@@ -10,6 +10,7 @@
     <input type="radio" @if ($id) id="{{ $id }}" @endif name="{{ $name }}" value="{{ $value }}" @checked($checked) class="mt-0.5 h-4 w-4 flex-shrink-0 border-line-control text-fg focus:ring-0 focus:ring-offset-0">
     <span class="min-w-0">
         <span class="flex items-center gap-1.5 text-sm font-medium text-fg">@if ($brand)<x-lifna::brand-logo :brand="$brand" size="sm" />@elseif ($icon)<iconify-icon icon="{{ $icon }}" class="text-base text-fg-muted" aria-hidden="true"></iconify-icon>@endif{{ $label }}</span>
+        @if ($meta)<code class="mt-0.5 block font-mono text-xs text-fg-muted [overflow-wrap:anywhere]">{{ $meta }}</code>@endif
         @if ($description)<span class="mt-0.5 block text-xs text-fg-muted">{{ $description }}</span>@endif
     </span>
 </label>

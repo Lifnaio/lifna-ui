@@ -41,6 +41,19 @@ module.exports = {
             colors: {
                 purple: tokens.color.purple,
                 canvas: v('canvas'),
+                sidebar: v('sidebar'),
+                // Logs stay dark in both themes: the same terminal surface wherever output is shown.
+                terminal: {
+                    DEFAULT: v('terminal'),
+                    header: v('terminal-header'),
+                    line: v('terminal-line'),
+                    fg: v('terminal-fg'),
+                    muted: v('terminal-muted'),
+                    error: v('terminal-error'),
+                    'error-bg': v('terminal-error-bg'),
+                    warning: v('terminal-warning'),
+                    success: v('terminal-success'),
+                },
                 surface: v('surface'),
                 subtle: { DEFAULT: v('subtle'), active: v('subtle-active') },
                 ink: { hover: v('ink-hover'), active: v('ink-active') },

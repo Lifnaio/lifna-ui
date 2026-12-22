@@ -60,6 +60,31 @@ test('command palette items without href are buttons that dispatch an action', f
         ->toContain('href="/"')->toContain('Nothing found')->not->toContain('project, task or setting');
 });
 
+test('health summary picks columns that leave no empty cells', function (): void {
+    $items = fn (int $n): array => array_map(fn (int $i): array => ['name' => "Item $i", 'status' => 'success'], range(1, $n));
+    $render = fn (array $items, ?int $columns = null): string => Blade::render('<x-lifna::health-summary :items="$items" :columns="$columns" />', ['items' => $items, 'columns' => $columns]);
+
+    expect($render($items(4)))->not->toContain('lg:grid-cols-3')->not->toContain('lg:grid-cols-4')->not->toContain('hidden bg-surface lg:block');
+    expect($render($items(6)))->toContain('lg:grid-cols-3')->not->toContain('hidden bg-surface lg:block');
+    expect(substr_count($render($items(5)), 'hidden bg-surface lg:block'))->toBe(1);
+    expect($render($items(4), 4))->toContain('lg:grid-cols-4');
+    expect(substr_count($render($items(3), 2), 'aria-hidden="true"></li>'))->toBe(1);
+});
+
+test('0.3.1 gives sidebars their own neutral surface and quietens warnings', function (): void {
+    $sidebar = Blade::render('<x-lifna::app-sidebar id="s" label="Main">x</x-lifna::app-sidebar>');
+    expect($sidebar)->toContain('bg-sidebar')->not->toContain('bg-canvas');
+
+    $tokens = file_get_contents(__DIR__ . '/../../css/tokens.css');
+    expect(substr_count($tokens, '--lifna-sidebar:'))->toBe(3);
+
+    expect(Blade::render('<x-lifna::card tone="warning" title="T">x</x-lifna::card>'))->not->toContain('border-warning-line');
+    expect(Blade::render('<x-lifna::entity-card title="Site"><x-slot:attention>Fix it</x-slot:attention></x-lifna::entity-card>'))
+        ->not->toContain('bg-warning-soft');
+    expect(Blade::render('<x-lifna::health-summary :items="[[\'name\' => \'A\', \'status\' => \'warning\', \'state\' => \'Late\', \'note\' => \'Check\']]" />'))
+        ->not->toContain('bg-warning-soft');
+});
+
 it('folds a disclosure to its title and summary, opens it on request and keeps the heading level', function () {
     $html = Blade::render('<x-lifna::disclosure title="Jira" summary="3 projects linked" id="jira">Settings</x-lifna::disclosure>');
 
@@ -130,4 +155,17 @@ it('draws a choice card as a labelled radio with an ink selected state and no co
 it('hides a divider from screen readers and labels a provider button', function () {
     expect(Blade::render('<x-lifna::divider label="or with email" />'))->toContain('aria-hidden="true"')->toContain('or with email')
         ->and(Blade::render('<x-lifna::provider-button />'))->toContain('Continue with GitHub')->toContain('data-brand-logo="github"')->toContain('aria-hidden="true"');
+});
+
+test('tabs can offer phones a labelled dropdown of the same links', function (): void {
+    $html = Blade::render('<x-lifna::tabs label="Settings sections" :select="true"><x-lifna::tab href="/a" :active="true">A</x-lifna::tab><x-lifna::tab href="/b">B</x-lifna::tab></x-lifna::tabs>');
+
+    expect($html)->toMatch('/<nav data-lifna-tabs\s+data-lifna-tabs-select/')->toContain('aria-label="Settings sections"')
+        ->and(Blade::render('<x-lifna::tabs>x</x-lifna::tabs>'))->not->toMatch('/<nav data-lifna-tabs\s+data-lifna-tabs-select/');
+});
+
+test('a choice card can show the command it stands for, and a stat can be words', function (): void {
+    expect(Blade::render('<x-lifna::choice-card name="p" value="cron" label="Drupal cron" meta="drush cron" />'))->toMatch('/<code class="[^"]*font-mono[^"]*">drush cron<\/code>/')
+        ->and(Blade::render('<x-lifna::choice-card name="p" value="own" label="Your own" />'))->not->toContain('<code')
+        ->and(Blade::render('<x-lifna::stats :items="[[\'label\' => \'Status\', \'value\' => \'Paused\', \'mono\' => false]]" />'))->toContain('Paused')->not->toContain('font-mono text-lg');
 });
