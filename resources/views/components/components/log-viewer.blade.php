@@ -96,7 +96,7 @@
                         'border-l-2 border-terminal-error bg-terminal-error-bg pl-[0.875rem]' => $marked,
                     ]) data-log-line="{{ $line['number'] }}" data-level="{{ $line['level'] }}" @if ($marked) data-log-first-error @endif>
                         @if ($lineNumbers)
-                            <span class="w-10 shrink-0 select-none text-right text-terminal-muted/70" aria-hidden="true">{{ $line['number'] }}</span>
+                            <span class="w-10 shrink-0 select-none text-right text-terminal-muted" aria-hidden="true">{{ $line['number'] }}</span>
                         @endif
                         @if ($line['time'])
                             <time class="shrink-0 text-terminal-muted" data-log-time>{{ $line['time'] }}</time>
