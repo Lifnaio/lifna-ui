@@ -45,7 +45,7 @@
             @endif
         </span>
         @if ($showActions)
-            <span class="-mr-1.5 flex items-center gap-0.5">
+            <span class="-mr-1.5 flex flex-wrap items-center gap-0.5">
                 @unless ($compact)
                 <button type="button" data-log-wrap aria-pressed="{{ $wrap ? 'true' : 'false' }}" class="flex h-7 items-center gap-1.5 rounded-control px-2 text-xs text-terminal-muted hover:bg-terminal-line hover:text-terminal-fg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
                     <iconify-icon icon="lucide:wrap-text" aria-hidden="true"></iconify-icon><span>Wrap</span>

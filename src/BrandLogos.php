@@ -20,6 +20,9 @@ final class BrandLogos
     /** The brand's published terms ask for permission first. No mark is bundled, so a monogram shows until it is given. */
     public const PERMISSION_NEEDED = 'permission-needed';
 
+    /** The brand's published terms refuse or restrict its mark, and Lifna's owner chose to show it to name the integration. docs/brand-logos.md says when. */
+    public const OWNER_DECISION = 'owner-decision';
+
     /** Lifna's own marks, drawn by the lifna-brand components. */
     public const OWN = 'own';
 
@@ -32,7 +35,7 @@ final class BrandLogos
      */
     public const BRANDS = [
         'github' => ['name' => 'GitHub', 'usage' => self::PERMITTED, 'terms' => 'https://brand.github.com/foundations/logo'],
-        'gitlab' => ['name' => 'GitLab', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'GL', 'terms' => 'https://handbook.gitlab.com/handbook/marketing/brand-and-product-marketing/brand/brand-activation/trademark-guidelines/'],
+        'gitlab' => ['name' => 'GitLab', 'usage' => self::OWNER_DECISION, 'scale' => 0.94, 'terms' => 'https://handbook.gitlab.com/handbook/marketing/brand-and-product-marketing/brand/brand-activation/trademark-guidelines/'],
         'bitbucket' => ['name' => 'Bitbucket', 'usage' => self::PERMITTED, 'scale' => 0.9, 'terms' => 'https://www.atlassian.com/legal/trademark'],
 
         'jira' => ['name' => 'Jira', 'usage' => self::PERMITTED, 'scale' => 0.9, 'terms' => 'https://www.atlassian.com/legal/trademark'],
