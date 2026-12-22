@@ -213,6 +213,23 @@
 <x-lifna::activity-summary title="Could not reach the payment provider" tone="danger" status="Timed out" :open="true">…</x-lifna::activity-summary>@endverbatim</x-slot:code>
     </x-sc::example>
 
+    <x-sc::example title="Disclosure" description="A section folded to its title and a one-line summary, so a long page of settings or details reads at a glance. Open with a click, Enter or Space; pass open for anything the reader must not miss.">
+        <div class="max-w-2xl space-y-3">
+            <x-lifna::disclosure title="Delivery" summary="Next-day courier · free over £40 · 3 regions">
+                <p class="px-5 py-4 text-sm text-fg-muted">Courier, thresholds and regions go here.</p>
+            </x-lifna::disclosure>
+            <x-lifna::disclosure title="Payments" summary="Card payments failing since 09:12" :open="true">
+                <x-slot:aside><x-lifna::badge tone="danger">Failing</x-lifna::badge></x-slot:aside>
+                <p class="px-5 py-4 text-sm text-fg-muted">The payment provider rejected the last three charges.</p>
+            </x-lifna::disclosure>
+        </div>
+        <x-slot:code>@verbatim<x-lifna::disclosure title="Delivery" summary="Next-day courier · free over £40">…settings…</x-lifna::disclosure>
+<x-lifna::disclosure title="Payments" summary="Card payments failing" :open="true">
+    <x-slot:aside><x-lifna::badge tone="danger">Failing</x-lifna::badge></x-slot:aside>
+    …
+</x-lifna::disclosure>@endverbatim</x-slot:code>
+    </x-sc::example>
+
     <x-sc::example title="Multi-step journey" description="An ordered list of steps; the current one is aria-current, and each status is spoken. Override the spoken word with label.">
         <x-lifna::timeline label="Opening a new store">
             <x-lifna::timeline-item title="Sign the lease" status="done" label="Signed" time="2 Dec" />

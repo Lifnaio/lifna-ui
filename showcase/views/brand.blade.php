@@ -127,6 +127,119 @@
         </div>
     </x-sc::example>
 
+    @php
+        $logos = \Lifnaio\LifnaUi\BrandLogos::class;
+        $brandGroups = [
+            'Git hosts' => ['github', 'gitlab', 'bitbucket'],
+            'Tickets' => ['jira', 'linear', 'atlassian'],
+            'AI and sign-in' => ['anthropic', 'claude', 'openai', 'google-gemini', 'google'],
+            'Hosting' => ['hetzner', 'digitalocean', 'aws', 'google-cloud', 'azure', 'vultr', 'linode'],
+            'Services' => ['cloudflare', 'bunny', 'resend', 'logzio', 'newrelic', 'redis', 'meilisearch', 'rabbitmq', 'stripe'],
+            'Frameworks' => ['drupal', 'laravel'],
+            'Lifna' => ['lifna', 'lifna-cloud', 'lifna-pilot'],
+        ];
+    @endphp
+    <x-sc::example title="Brand logos" description="Every brand in the registry, bundled with the package and never fetched. Each mark sits in the same square, in the colours its owner allows. A two-letter monogram means the owner asks for permission before its logo is used, so none is bundled yet. A plug means the brand isn't in the registry." :compare="true">
+        <x-slot:code>@verbatim<x-lifna::brand-logo brand="github" size="sm" />
+<x-lifna::brand-logo brand="jira" size="lg" label="Jira" />   {{-- named, when no text sits beside it --}}
+<x-lifna::brand-logo brand="lifna-cloud" />@endverbatim</x-slot:code>
+        <dl class="space-y-4">
+            @foreach ($brandGroups as $group => $keys)
+                <div class="grid gap-x-4 gap-y-2 sm:grid-cols-[7rem_1fr]">
+                    <dt class="text-xs leading-6 text-fg-muted">{{ $group }}</dt>
+                    <dd class="flex flex-wrap items-center gap-x-5 gap-y-2.5">
+                        @foreach ($keys as $b)
+                            <span class="inline-flex h-6 items-center gap-2 text-sm text-fg"><x-lifna::brand-logo :brand="$b" />{{ $logos::BRANDS[$b]['name'] }}</span>
+                        @endforeach
+                    </dd>
+                </div>
+            @endforeach
+            <div class="grid gap-x-4 gap-y-2 sm:grid-cols-[7rem_1fr]">
+                <dt class="text-xs leading-6 text-fg-muted">Not registered</dt>
+                <dd><span class="inline-flex h-6 items-center gap-2 text-sm text-fg"><x-lifna::brand-logo brand="Example host" />Example host</span></dd>
+            </div>
+        </dl>
+    </x-sc::example>
+
+    <x-sc::example title="Brand logo sizes" description="xs 14px, sm 16px, md 20px, lg 24px and xl 32px. Marks that fill their square are drawn slightly smaller, so solid and open shapes look the same size in a row." :compare="true">
+        <x-slot:code>@verbatim<x-lifna::brand-logo brand="hetzner" size="xs" />@endverbatim</x-slot:code>
+        <div class="space-y-4">
+            @foreach (['xs', 'sm', 'md', 'lg', 'xl'] as $s)
+                <div class="flex flex-wrap items-center gap-3">
+                    <span class="w-6 font-mono text-xs text-fg-muted">{{ $s }}</span>
+                    @foreach (['github', 'jira', 'bitbucket', 'linear', 'openai', 'anthropic', 'hetzner', 'drupal', 'aws', 'lifna-pilot'] as $b)
+                        <x-lifna::brand-logo :brand="$b" :size="$s" />
+                    @endforeach
+                </div>
+            @endforeach
+        </div>
+    </x-sc::example>
+
+    <x-sc::example title="Integration cards" description="Large mark, name, and the state in words. The card stays neutral: the logo is the only brand colour." :compare="true">
+        <x-slot:code>@verbatim<x-lifna::card>
+    <x-lifna::brand-logo brand="linear" size="lg" /> Linear …
+</x-lifna::card>@endverbatim</x-slot:code>
+        <div class="grid gap-3 sm:grid-cols-2">
+            @foreach ([['github', '12 repositories', 'success', 'Connected'], ['jira', 'Tickets and status changes', 'success', 'Connected'], ['linear', 'Issues and projects', 'neutral', 'Not connected'], ['logzio', 'Application logs', 'neutral', 'Not connected']] as [$b, $about, $tone, $state])
+                <div class="flex items-start gap-3 rounded-card border border-line bg-surface p-4">
+                    <x-lifna::brand-logo :brand="$b" size="lg" />
+                    <div class="min-w-0 flex-1">
+                        <p class="text-sm font-medium text-fg">{{ $logos::BRANDS[$b]['name'] }}</p>
+                        <p class="text-xs text-fg-muted">{{ $about }}</p>
+                        <x-lifna::badge :tone="$tone" class="mt-2">{{ $state }}</x-lifna::badge>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </x-sc::example>
+
+    <x-sc::example title="Sign-in and connect buttons" description="Use provider-button for sign-in. In a primary button, mono makes a one-colour mark take the button's text colour; marks with their own colours keep them." :compare="true">
+        <x-slot:code>@verbatim<x-lifna::provider-button provider="github" />
+<x-lifna::button><x-lifna::brand-logo brand="github" size="sm" mono />Connect GitHub</x-lifna::button>@endverbatim</x-slot:code>
+        <div class="max-w-xs space-y-3">
+            @foreach (['github', 'google', 'bitbucket'] as $b)
+                <x-lifna::provider-button :provider="$b" type="button" />
+            @endforeach
+            <x-lifna::button type="button"><x-lifna::brand-logo brand="github" size="sm" mono />Connect GitHub</x-lifna::button>
+        </div>
+    </x-sc::example>
+
+    <x-sc::example title="Provider selector" description="choice-card takes a brand in place of an icon. Selected is still an ink border, never the brand's colour.">
+        <x-slot:code>@verbatim<x-lifna::choice-card name="provider" value="hetzner" label="Hetzner" brand="hetzner" description="Germany, Finland, US" />@endverbatim</x-slot:code>
+        <fieldset>
+            <legend class="mb-2 text-sm font-medium text-fg">Where should this server run?</legend>
+            <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                @foreach (['hetzner' => 'Germany, Finland, US', 'digitalocean' => 'London, Amsterdam, New York', 'vultr' => 'London, Paris, Tokyo', 'aws' => 'Any AWS region'] as $b => $where)
+                    <x-lifna::choice-card name="showcase_provider" :value="$b" :id="'showcase-provider-' . $b" :label="$logos::BRANDS[$b]['name']" :brand="$b" :description="$where" :checked="$b === 'hetzner'" />
+                @endforeach
+            </div>
+        </fieldset>
+    </x-sc::example>
+
+    <x-sc::example title="Compact table rows" description="Size sm or xs before the name. When the logo is the only thing in a cell, give it a label." :pad="false">
+        <x-slot:code>@verbatim<td data-label="Host"><x-lifna::brand-logo brand="github" size="sm" label="GitHub" /></td>@endverbatim</x-slot:code>
+        <div class="grid gap-px bg-line xl:grid-cols-2">
+            {{-- One panel per theme by hand rather than compare, because each table needs its own name. --}}
+            @foreach (['light', 'dark'] as $mode)
+                <div data-theme="{{ $mode }}" class="min-w-0 bg-canvas p-5 text-fg">
+                    <p class="mb-3 text-xs font-medium text-fg-muted">{{ ucfirst($mode) }}</p>
+                    <x-lifna::table :caption="'Repositories and where they run, ' . $mode" :stack="false">
+                        <thead><tr class="border-b border-line text-left text-xs text-fg-muted"><th scope="col" class="px-3 py-2 font-medium">Repository</th><th scope="col" class="px-3 py-2 font-medium">Host</th><th scope="col" class="px-3 py-2 font-medium">Server</th></tr></thead>
+                        <tbody class="divide-y divide-line">
+                            @foreach ([['storefront', 'github', 'hetzner'], ['billing-api', 'bitbucket', 'vultr'], ['docs', 'gitlab', 'digitalocean']] as [$repo, $git, $host])
+                                <tr>
+                                    <th scope="row" class="px-3 py-2 text-left font-medium text-fg">{{ $repo }}</th>
+                                    <td class="px-3 py-2"><x-lifna::brand-logo :brand="$git" size="sm" :label="true" /></td>
+                                    <td class="px-3 py-2 text-fg"><span class="inline-flex items-center gap-1.5"><x-lifna::brand-logo :brand="$host" size="xs" />{{ $logos::BRANDS[$host]['name'] }}</span></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </x-lifna::table>
+                </div>
+            @endforeach
+        </div>
+    </x-sc::example>
+
     <x-sc::example title="Favicons and app icons" description="Generated from the components by npm run build:brand, so files never drift from the code. Favicons keep the rounded tile. App icons are full squares because iOS, Android and desktop launchers apply their own mask; the symbol sits inside the 80% safe circle.">
         <x-slot:code>@verbatim<link rel="icon" href="/vendor/lifna-ui/brand/pilot.svg" type="image/svg+xml">
 <link rel="icon" href="/vendor/lifna-ui/brand/pilot-32.png" sizes="32x32">

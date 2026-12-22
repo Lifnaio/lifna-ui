@@ -36,6 +36,53 @@
                 }
                 return regions[key];
             };
+            /* ── Log viewer API: lifnaLog.set(id, text, state) and lifnaLog.append(id, text) for logs fetched or streamed later. ── */
+            var logLevel = function(t) {
+                if (/\b(error|errors|fatal|panic|exception|fail(ed|ure)?|critical|emergency|alert)\b/i.test(t) && !/\b(0 errors|no errors|without errors)\b/i.test(t)) return 'error';
+                if (/\b(warn(ing)?|deprecated|notice)\b/i.test(t)) return 'warning';
+                if (/^\s*(✓|✔|\[ok\]|\[success\])|\b(succeeded|completed successfully|done\.?$)/i.test(t)) return 'success';
+                if (/^\s*(\$|>|#)\s|^Running .+\.\.\.$/.test(t)) return 'command';
+                return 'info';
+            };
+            var logClass = { error: 'text-terminal-error', warning: 'text-terminal-warning', success: 'text-terminal-success', command: 'text-terminal-fg font-semibold', info: 'text-terminal-fg' };
+            var logLine = function(list, n, text) {
+                var level = logLevel(text);
+                var li = doc.createElement('li');
+                li.className = 'flex gap-3 px-4';
+                li.dataset.logLine = n; li.dataset.level = level;
+                var num = doc.createElement('span');
+                num.className = 'w-10 shrink-0 select-none text-right text-terminal-muted/70';
+                num.setAttribute('aria-hidden', 'true'); num.textContent = n;
+                var body = doc.createElement('span');
+                body.className = logClass[level] + ' min-w-0 whitespace-pre group-data-[wrap=true]/log:whitespace-pre-wrap group-data-[wrap=true]/log:break-words';
+                body.dataset.logText = '';
+                if (level === 'error' || level === 'warning') { var sr = doc.createElement('span'); sr.className = 'sr-only'; sr.textContent = (level === 'error' ? 'Error' : 'Warning') + ': '; body.appendChild(sr); }
+                body.appendChild(doc.createTextNode(text === '' ? ' ' : text));
+                li.appendChild(num); li.appendChild(body); list.appendChild(li);
+            };
+            window.lifnaLog = {
+                append: function(id, text) {
+                    var root = doc.getElementById(id); if (!root) return;
+                    var list = root.querySelector('[data-log-lines]'); var bodyEl = root.querySelector('[data-log-body]'); if (!list || !bodyEl) return;
+                    var empty = root.querySelector('[data-log-empty]'); if (empty) empty.remove();
+                    var atBottom = bodyEl.scrollHeight - bodyEl.scrollTop - bodyEl.clientHeight < 24;
+                    var n = list.children.length;
+                    String(text).replace(/\r\n/g, '\n').replace(/\n$/, '').split('\n').forEach(function(t) { logLine(list, ++n, t); });
+                    var count = root.querySelector('[data-log-count]'); if (count) count.textContent = '· ' + n + (n === 1 ? ' line' : ' lines');
+                    if (atBottom) bodyEl.scrollTop = bodyEl.scrollHeight;
+                },
+                set: function(id, text, state) {
+                    var root = doc.getElementById(id); if (!root) return;
+                    var list = root.querySelector('[data-log-lines]'); if (list) list.textContent = '';
+                    if (state) {
+                        root.dataset.state = state;
+                        var liveBody = root.querySelector('[data-log-body]');
+                        if (liveBody) liveBody.setAttribute('aria-live', state === 'streaming' ? 'polite' : 'off');
+                    }
+                    if (text) window.lifnaLog.append(id, text);
+                }
+            };
+
             window.lifnaAnnounce = function(message, options) {
                 var assertive = !!(options && options.assertive);
                 var live = region(assertive);
@@ -281,6 +328,34 @@
 
             /* ── Tabs: keep the current tab scrolled into view in an overflowing row, without moving the page. ── */
             var initTabs = function(root) {
+                (root || doc).querySelectorAll('[data-lifna-tabs-select]:not([data-select-built])').forEach(function(nav) {
+                    var links = nav.querySelectorAll('a[href]');
+                    if (links.length < 2) return;
+                    nav.setAttribute('data-select-built', '');
+                    var wrap = doc.createElement('div');
+                    wrap.className = 'sm:hidden ' + (nav.className.match(/\bmb-\S+/) || [''])[0];
+                    wrap.setAttribute('data-lifna-tabs-select-box', '');
+                    var id = 'lifna-tabs-select-' + Math.random().toString(36).slice(2, 8);
+                    var label = doc.createElement('label');
+                    label.className = 'mb-1.5 block text-xs font-medium text-fg-muted';
+                    label.setAttribute('for', id);
+                    label.textContent = nav.getAttribute('aria-label') || 'Sections';
+                    var select = doc.createElement('select');
+                    select.id = id;
+                    select.className = 'block h-10 w-full rounded-control border border-line-control bg-surface py-0 pl-2.5 pr-8 text-base text-fg shadow-surface focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/25';
+                    links.forEach(function(a) {
+                        var option = doc.createElement('option');
+                        option.value = a.href;
+                        option.textContent = a.textContent.replace(/\s+/g, ' ').trim();
+                        if (a.hasAttribute('aria-current')) option.selected = true;
+                        select.appendChild(option);
+                    });
+                    select.addEventListener('change', function() { window.location.href = select.value; });
+                    wrap.appendChild(label);
+                    wrap.appendChild(select);
+                    nav.parentNode.insertBefore(wrap, nav);
+                    nav.classList.add('max-sm:hidden');
+                });
                 (root || doc).querySelectorAll('[data-lifna-tabs]').forEach(function(nav) {
                     var current = nav.querySelector('[aria-current]');
                     if (!current) return;
@@ -532,6 +607,20 @@
                 var el = e.target.closest ? e.target : e.target.parentElement;
                 if (!el) return;
 
+                // Show or hide a password-input: swap the type, the visible word and aria-pressed, and keep the caret.
+                var reveal = el.closest('[data-lifna-password-toggle]');
+                if (reveal) {
+                    var field = doc.getElementById(reveal.getAttribute('aria-controls'));
+                    if (field) {
+                        var shown = field.type === 'password';
+                        field.type = shown ? 'text' : 'password';
+                        reveal.setAttribute('aria-pressed', shown ? 'true' : 'false');
+                        var word = reveal.querySelector('[data-lifna-password-word]');
+                        if (word) word.textContent = shown ? 'Hide' : 'Show';
+                    }
+                    return;
+                }
+
                 var opener = el.closest('[data-lifna-open]');
                 if (opener) { e.preventDefault(); window.lifnaOpenDialog(opener.dataset.lifnaOpen, opener); return; }
 
@@ -592,6 +681,54 @@
 
                 var dismiss = el.closest('[data-toast-dismiss]');
                 if (dismiss) { var toast = dismiss.closest('[data-toast]'); if (toast) dismissToast(toast); return; }
+
+                /* ── Log viewer: wrap, expand, copy and download act on the lines on the page, never a URL of their own. ── */
+                var log = el.closest('[data-lifna-log]');
+                if (log) {
+                    var logText = function() {
+                        return Array.prototype.map.call(log.querySelectorAll('[data-log-line]'), function(li) {
+                            var time = li.querySelector('[data-log-time]');
+                            var text = li.querySelector('[data-log-text]');
+                            var clone = text ? text.cloneNode(true) : null;
+                            if (clone) Array.prototype.forEach.call(clone.querySelectorAll('.sr-only'), function(n) { n.remove(); });
+                            return (time ? time.textContent + ' ' : '') + (clone ? clone.textContent : '');
+                        }).join('\n');
+                    };
+                    var wrapBtn = el.closest('[data-log-wrap]');
+                    if (wrapBtn) {
+                        var on = log.dataset.wrap !== 'true';
+                        log.dataset.wrap = on ? 'true' : 'false';
+                        wrapBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                        return;
+                    }
+                    var expandBtn = el.closest('[data-log-expand]');
+                    if (expandBtn) {
+                        var open = log.dataset.expanded !== 'true';
+                        log.dataset.expanded = open ? 'true' : 'false';
+                        expandBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                        var expandLabel = expandBtn.querySelector('[data-log-expand-label]');
+                        if (expandLabel) expandLabel.textContent = open ? 'Collapse' : 'Expand';
+                        return;
+                    }
+                    var logCopy = el.closest('[data-log-copy]');
+                    if (logCopy && navigator.clipboard) {
+                        navigator.clipboard.writeText(logText()).then(function() {
+                            var label = logCopy.querySelector('[data-copy-label]');
+                            if (label) { var was = label.textContent; label.textContent = 'Copied'; setTimeout(function() { label.textContent = was; }, 1600); }
+                            window.lifnaAnnounce('Log copied to clipboard');
+                        }, function() {});
+                        return;
+                    }
+                    var logDownload = el.closest('[data-log-download]');
+                    if (logDownload) {
+                        var url = URL.createObjectURL(new Blob([logText() + '\n'], { type: 'text/plain' }));
+                        var a = doc.createElement('a');
+                        a.href = url; a.download = logDownload.dataset.logDownload || 'output.log';
+                        doc.body.appendChild(a); a.click(); a.remove();
+                        setTimeout(function() { URL.revokeObjectURL(url); }, 0);
+                        return;
+                    }
+                }
 
                 var copy = el.closest('[data-lifna-copy]');
                 if (copy) {

@@ -80,7 +80,9 @@ test('empty state renders its title and description', function (): void {
 test('alert uses role alert for warnings and status otherwise', function (): void {
     expect(Blade::render('<x-lifna::alert title="Careful">Body</x-lifna::alert>'))
         ->toContain('role="alert"')
-        ->toContain('bg-warning-soft')
+        ->toContain('text-warning-fg')
+        ->not->toContain('bg-warning-soft')
+        ->not->toContain('border-warning-line')
         ->toContain('Careful');
 
     expect(Blade::render('<x-lifna::alert tone="success">Done</x-lifna::alert>'))
@@ -173,6 +175,20 @@ test('chart formats its axis and tips and survives having no data', function ():
         BLADE);
 
     expect($html)->toContain('data-chart-max>$0.00<')->not->toContain('<rect');
+});
+
+test('chart keeps unmeasured points as gaps, never zeros', function (): void {
+    $html = Blade::render(<<<'BLADE'
+        <x-lifna::chart title="Visitors" missing="Not counted"
+            :series="[['label' => 'Visitors', 'values' => [4, null, 8, 2]]]"
+            :labels="['Mon', 'Tue', 'Wed', 'Thu']" />
+        BLADE);
+
+    expect($html)
+        ->toContain('points="0,50 0,50"')
+        ->toContain('points="2.667,0 4,75"')
+        ->toContain('<td>Not counted</td>')
+        ->not->toContain('<td>0</td>');
 });
 
 test('chart panel joins charts into one card with a footer row', function (): void {

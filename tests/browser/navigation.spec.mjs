@@ -206,3 +206,17 @@ test('Escape closes the uppermost overlay first: a menu inside the drawer, then 
     await expect(opener).toBeFocused();
     expect(await page.evaluate(() => window.lifnaOverlays.top())).toBeNull();
 });
+
+test('every control in an open sidebar drawer is at least 44px tall, and the desktop sidebar stays compact', async ({ page }) => {
+    await open(page, 'demo-cloud-sidebar', phone);
+    await page.locator('[data-demo="demo-cloud-sidebar"] [data-lifna-drawer-open]').first().click();
+    const drawer = page.locator('[data-lifna-drawer][data-open]');
+    await expect(drawer).toBeVisible();
+    const heights = await drawer.locator('a:visible, button:visible').evaluateAll(els => els.map(e => Math.round(e.getBoundingClientRect().height)));
+    expect(heights.length).toBeGreaterThan(0);
+    expect(heights.filter(h => h < 44)).toEqual([]);
+
+    await open(page, 'demo-cloud-sidebar', { width: 1280, height: 900 });
+    const item = page.locator('[data-demo="demo-cloud-sidebar"] [data-lifna-sidebar] [data-nav-item]').first();
+    expect((await item.boundingBox()).height).toBeLessThan(44);
+});

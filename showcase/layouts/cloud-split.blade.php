@@ -61,14 +61,8 @@
             <x-lifna::alert tone="danger" title="Composer could not resolve drupal/search_api_solr 4.3" class="mb-6">
                 The legacy module still requires Solr 3. Remove it from composer.json or pin search_api_solr to 4.2.
             </x-lifna::alert>
-            <x-lifna::code-block filename="Build log, step 4 of 7">$ composer install --no-dev --optimize-autoloader
-Loading composer repositories with package information
-Updating dependencies
-Your requirements could not be resolved to an installable set of packages.
-
-  Problem 1
-    - drupal/search_api_solr_legacy 1.x requires drupal/search_api_solr ^3
-    - root composer.json requires drupal/search_api_solr ^4.3</x-lifna::code-block>
+            @php $buildLog = implode("\n", ["\$ composer install --no-dev --optimize-autoloader", "Loading composer repositories with package information", "Updating dependencies", "Your requirements could not be resolved to an installable set of packages.", "", "  Problem 1", "    - drupal/search_api_solr_legacy 1.x requires drupal/search_api_solr ^3", "    - root composer.json requires drupal/search_api_solr ^4.3"]); @endphp
+            <x-lifna::log-viewer source="Build log, step 4 of 7" :log="$buildLog" highlight="first-error" />
         </div>
     </x-lifna::split-view>
 

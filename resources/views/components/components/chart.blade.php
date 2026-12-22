@@ -12,6 +12,7 @@
     'description' => null, // one-sentence summary of what the chart shows, read before the data
     'wide' => false, // span every column of a chart panel
     'level' => 3, // heading level of the title
+    'missing' => 'No data', // shown for a null value: a gap in the chart, never a zero
 ])
 @php
     // Series lean on ink and greys; colour is for the one series that matters and for status. Every tone used for
@@ -42,7 +43,8 @@
     $format ??= fn ($v) => rtrim(rtrim(number_format((float) $v, 2), '0'), '.');
     $series = array_values(array_map(fn ($s, $n) => [
         'label' => $s['label'] ?? '',
-        'values' => array_map('floatval', array_values($s['values'] ?? [])),
+        // Null means nothing was measured: it stays a gap instead of turning into a zero.
+        'values' => array_map(fn ($v) => $v === null ? null : (float) $v, array_values($s['values'] ?? [])),
         'tone' => $tones[$s['tone'] ?? 'accent'] ?? $tones['accent'],
         'dash' => $type === 'line' ? ($dashes[$n % 4]) : null,
     ], $series, array_keys($series)));
@@ -50,7 +52,7 @@
     $isBar = $type === 'bar';
     $peak = 0;
     for ($i = 0; $i < $count; $i++) {
-        $column = array_map(fn ($s) => $s['values'][$i] ?? 0, $series);
+        $column = array_map(fn ($s) => $s['values'][$i] ?? 0.0, $series);
         $peak = max($peak, $isBar ? array_sum($column) : max($column ?: [0]));
     }
     $top = (float) ($max ?? $peak);
@@ -62,6 +64,20 @@
     $gridStep = max(1, (int) ceil($count / 30));
     $showLegend = count($series) > 1 || $totals;
     $h = 'h' . max(2, min(6, (int) $level));
+    $show = fn (?float $v) => $v === null ? $missing : $format($v);
+    // A line breaks at every gap, so it never draws through days with no data.
+    $segments = function (array $values) use ($x, $y): array {
+        $runs = [[]];
+        foreach ($values as $i => $v) {
+            if ($v === null) {
+                $runs[] = [];
+                continue;
+            }
+            $runs[count($runs) - 1][] = round($x($i), 3).','.$y($v);
+        }
+
+        return array_values(array_filter($runs));
+    };
     $plotLabel = trim(($title ?? 'Chart') . '. ' . ($description ?? '') . ' Use the arrow keys to read each point.');
 @endphp
 <div {{ $attributes->class(['min-w-0 rounded-card border border-line bg-surface px-4 pb-3 pt-3.5 shadow-surface', 'sm:col-span-full' => $wide]) }} data-chart="{{ $type }}">
@@ -94,7 +110,7 @@
                                 {{ $s['label'] }}
                             </span>
                             @if ($totals)
-                                <span class="pl-3.5 font-mono font-medium tabular-nums text-fg">{{ $format(array_sum($s['values'])) }}</span>
+                                <span class="pl-3.5 font-mono font-medium tabular-nums text-fg">{{ $format(array_sum(array_filter($s['values'], fn ($v) => $v !== null))) }}</span>
                             @endif
                         </li>
                     @endforeach
@@ -133,9 +149,11 @@
                     @endfor
                 @else
                     @foreach ($series as $s)
-                        <polyline fill="none" class="{{ $s['tone']['stroke'] }}" stroke-width="{{ $s['dash'] ? 1.5 : 2 }}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"
-                            @if ($s['dash']) stroke-dasharray="{{ $s['dash'] }}" @endif
-                            points="{{ collect($s['values'])->map(fn ($v, $i) => round($x($i), 3).','.$y($v))->implode(' ') }}" />
+                        @foreach ($segments($s['values']) as $points)
+                            <polyline fill="none" class="{{ $s['tone']['stroke'] }}" stroke-width="{{ $s['dash'] ? 1.5 : 2 }}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"
+                                @if ($s['dash']) stroke-dasharray="{{ $s['dash'] }}" @endif
+                                points="{{ count($points) === 1 ? $points[0].' '.$points[0] : implode(' ', $points) }}" />
+                        @endforeach
                     @endforeach
                 @endif
             </svg>
@@ -163,7 +181,7 @@
                                     @if (count($series) > 1)
                                         <span class="h-2 w-2 rounded-[2px] {{ $s['tone']['bg'] }}"></span>{{ $s['label'] }}
                                     @endif
-                                    <span class="ml-auto pl-3 font-mono font-medium tabular-nums">{{ $format($s['values'][$i] ?? 0) }}</span>
+                                    <span class="ml-auto pl-3 font-mono font-medium tabular-nums">{{ $show($s['values'][$i] ?? null) }}</span>
                                 </p>
                             @endforeach
                         </div>
@@ -190,7 +208,7 @@
                 <tr>
                     <th scope="row">{{ $labels[$i] ?? $i + 1 }}</th>
                     @foreach ($series as $s)
-                        <td>{{ $format($s['values'][$i] ?? 0) }}</td>
+                        <td>{{ $show($s['values'][$i] ?? null) }}</td>
                     @endforeach
                 </tr>
             @endfor
