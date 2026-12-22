@@ -18,18 +18,25 @@
 {{-- Which team or workspace you are in. The list and the actions under it (create, manage) come from the app. --}}
 <x-lifna::dropdown :id="$id" :width="$width" :loading="$loading" {{ $attributes->class(['w-full' => $field]) }}>
     <x-slot:trigger>
-        <button type="button" id="{{ $id }}-button" data-lifna-menu-button aria-haspopup="menu" aria-expanded="false" aria-controls="{{ $id }}-menu"
-            @class([
-                'flex min-h-9 min-w-0 items-center gap-2 rounded-control text-left transition-colors',
-                'w-full border border-line bg-surface px-2 py-1.5 shadow-surface hover:border-line-strong' => $field,
-                '-mx-1 px-1.5 hover:bg-subtle' => !$field,
-            ])
-            data-workspace-trigger>
-            <span class="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-[4px] bg-fg text-2xs font-semibold text-fg-inverse" aria-hidden="true">{{ $initials ?? $initialsFor($current) }}</span>
-            <span data-sidebar-label class="min-w-0 flex-1 truncate text-sm font-medium text-fg">{{ $current }}</span>
-            <iconify-icon icon="lucide:chevrons-up-down" data-sidebar-hide class="flex-shrink-0 text-sm text-fg-muted" aria-hidden="true"></iconify-icon>
-            <span class="sr-only">, switch {{ $kind }}</span>
-        </button>
+        @if ($field)
+            <x-lifna::field-trigger :id="$id . '-button'" data-lifna-menu-button aria-haspopup="menu" aria-expanded="false" :aria-controls="$id . '-menu'" data-workspace-trigger>
+                <x-slot:leading>
+                    <span class="flex h-5 w-5 items-center justify-center rounded-[4px] bg-fg text-2xs font-semibold text-fg-inverse">{{ $initials ?? $initialsFor($current) }}</span>
+                </x-slot:leading>
+                {{ $current }}
+                <x-slot:trailing><iconify-icon icon="lucide:chevrons-up-down" class="text-sm"></iconify-icon></x-slot:trailing>
+                <x-slot:after><span class="sr-only">, switch {{ $kind }}</span></x-slot:after>
+            </x-lifna::field-trigger>
+        @else
+            <button type="button" id="{{ $id }}-button" data-lifna-menu-button aria-haspopup="menu" aria-expanded="false" aria-controls="{{ $id }}-menu"
+                class="-mx-1 flex min-h-9 min-w-0 items-center gap-2 rounded-control px-1.5 text-left transition-colors hover:bg-subtle"
+                data-workspace-trigger>
+                <span class="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-[4px] bg-fg text-2xs font-semibold text-fg-inverse" aria-hidden="true">{{ $initials ?? $initialsFor($current) }}</span>
+                <span data-sidebar-label class="min-w-0 flex-1 truncate text-sm font-medium text-fg">{{ $current }}</span>
+                <iconify-icon icon="lucide:chevrons-up-down" data-sidebar-hide class="flex-shrink-0 text-sm text-fg-muted" aria-hidden="true"></iconify-icon>
+                <span class="sr-only">, switch {{ $kind }}</span>
+            </button>
+        @endif
     </x-slot:trigger>
     @isset($header)
         <x-slot:header>{{ $header }}</x-slot:header>

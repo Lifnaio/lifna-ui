@@ -29,6 +29,7 @@ The showcase has full-page previews of each: Cloud A (top navigation), Cloud B (
 | `<x-lifna::breadcrumbs>` | An ordered trail; a crumb with `items` becomes a switcher. `page-header` uses it | `items` |
 | `<x-lifna::workspace-switcher>` | Which team, organisation, project or repository you are in | `current`, `workspaces` (name, href, description, current), `kind`, `variant` field/inline, `groupLabel`, `width`, `loading` · `header` slot, default slot for actions such as Create a team. Composes dropdown, so it flips and scrolls like any menu |
 | `<x-lifna::product-switcher>` | Moves between products; Lifna's own apps use `<x-lifna-brand::product-switcher>` | `items` (name, href, icon or symbol, description, current), `wordmark`, `switchLabel` |
+| `<x-lifna::field-trigger>` | The shared look of the switcher and the search box: 36px high (44px in a phone drawer), one neutral border, no shadow, the same hover, focus and open states. Use it for any other control in that stack rather than styling a button | `muted` · `leading`, `trailing`, `after` slots |
 | `<x-lifna::command-trigger>`, `<x-lifna::command-palette>` | ⌘K or Ctrl+K search and jump | `for`, `variant` field/icon · `items` |
 | `<x-lifna::tabs>`, `<x-lifna::tab>` | Sections of one object | `label` · `href`, `active`, `count` |
 | `<x-lifna::split-view>` | Master-detail: a list beside the open item; one pane at a time below 64em, chosen by the app | `listLabel`, `listWidth`, `detail`, `backHref`, `backLabel` · `list`, `empty` slots |

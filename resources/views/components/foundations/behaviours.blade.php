@@ -132,12 +132,19 @@
                 if (!first) { d.setAttribute('tabindex', '-1'); first = d; }
                 first.focus();
             };
+            // Openers that show an expanded state (the search box) follow their dialog, however it was opened.
+            var markOpeners = function(d, open) {
+                doc.querySelectorAll('[data-lifna-open][aria-expanded]').forEach(function(b) {
+                    if (b.dataset.lifnaOpen === d.id) b.setAttribute('aria-expanded', open ? 'true' : 'false');
+                });
+            };
             window.lifnaOpenDialog = function(id, opener) {
                 var d = doc.getElementById(id);
                 if (!d || d.open) return;
                 closeAllMenus(null);
                 openers.set(d, opener || doc.activeElement);
                 d.showModal();
+                markOpeners(d, true);
                 window.lifnaOverlays.push(d, function() { d.close(); });
                 focusInto(d);
             };
@@ -147,6 +154,7 @@
                 var d = e.target;
                 if (!isOurDialog(d)) return;
                 window.lifnaOverlays.remove(d);
+                markOpeners(d, false);
                 // Each time the palette opens it starts from an empty search.
                 var q = d.hasAttribute('data-lifna-command') && d.querySelector('[role="combobox"]');
                 if (q && q.value) { q.value = ''; filterCommand(d); }
