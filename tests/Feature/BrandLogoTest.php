@@ -18,12 +18,12 @@ test('the registry covers every brand the Lifna products connect to', function (
 
 test('a mark is bundled unless its owner asks for permission first and Lifna has not chosen to show it', function (): void {
     $bundled = array_map(fn (string $file): string => basename($file, '.svg'), glob(dirname(BrandLogos::path('x')) . '/*.svg'));
-    $expected = array_keys(array_filter(BrandLogos::BRANDS, fn (array $brand): bool => in_array($brand['usage'], [BrandLogos::PERMITTED, BrandLogos::UNSTATED, BrandLogos::PERMISSION_OUTSTANDING], true)));
+    $expected = array_keys(array_filter(BrandLogos::BRANDS, fn (array $brand): bool => in_array($brand['usage'], [BrandLogos::PERMITTED, BrandLogos::UNSTATED, BrandLogos::PERMISSION_OUTSTANDING, BrandLogos::OWNER_DECISION], true)));
 
     expect($bundled)->toEqualCanonicalizing($expected);
 
     foreach (BrandLogos::BRANDS as $key => $brand) {
-        $needsTerms = in_array($brand['usage'], [BrandLogos::PERMITTED, BrandLogos::PERMISSION_NEEDED, BrandLogos::PERMISSION_OUTSTANDING], true);
+        $needsTerms = in_array($brand['usage'], [BrandLogos::PERMITTED, BrandLogos::PERMISSION_NEEDED, BrandLogos::PERMISSION_OUTSTANDING, BrandLogos::OWNER_DECISION], true);
         expect(isset($brand['terms']))->toBe($needsTerms, "{$key}: terms")
             ->and(isset($brand['monogram']))->toBe($brand['usage'] === BrandLogos::PERMISSION_NEEDED, "{$key}: monogram");
     }
@@ -74,6 +74,7 @@ test('mono follows the text colour, but never recolours a mark with its own colo
     expect(brandLogo('brand="stripe" mono'))->toContain('currentColor')->not->toContain('style=');
     expect(brandLogo('brand="google" mono'))->toContain('#4285f4')->toContain('#ea4335')->toContain('#fbbc05')->toContain('#34a853');
     expect(brandLogo('brand="jira" mono'))->toContain('#1868db');
+    expect(brandLogo('brand="gitlab" mono'))->toContain('#E24329')->toContain('#FC6D26')->toContain('#FCA326')->not->toContain('data-brand-logo-fallback');
     // Hetzner's H is white, not a hole that turns black on a dark page.
     expect(brandLogo('brand="hetzner" mono'))->toContain('fill="#fff"')->toContain('#d50c2d');
 });
