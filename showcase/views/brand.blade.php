@@ -139,7 +139,7 @@
             'Lifna' => ['lifna', 'lifna-cloud', 'lifna-pilot'],
         ];
     @endphp
-    <x-sc::example title="Brand logos" description="Every brand in the registry, bundled with the package and never fetched. Each mark sits in the same square, in the colours its owner allows. A two-letter monogram means the owner asks for permission before its logo is used, so none is bundled yet. A plug means the brand isn't in the registry." :compare="true">
+    <x-sc::example title="Brand logos" description="Every brand in the registry, bundled with the package and never fetched. Each mark sits in the same square, in the colours its owner allows. A two-letter monogram means no mark is bundled because the owner asks for permission first. A plug means the brand isn't in the registry." :compare="true">
         <x-slot:code>@verbatim<x-lifna::brand-logo brand="github" size="sm" />
 <x-lifna::brand-logo brand="jira" size="lg" label="Jira" />   {{-- named, when no text sits beside it --}}
 <x-lifna::brand-logo brand="lifna-cloud" />@endverbatim</x-slot:code>
