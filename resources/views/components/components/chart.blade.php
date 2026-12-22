@@ -1,12 +1,14 @@
 @props([
     'title' => null,
     'type' => 'line', // line | bar (bars stack when there is more than one series)
-    'series' => [], // [['label' => 'Spend', 'values' => [1.2, 0, 3.4], 'tone' => 'accent'], …]
+    'series' => [], // [['label' => 'Spend', 'values' => [1.2, 0, null, 3.4], 'tone' => 'accent'], …]; null is "no data", which is not zero
     'labels' => [], // one per point: shown in the tip, the keyboard readout and the data table
     'value' => null, // headline figure under the title
     'stats' => [], // [['label' => 'Total', 'value' => '7'], …] shown top right
     'totals' => false, // show each series' total under its legend entry
     'max' => null,
+    'axis' => false, // print the first, middle and last label under the plot
+    'missing' => 'No data', // what a null point says in the tip, the keyboard readout and the table
     'format' => null, // fn (float $value): string, for the axis, totals and tips
     'height' => 'h-24',
     'description' => null, // one-sentence summary of what the chart shows, read before the data
@@ -42,7 +44,7 @@
     $format ??= fn ($v) => rtrim(rtrim(number_format((float) $v, 2), '0'), '.');
     $series = array_values(array_map(fn ($s, $n) => [
         'label' => $s['label'] ?? '',
-        'values' => array_map('floatval', array_values($s['values'] ?? [])),
+        'values' => array_map(fn ($v) => $v === null ? null : (float) $v, array_values($s['values'] ?? [])),
         'tone' => $tones[$s['tone'] ?? 'accent'] ?? $tones['accent'],
         'dash' => $type === 'line' ? ($dashes[$n % 4]) : null,
     ], $series, array_keys($series)));
@@ -54,10 +56,26 @@
         $peak = max($peak, $isBar ? array_sum($column) : max($column ?: [0]));
     }
     $top = (float) ($max ?? $peak);
+    // A point is missing when no series has a figure for it.
+    $gaps = array_values(array_filter(range(0, max($count - 1, 0)), fn ($i) => $count > 0 && array_filter($series, fn ($s) => ($s['values'][$i] ?? null) !== null) === []));
+    $say = fn (?float $v) => $v === null ? $missing : $format($v);
     $scale = $top > 0 ? $top : 1;
     $width = max($count, 1);
     $x = fn (int $i) => $count > 1 ? $i * $width / ($count - 1) : $width / 2;
     $y = fn (float $v) => round(100 - min($v, $scale) / $scale * 100, 3);
+    // One line per run of figures, broken where data is missing.
+    $runs = function (array $values) use ($x, $y): array {
+        $runs = [[]];
+        foreach ($values as $i => $v) {
+            if ($v === null) {
+                $runs[] = [];
+            } else {
+                $runs[array_key_last($runs)][] = round($x($i), 3).','.$y($v);
+            }
+        }
+
+        return array_filter($runs);
+    };
     // Roughly 30 faint gridlines whatever the period.
     $gridStep = max(1, (int) ceil($count / 30));
     $showLegend = count($series) > 1 || $totals;
@@ -119,6 +137,11 @@
                 <line x1="0" x2="{{ $width }}" y1="0" y2="0" class="stroke-line" stroke-width="1" vector-effect="non-scaling-stroke" />
                 <line x1="0" x2="{{ $width }}" y1="100" y2="100" class="stroke-line-strong" stroke-width="1" vector-effect="non-scaling-stroke" />
 
+                {{-- Points without data get a dashed baseline, so a gap never reads as a zero. --}}
+                @foreach ($gaps as $i)
+                    <line x1="{{ $isBar ? $i + 0.2 : max(0, $x($i) - 0.5) }}" x2="{{ $isBar ? $i + 0.8 : min($width, $x($i) + 0.5) }}" y1="96" y2="96" class="stroke-line-control" stroke-width="2" stroke-dasharray="2 2" vector-effect="non-scaling-stroke" data-chart-gap />
+                @endforeach
+
                 @if ($isBar)
                     @for ($i = 0; $i < $count; $i++)
                         @php($base = 0)
@@ -133,9 +156,11 @@
                     @endfor
                 @else
                     @foreach ($series as $s)
-                        <polyline fill="none" class="{{ $s['tone']['stroke'] }}" stroke-width="{{ $s['dash'] ? 1.5 : 2 }}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"
-                            @if ($s['dash']) stroke-dasharray="{{ $s['dash'] }}" @endif
-                            points="{{ collect($s['values'])->map(fn ($v, $i) => round($x($i), 3).','.$y($v))->implode(' ') }}" />
+                        @foreach ($runs($s['values']) as $run)
+                            <polyline fill="none" class="{{ $s['tone']['stroke'] }}" stroke-width="{{ $s['dash'] ? 1.5 : 2 }}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"
+                                @if ($s['dash']) stroke-dasharray="{{ $s['dash'] }}" @endif
+                                points="{{ implode(' ', count($run) === 1 ? [$run[0], $run[0]] : $run) }}" />
+                        @endforeach
                     @endforeach
                 @endif
             </svg>
@@ -163,7 +188,7 @@
                                     @if (count($series) > 1)
                                         <span class="h-2 w-2 rounded-[2px] {{ $s['tone']['bg'] }}"></span>{{ $s['label'] }}
                                     @endif
-                                    <span class="ml-auto pl-3 font-mono font-medium tabular-nums">{{ $format($s['values'][$i] ?? 0) }}</span>
+                                    <span class="ml-auto pl-3 font-mono font-medium tabular-nums">{{ $say($s['values'][$i] ?? null) }}</span>
                                 </p>
                             @endforeach
                         </div>
@@ -172,6 +197,18 @@
             </div>
         </div>
     </div>
+
+    @if ($axis && $count > 0)
+        {{-- The width of the figures beside the plot, so the labels start under its first point. --}}
+        <div class="mt-1.5 flex gap-2 font-mono text-2xs leading-none tabular-nums text-fg-muted" aria-hidden="true" data-chart-axis>
+            <span class="invisible h-0 overflow-hidden">{{ $format($top) }}</span>
+            <span class="flex min-w-0 flex-1 justify-between gap-2">
+                @foreach (array_unique([0, intdiv($count - 1, 2), $count - 1]) as $i)
+                    <span class="whitespace-nowrap">{{ $labels[$i] ?? '' }}</span>
+                @endforeach
+            </span>
+        </div>
+    @endif
 
     {{-- The same numbers as a table for screen readers. --}}
     <div class="sr-only">
@@ -190,7 +227,7 @@
                 <tr>
                     <th scope="row">{{ $labels[$i] ?? $i + 1 }}</th>
                     @foreach ($series as $s)
-                        <td>{{ $format($s['values'][$i] ?? 0) }}</td>
+                        <td>{{ $say($s['values'][$i] ?? null) }}</td>
                     @endforeach
                 </tr>
             @endfor

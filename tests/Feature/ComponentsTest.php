@@ -192,3 +192,16 @@ test('chart panel joins charts into one card with a footer row', function (): vo
         ->toContain('icon="lucide:database"')
         ->toContain('<span>EU West (London)</span>');
 });
+
+test('a chart keeps missing data apart from zero, and can print its first, middle and last label', function (string $type): void {
+    $html = Blade::render(<<<'BLADE'
+        <x-lifna::chart :type="$type" title="Spend" :axis="true" missing="Not reported" :labels="['1 Dec', '2 Dec', '3 Dec', '4 Dec', '5 Dec']"
+            :series="[['label' => 'Spend', 'values' => [2, 0, null, 4, 1]]]" />
+        BLADE, ['type' => $type]);
+
+    expect(substr_count($html, 'data-chart-gap'))->toBe(1)
+        // Once in the tip and once in the table for screen readers.
+        ->and(substr_count($html, 'Not reported'))->toBe(2)
+        ->and($html)->toContain('data-chart-axis')->toContain('<span class="whitespace-nowrap">3 Dec</span>')
+        ->and(substr_count($html, '<polyline'))->toBe($type === 'line' ? 2 : 0);
+})->with(['bar', 'line']);
