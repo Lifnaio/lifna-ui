@@ -1,12 +1,13 @@
 @props([
     'title' => null,
     'type' => 'line', // line | bar (bars stack when there is more than one series)
-    'series' => [], // [['label' => 'Spend', 'values' => [1.2, 0, 3.4], 'tone' => 'accent'], …]
+    'series' => [], // [['label' => 'Spend', 'values' => [1.2, 0, null, 3.4], 'tone' => 'accent'], …]; null is "no data", which is not zero
     'labels' => [], // one per point: shown in the tip, the keyboard readout and the data table
     'value' => null, // headline figure under the title
     'stats' => [], // [['label' => 'Total', 'value' => '7'], …] shown top right
     'totals' => false, // show each series' total under its legend entry
     'max' => null,
+    'axis' => false, // print the first, middle and last label under the plot
     'format' => null, // fn (float $value): string, for the axis, totals and tips
     'height' => 'h-24',
     'description' => null, // one-sentence summary of what the chart shows, read before the data
@@ -56,6 +57,8 @@
         $peak = max($peak, $isBar ? array_sum($column) : max($column ?: [0]));
     }
     $top = (float) ($max ?? $peak);
+    // A point is missing when no series has a figure for it.
+    $gaps = array_values(array_filter(range(0, max($count - 1, 0)), fn ($i) => $count > 0 && array_filter($series, fn ($s) => ($s['values'][$i] ?? null) !== null) === []));
     $scale = $top > 0 ? $top : 1;
     $width = max($count, 1);
     $x = fn (int $i) => $count > 1 ? $i * $width / ($count - 1) : $width / 2;
@@ -135,6 +138,11 @@
                 <line x1="0" x2="{{ $width }}" y1="0" y2="0" class="stroke-line" stroke-width="1" vector-effect="non-scaling-stroke" />
                 <line x1="0" x2="{{ $width }}" y1="100" y2="100" class="stroke-line-strong" stroke-width="1" vector-effect="non-scaling-stroke" />
 
+                {{-- Points without data get a dashed baseline, so a gap never reads as a zero. --}}
+                @foreach ($gaps as $i)
+                    <line x1="{{ $isBar ? $i + 0.2 : max(0, $x($i) - 0.5) }}" x2="{{ $isBar ? $i + 0.8 : min($width, $x($i) + 0.5) }}" y1="96" y2="96" class="stroke-line-control" stroke-width="2" stroke-dasharray="2 2" vector-effect="non-scaling-stroke" data-chart-gap />
+                @endforeach
+
                 @if ($isBar)
                     @for ($i = 0; $i < $count; $i++)
                         @php($base = 0)
@@ -190,6 +198,18 @@
             </div>
         </div>
     </div>
+
+    @if ($axis && $count > 0)
+        {{-- The width of the figures beside the plot, so the labels start under its first point. --}}
+        <div class="mt-1.5 flex gap-2 font-mono text-2xs leading-none tabular-nums text-fg-muted" aria-hidden="true" data-chart-axis>
+            <span class="invisible h-0 overflow-hidden">{{ $format($top) }}</span>
+            <span class="flex min-w-0 flex-1 justify-between gap-2">
+                @foreach (array_unique([0, intdiv($count - 1, 2), $count - 1]) as $i)
+                    <span class="whitespace-nowrap">{{ $labels[$i] ?? '' }}</span>
+                @endforeach
+            </span>
+        </div>
+    @endif
 
     {{-- The same numbers as a table for screen readers. --}}
     <div class="sr-only">
