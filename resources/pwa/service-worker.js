@@ -1,6 +1,6 @@
 /*
  * Shows push notifications and opens what they are about. It handles no fetches and caches nothing, so signed-in
- * pages never end up on disk. `CONFIG` and `applyBadge` come from the lines ServiceWorker::script() puts above.
+ * pages never end up on disk. `CONFIG`, `applyBadge` and `isCurrent` come from the lines ServiceWorker::script() puts above.
  */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
@@ -19,6 +19,17 @@ const sameOrigin = (address) => {
 
 const windows = () => self.clients.matchAll({ type: 'window', includeUncontrolled: true });
 
+const notify = (title, options) => self.registration.showNotification(title, {
+    icon: CONFIG.icon,
+    badge: CONFIG.badge,
+    // The same tag replaces the earlier notification about the same thing, instead of adding to the pile.
+    renotify: true,
+    ...options,
+});
+
+/** Says nothing about what the push was for. */
+const plain = () => notify(CONFIG.name, { body: CONFIG.fallback, tag: 'lifna', data: { url: CONFIG.home } });
+
 async function receive(event) {
     let message = {};
     try {
@@ -27,19 +38,24 @@ async function receive(event) {
         // Something else sent it, or it was cut short. It still has to be shown, so it gets the plain notification.
     }
 
-    // Safari withdraws permission from an app that receives a push and shows nothing, so storage may never hold this up.
-    const outcome = message.badge ? await soon(applyBadge(message.badge).catch(() => 'late'), 1500) : 'late';
-    const known = message.title && outcome !== 'other';
+    // Details are shown only once this browser's record says the push is for the person signed in here. No record, an
+    // unreadable one or a slow one is not a yes. Something is always shown, and soon: Safari withdraws permission from
+    // an app that receives a push and stays silent.
+    const stream = message.badge?.stream;
+    const outcome = stream ? await soon(applyBadge(message.badge).catch(() => 'unknown'), 2000) : 'unknown';
+    const known = Boolean(message.title) && ['applied', 'stale'].includes(outcome);
 
-    await self.registration.showNotification(known ? message.title : CONFIG.name, {
-        body: known ? message.body : CONFIG.fallback,
-        icon: CONFIG.icon,
-        badge: CONFIG.badge,
-        // The same tag replaces the earlier notification about the same thing, instead of adding to the pile.
-        tag: known ? message.tag : 'lifna',
-        renotify: true,
-        data: { url: known ? message.url : CONFIG.home },
-    });
+    if (!known) {
+        await plain();
+    } else {
+        await notify(message.title, { body: message.body, tag: message.tag, data: { url: message.url, stream } });
+
+        // Somebody may have signed out between the check and the notification.
+        if (await soon(isCurrent(stream), 2000) !== true) {
+            for (const shown of await self.registration.getNotifications({ tag: message.tag })) shown.close();
+            await plain();
+        }
+    }
 
     for (const page of await windows()) page.postMessage({ type: 'lifna:notified' });
 }

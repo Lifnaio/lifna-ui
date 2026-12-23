@@ -7,7 +7,7 @@
  * It reads its addresses from <x-lifna::notification-sync> and runs <x-lifna::push-device> when the page has one.
  * The server's half of the contract is in docs/notifications.md.
  */
-import { applyBadge, clearBadge } from './badge.js';
+import { applyBadge, badgeEpoch, clearBadge } from './badge.js';
 
 const EVERY = 5000; // at most one sync in this many milliseconds, however often the window gains focus
 
@@ -40,11 +40,34 @@ const sameKey = (subscription, key) => {
 const fingerprint = async (endpoint) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint)))]
     .map((byte) => byte.toString(16).padStart(2, '0')).join('');
 
+const registration = async () => 'serviceWorker' in navigator ? navigator.serviceWorker.getRegistration('/') : undefined;
+
+const subscription = async () => (await registration())?.pushManager?.getSubscription() ?? null;
+
+const closeShown = async (which = () => true) => {
+    for (const shown of await (await registration())?.getNotifications?.() ?? []) if (which(shown)) shown.close();
+};
+
+/**
+ * Ends this browser's claim to be anyone's: signed out, or signed in as someone who has no device here. Takes away what
+ * is already on screen too, because it was written for whoever was here before.
+ */
+async function release(options) {
+    const outcome = await clearBadge(options);
+    if (outcome === 'moved') return;
+
+    await closeShown();
+    // The record still names them and can't be changed, so the only safe push is none. Signing in registers again.
+    if (outcome === 'unknown') await (await subscription())?.unsubscribe();
+}
+
 export function createNotifications(config) {
     const request = async (method, url, body) => {
         const response = await fetch(url, {
             method,
             credentials: 'same-origin',
+            // Without it a browser may hold this back until another tab's same question is answered.
+            cache: 'no-store',
             headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': config.token, 'X-Requested-With': 'XMLHttpRequest' },
             body: body && JSON.stringify(body),
         });
@@ -53,10 +76,6 @@ export function createNotifications(config) {
 
         return data;
     };
-
-    const registration = () => navigator.serviceWorker.getRegistration('/');
-
-    const subscription = async () => (await registration())?.pushManager.getSubscription() ?? null;
 
     /** Subscribes this browser and tells the server. Permission has to be granted already. */
     const register = async () => {
@@ -79,17 +98,34 @@ export function createNotifications(config) {
     let last = 0;
     let checked = false;
 
+    /**
+     * The server's answer, once it is certain to be about whoever is signed in now. Someone may sign out or in, in
+     * another tab, while the question is on its way; then it is asked again.
+     */
+    const ask = async (tries = 3) => {
+        const since = await badgeEpoch();
+        let state;
+        try {
+            state = await request('GET', config.state);
+        } catch (error) {
+            if (error.status === 401) await release({ since }); // signed out in another tab, or the session ran out
+            throw error;
+        }
+
+        if (await applyBadge(state.badge, { authoritative: true, since }) !== 'moved') return state;
+
+        return tries > 1 ? ask(tries - 1) : null;
+    };
+
     const sync = async ({ now = false } = {}) => {
         if (!now && Date.now() - last < EVERY) return;
         last = Date.now();
 
-        const state = await request('GET', config.state);
-        await applyBadge(state.badge, { authoritative: true });
+        const state = await ask();
+        if (!state) return;
 
-        if (state.badge.count === 0 && 'serviceWorker' in navigator) {
-            // Dealt with, here or on another device, so nothing is left in the notification list saying otherwise.
-            for (const shown of await (await registration())?.getNotifications() ?? []) shown.close();
-        }
+        // Dealt with, here or on another device, so nothing is left in the notification list saying otherwise.
+        await closeShown((shown) => state.badge.count === 0 || (shown.data?.stream && shown.data.stream !== state.badge.stream));
 
         if (!checked && state.device && 'PushManager' in window) {
             checked = true;
@@ -177,7 +213,7 @@ export function initNotifications() {
     const config = JSON.parse(element.textContent);
 
     if (!config.state) {
-        clearBadge().catch(() => {});
+        release().catch(() => {});
 
         return null;
     }
@@ -196,6 +232,10 @@ export function initNotifications() {
         window.addEventListener('online', () => quietly());
         navigator.serviceWorker?.addEventListener('message', (event) => event.data?.type === 'lifna:notified' && quietly({ now: true }));
         if (config.every) setInterval(() => document.visibilityState === 'visible' && quietly(), config.every * 1000);
+    } else {
+        // This person has no device here, so a push that still arrives was for someone else. The installed app may be
+        // open beside this tab and keeps its own number, so the icon is left to it.
+        release({ icon: false }).catch(() => {});
     }
 
     return notifications;
