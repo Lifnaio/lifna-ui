@@ -163,6 +163,20 @@ test('command trigger opens the palette and advertises its shortcut', function (
     expect($icon)->toContain('aria-label="Search"')->not->toContain('⌘K');
 });
 
+test('the switcher and the search box are the same control, so they line up in a sidebar', function (): void {
+    $box = function (string $blade): string {
+        preg_match('/<button[^>]*data-lifna-field-trigger[^>]*class="([^"]*)"/', Blade::render($blade), $m);
+
+        return trim($m[1] ?? 'missing');
+    };
+    $switcher = $box('<x-lifna::workspace-switcher id="team" current="Acme Studio" />');
+    $search = $box('<x-lifna::command-trigger />');
+
+    expect($switcher)->toBe($search)->toContain('min-h-9')->toContain('border-line-strong')->toContain('aria-expanded:bg-subtle')->not->toContain('shadow');
+    expect(Blade::render('<x-lifna::workspace-switcher id="team" current="Acme Studio" />'))->toContain('>Acme Studio</span>')->toContain(', switch team');
+    expect(Blade::render('<x-lifna::command-trigger />'))->toContain('aria-expanded="false"')->toContain('>Search or jump to…</span>');
+});
+
 test('lifna-ui ships no application routes or product navigation', function (): void {
     foreach (['app-shell', 'app-header', 'app-sidebar', 'top-nav', 'nav-toggle', 'workspace-switcher', 'command-trigger', 'breadcrumbs', 'split-view', 'side-panel'] as $component) {
         $source = file_get_contents(__DIR__ . '/../../resources/views/components/layouts/' . $component . '.blade.php');

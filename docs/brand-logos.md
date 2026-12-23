@@ -37,7 +37,6 @@ Terms were read on 21 December 2026. This is a reading of public pages, not lega
 - **No published terms:** no public page setting them out was found, so the mark is used only to name the service.
 - **Permission needed:** the owner's terms ask for permission or a licence first. No mark is bundled, and a two-letter monogram shows instead.
 - **Owner's decision:** the terms refuse or restrict the mark, and Lifna's owner chose to show it anyway, only to name a real integration.
-- **Permission outstanding:** the owner's terms ask for permission first, and Lifna shows the mark anyway to name the service. Written permission isn't recorded yet. Ask DigitalOcean at legal@digitalocean.com, AWS at trademarks@amazon.com, and Google through its [brand request form](https://support.google.com/contact/brand_request_form). To go back to a monogram, delete the SVG, change `usage` to `PERMISSION_NEEDED` and add `monogram`.
 
 ### GitLab
 
@@ -59,9 +58,9 @@ So this is a risk Lifna has accepted, not a permission it holds. The mark is una
 | `google-gemini` | Google Gemini | Permission needed | None bundled | [Terms](https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/) |
 | `google` | Google | Permitted, on sign-in buttons only | gilbarbara/logos (CC0) | [Terms](https://developers.google.com/identity/branding-guidelines) |
 | `hetzner` | Hetzner | No published terms | Simple Icons 16.41 (CC0) |  |
-| `digitalocean` | DigitalOcean | Permission outstanding | gilbarbara/logos (CC0) | [Terms](https://www.digitalocean.com/legal/trademark-usage-guidelines) |
-| `aws` | AWS | Permission outstanding | gilbarbara/logos (CC0) | [Terms](https://aws.amazon.com/trademark-guidelines) |
-| `google-cloud` | Google Cloud | Permission outstanding | gilbarbara/logos (CC0) | [Terms](https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/) |
+| `digitalocean` | DigitalOcean | Permission needed | None bundled | [Terms](https://www.digitalocean.com/legal/trademark-usage-guidelines) |
+| `aws` | AWS | Permission needed | None bundled | [Terms](https://aws.amazon.com/trademark-guidelines) |
+| `google-cloud` | Google Cloud | Permission needed | None bundled | [Terms](https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/) |
 | `azure` | Azure | Permission needed | None bundled | [Terms](https://microsoft.com/legal/intellectualproperty/trademarks) |
 | `vultr` | Vultr | Permitted | Simple Icons 16.41 (CC0) | [Terms](https://www.vultr.com/company/brand-assets) |
 | `linode` | Linode | Permission needed | None bundled | [Terms](https://akamai.com/site/es/documents/akamai/akamai-brand-guide-for-third-party-use.pdf) |

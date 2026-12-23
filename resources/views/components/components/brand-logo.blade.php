@@ -16,7 +16,7 @@
     $pad = round(12 / ($entry['scale'] ?? 1) - 12, 2);
 @endphp
 {{-- Official marks in one square, so a list of providers lines up whatever their shapes. Never recoloured beyond what the
-     brand allows: a mark with its own colours keeps them even with mono. A brand with no bundled mark shows a
+     brand allows: a mark with its own colours keeps them even with mono. A brand that wants permission first shows a
      monogram, and an unknown one a neutral plug, never an invented logo. light-dark() rather than dark:, so a light panel
      inside a dark page still gets the light colour. --}}
 @if (isset($entry['component']))
