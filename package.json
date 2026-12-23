@@ -1,6 +1,6 @@
 {
     "name": "@lifnaio/ui",
-    "version": "0.4.2",
+    "version": "0.4.3",
     "description": "Lifna design tokens, Tailwind preset and base CSS",
     "license": "MIT",
     "type": "module",
