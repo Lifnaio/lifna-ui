@@ -31,7 +31,7 @@
             @endisset
         </div>
         @isset($actions)
-            <div class="flex flex-shrink-0 flex-wrap items-center gap-2">{{ $actions }}</div>
+            <div class="flex max-w-full flex-shrink-0 flex-wrap items-center gap-2">{{ $actions }}</div>
         @endisset
     </div>
 </header>
