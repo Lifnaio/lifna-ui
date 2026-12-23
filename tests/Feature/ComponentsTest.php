@@ -161,9 +161,9 @@ test('bar chart stacks series and shows a coloured legend with totals', function
         ->toContain('data-chart="bar"')
         ->toContain('data-chart-value>204<')
         ->toContain('data-chart-max>40<')
-        ->toContain('y="75" height="25" class="fill-line-control"')
-        ->toContain('y="0" height="75" class="fill-warning"')
-        ->toContain('bg-warning')
+        ->toContain('style="height: 100%; min-height: 3px" data-chart-bar')
+        ->toMatch('/bg-line-control [^>]*style="flex: 0\.25 1 0%"/')
+        ->toMatch('/bg-warning [^>]*style="flex: 0\.75 1 0%"/')
         ->toContain('>35<');
 
     expect(substr_count($html, 'data-chart-legend'))->toBe(2);
@@ -174,7 +174,23 @@ test('chart formats its axis and tips and survives having no data', function ():
         <x-lifna::chart type="bar" :format="fn ($v) => '$'.number_format($v, 2)" :series="[['label' => 'Spend', 'values' => [0, 0]]]" />
         BLADE);
 
-    expect($html)->toContain('data-chart-max>$0.00<')->not->toContain('<rect');
+    expect($html)->toContain('data-chart-max><')->toContain('>$0.00<')->not->toContain('data-chart-bar')->not->toContain('data-chart-empty');
+});
+
+test('chart says so when every point is zero, and draws no box or vertical gridlines', function (string $type): void {
+    $html = Blade::render(<<<'BLADE'
+        <x-lifna::chart :type="$type" title="Errors" empty="No errors" :series="[['label' => 'Errors', 'values' => [0, 0, 0]]]" />
+        <x-lifna::chart :type="$type" title="Errors" empty="No errors" :series="[['label' => 'Errors', 'values' => [0, 3, 0]]]" />
+        BLADE, ['type' => $type]);
+
+    expect(substr_count($html, 'data-chart-empty'))->toBe(1)
+        ->and($html)->toContain('No errors')
+        ->and($html)->not->toContain('y1="0" y2="100"');
+})->with(['bar', 'line']);
+
+test('tabs scroll sideways only', function (): void {
+    expect(Blade::render('<x-lifna::tabs label="Sections"><x-lifna::tab href="#">One</x-lifna::tab></x-lifna::tabs>'))
+        ->toContain('overflow-x-auto overflow-y-hidden');
 });
 
 test('chart keeps unmeasured points as gaps, never zeros', function (): void {

@@ -14,19 +14,21 @@
     'wide' => false, // span every column of a chart panel
     'level' => 3, // heading level of the title
     'missing' => 'No data', // shown for a null value: a gap in the chart, never a zero
+    'empty' => null, // said in the plot when every point is zero, such as "No errors"; without it the plot is just its baseline
 ])
 @php
+    // Ink bars are softened, as a solid black row outweighs the figures above it.
     // Series lean on ink and greys; colour is for the one series that matters and for status. Every tone used for
     // data keeps 3:1 against the surface (WCAG 1.4.11); gridlines are decoration and may be fainter.
     $tones = [
-        'ink' => ['stroke' => 'stroke-fg', 'fill' => 'fill-fg', 'bg' => 'bg-fg'],
-        'accent' => ['stroke' => 'stroke-accent', 'fill' => 'fill-accent', 'bg' => 'bg-accent'],
-        'grey' => ['stroke' => 'stroke-fg-muted', 'fill' => 'fill-fg-muted', 'bg' => 'bg-fg-muted'],
-        'faint' => ['stroke' => 'stroke-line-control', 'fill' => 'fill-line-control', 'bg' => 'bg-line-control'],
-        'info' => ['stroke' => 'stroke-info', 'fill' => 'fill-info', 'bg' => 'bg-info'],
-        'success' => ['stroke' => 'stroke-success', 'fill' => 'fill-success', 'bg' => 'bg-success'],
-        'warning' => ['stroke' => 'stroke-warning', 'fill' => 'fill-warning', 'bg' => 'bg-warning'],
-        'danger' => ['stroke' => 'stroke-danger', 'fill' => 'fill-danger', 'bg' => 'bg-danger'],
+        'ink' => ['stroke' => 'stroke-fg', 'bar' => 'bg-fg/75', 'bg' => 'bg-fg'],
+        'accent' => ['stroke' => 'stroke-accent', 'bar' => 'bg-accent', 'bg' => 'bg-accent'],
+        'grey' => ['stroke' => 'stroke-fg-muted', 'bar' => 'bg-fg-muted', 'bg' => 'bg-fg-muted'],
+        'faint' => ['stroke' => 'stroke-line-control', 'bar' => 'bg-line-control', 'bg' => 'bg-line-control'],
+        'info' => ['stroke' => 'stroke-info', 'bar' => 'bg-info', 'bg' => 'bg-info'],
+        'success' => ['stroke' => 'stroke-success', 'bar' => 'bg-success', 'bg' => 'bg-success'],
+        'warning' => ['stroke' => 'stroke-warning', 'bar' => 'bg-warning', 'bg' => 'bg-warning'],
+        'danger' => ['stroke' => 'stroke-danger', 'bar' => 'bg-danger', 'bg' => 'bg-danger'],
     ];
     // v0.1 tone names.
     $tones += [
@@ -63,8 +65,9 @@
     $width = max($count, 1);
     $x = fn (int $i) => $count > 1 ? $i * $width / ($count - 1) : $width / 2;
     $y = fn (float $v) => round(100 - min($v, $scale) / $scale * 100, 3);
-    // Roughly 30 faint gridlines whatever the period.
-    $gridStep = max(1, (int) ceil($count / 30));
+    $flat = $peak <= 0 && $max === null;
+    // Bars keep a gap between them that shrinks as they get denser, so 90 days still reads as bars.
+    $barInset = $count > 45 ? 'inset-x-px' : ($count > 20 ? 'inset-x-[14%]' : 'inset-x-[18%]');
     $showLegend = count($series) > 1 || $totals;
     $h = 'h' . max(2, min(6, (int) $level));
     $show = fn (?float $v) => $v === null ? $missing : $format($v);
@@ -108,7 +111,7 @@
                                 @if ($s['dash'])
                                     <svg class="h-2 w-3.5 flex-shrink-0" viewBox="0 0 14 8" aria-hidden="true"><line x1="0" y1="4" x2="14" y2="4" class="{{ $s['tone']['stroke'] }}" stroke-width="2" stroke-dasharray="{{ $s['dash'] }}" /></svg>
                                 @else
-                                    <span class="h-2 w-2 flex-shrink-0 rounded-[2px] {{ $s['tone']['bg'] }} forced-colors:bg-[CanvasText]" aria-hidden="true"></span>
+                                    <span class="h-2 w-2 flex-shrink-0 rounded-[2px] {{ $s['tone'][$isBar ? 'bar' : 'bg'] }} forced-colors:bg-[CanvasText]" aria-hidden="true"></span>
                                 @endif
                                 {{ $s['label'] }}
                             </span>
@@ -124,38 +127,27 @@
 
     <div class="mt-3 flex gap-2">
         <div class="flex {{ $height }} flex-col justify-between text-right font-mono text-2xs leading-none tabular-nums text-fg-muted" aria-hidden="true">
-            <span class="-mt-1.5" data-chart-max>{{ $format($top) }}</span>
+            <span class="-mt-1.5" data-chart-max>{{ $flat ? '' : $format($top) }}</span>
             <span class="-mb-1.5">{{ $format(0) }}</span>
         </div>
         {{-- Focusable plot: arrow keys move through the points and show the same tip as hovering. --}}
         <div class="relative {{ $height }} min-w-0 flex-1 rounded-sm focus-visible:outline-offset-4" tabindex="0" role="img" data-chart-plot data-index="-1"
             data-label="{{ $plotLabel }}" aria-label="{{ $plotLabel }}">
             <svg class="absolute inset-0 h-full w-full overflow-visible" viewBox="0 0 {{ $width }} 100" preserveAspectRatio="none" aria-hidden="true">
-                @for ($i = 0; $i <= $count; $i += $gridStep)
-                    @php($gx = $isBar ? $i : $x(min($i, $count - 1)))
-                    <line x1="{{ $gx }}" x2="{{ $gx }}" y1="0" y2="100" class="stroke-chart-grid" stroke-width="1" vector-effect="non-scaling-stroke" />
-                @endfor
-                <line x1="0" x2="{{ $width }}" y1="0" y2="0" class="stroke-line" stroke-width="1" vector-effect="non-scaling-stroke" />
-                <line x1="0" x2="{{ $width }}" y1="100" y2="100" class="stroke-line-strong" stroke-width="1" vector-effect="non-scaling-stroke" />
+                {{-- Two faint levels to read heights against and one baseline: nothing boxes the plot in. --}}
+                @unless ($flat)
+                    @foreach ([0, 50] as $level)
+                        <line x1="0" x2="{{ $width }}" y1="{{ $level }}" y2="{{ $level }}" class="stroke-chart-grid" stroke-width="1" vector-effect="non-scaling-stroke" />
+                    @endforeach
+                @endunless
+                <line x1="0" x2="{{ $width }}" y1="100" y2="100" class="stroke-line" stroke-width="1" vector-effect="non-scaling-stroke" />
 
                 {{-- Points without data get a dashed baseline, so a gap never reads as a zero. --}}
                 @foreach ($gaps as $i)
                     <line x1="{{ $isBar ? $i + 0.2 : max(0, $x($i) - 0.5) }}" x2="{{ $isBar ? $i + 0.8 : min($width, $x($i) + 0.5) }}" y1="96" y2="96" class="stroke-line-control" stroke-width="2" stroke-dasharray="2 2" vector-effect="non-scaling-stroke" data-chart-gap />
                 @endforeach
 
-                @if ($isBar)
-                    @for ($i = 0; $i < $count; $i++)
-                        @php($base = 0)
-                        @foreach ($series as $s)
-                            @php($v = $s['values'][$i] ?? 0)
-                            @if ($v > 0)
-                                @php($bh = max(1.5, min($v, $scale) / $scale * 100))
-                                <rect x="{{ $i + 0.2 }}" width="0.6" y="{{ round(100 - $base - $bh, 3) }}" height="{{ round($bh, 3) }}" class="{{ $s['tone']['fill'] }}" />
-                                @php($base += $bh)
-                            @endif
-                        @endforeach
-                    @endfor
-                @else
+                @unless ($isBar)
                     @foreach ($series as $s)
                         @foreach ($segments($s['values']) as $points)
                             <polyline fill="none" class="{{ $s['tone']['stroke'] }}" stroke-width="{{ $s['dash'] ? 1.5 : 2 }}" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"
@@ -163,8 +155,12 @@
                                 points="{{ count($points) === 1 ? $points[0].' '.$points[0] : implode(' ', $points) }}" />
                         @endforeach
                     @endforeach
-                @endif
+                @endunless
             </svg>
+
+            @if ($flat && $empty !== null)
+                <p class="absolute inset-0 flex items-center justify-center text-xs text-fg-muted" aria-hidden="true" data-chart-empty>{{ $empty }}</p>
+            @endif
 
             {{-- Line points sit on slot edges, so the hover columns overhang by half a slot to centre each on its point. --}}
             <div class="absolute inset-y-0 flex" style="{{ $isBar || $count < 2 ? 'left: 0; right: 0' : 'left: -'.round(50 / ($count - 1), 3).'%; right: -'.round(50 / ($count - 1), 3).'%' }}" aria-hidden="true">
@@ -173,8 +169,18 @@
                         <span @class([
                             'pointer-events-none absolute hidden group-hover:block group-data-[active]:block',
                             'inset-y-0 left-1/2 w-px bg-fg-subtle' => ! $isBar,
-                            'inset-0 bg-fg/[0.06]' => $isBar,
+                            'inset-y-0 inset-x-0 rounded-[3px] bg-fg/[0.05]' => $isBar,
                         ])></span>
+                        @if ($isBar && ($total = array_sum(array_map(fn ($s) => $s['values'][$i] ?? 0.0, $series))) > 0)
+                            {{-- One rounded bar per point; the first series sits at the bottom and the rest stack on it. --}}
+                            <span class="pointer-events-none absolute bottom-0 {{ $barInset }} mx-auto flex max-w-10 flex-col-reverse gap-px overflow-hidden rounded-[3px]" style="height: {{ round(min($total, $scale) / $scale * 100, 3) }}%; min-height: 3px" data-chart-bar>
+                                @foreach ($series as $s)
+                                    @if (($s['values'][$i] ?? 0) > 0)
+                                        <span class="min-h-px {{ $s['tone']['bar'] }} forced-colors:border forced-colors:border-[Canvas] forced-colors:bg-[CanvasText]" style="flex: {{ round($s['values'][$i] / $total, 5) }} 1 0%"></span>
+                                    @endif
+                                @endforeach
+                            </span>
+                        @endif
                         <div data-chart-tip @class([
                             // Tips sit inside the plot beside the point, so a panel's rounded, clipped frame never cuts them off.
                             'pointer-events-none absolute top-0 z-10 hidden min-w-[8rem] whitespace-nowrap rounded-control border border-line bg-surface px-2.5 py-1.5 text-xs text-fg shadow-overlay group-hover:block group-data-[active]:block',
@@ -187,7 +193,7 @@
                             @foreach ($series as $s)
                                 <p class="flex items-center gap-1.5">
                                     @if (count($series) > 1)
-                                        <span class="h-2 w-2 rounded-[2px] {{ $s['tone']['bg'] }}"></span>{{ $s['label'] }}
+                                        <span class="h-2 w-2 rounded-[2px] {{ $s['tone'][$isBar ? 'bar' : 'bg'] }}"></span>{{ $s['label'] }}
                                     @endif
                                     <span class="ml-auto pl-3 font-mono font-medium tabular-nums">{{ $show($s['values'][$i] ?? null) }}</span>
                                 </p>
