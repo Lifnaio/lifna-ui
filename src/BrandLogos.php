@@ -51,9 +51,9 @@ final class BrandLogos
         'google' => ['name' => 'Google', 'usage' => self::PERMITTED, 'terms' => 'https://developers.google.com/identity/branding-guidelines'],
 
         'hetzner' => ['name' => 'Hetzner', 'usage' => self::UNSTATED, 'scale' => 0.88],
-        'digitalocean' => ['name' => 'DigitalOcean', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'DO', 'terms' => 'https://www.digitalocean.com/legal/trademark-usage-guidelines'],
-        'aws' => ['name' => 'AWS', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'AW', 'terms' => 'https://aws.amazon.com/trademark-guidelines'],
-        'google-cloud' => ['name' => 'Google Cloud', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'GC', 'terms' => 'https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/'],
+        'digitalocean' => ['name' => 'DigitalOcean', 'usage' => self::OWNER_DECISION, 'color' => '#0080FF', 'scale' => 0.92, 'terms' => 'https://www.digitalocean.com/legal/trademark-usage-guidelines'],
+        'aws' => ['name' => 'AWS', 'usage' => self::OWNER_DECISION, 'color' => '#252F3E', 'dark' => '#FFFFFF', 'terms' => 'https://aws.amazon.com/trademark-guidelines'],
+        'google-cloud' => ['name' => 'Google Cloud', 'usage' => self::OWNER_DECISION, 'terms' => 'https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/'],
         'azure' => ['name' => 'Azure', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'Az', 'terms' => 'https://microsoft.com/legal/intellectualproperty/trademarks'],
         'vultr' => ['name' => 'Vultr', 'usage' => self::PERMITTED, 'color' => '#007BFC', 'terms' => 'https://www.vultr.com/company/brand-assets'],
         'linode' => ['name' => 'Linode', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'Li', 'terms' => 'https://akamai.com/site/es/documents/akamai/akamai-brand-guide-for-third-party-use.pdf'],

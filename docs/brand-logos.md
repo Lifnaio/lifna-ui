@@ -44,6 +44,16 @@ Chris Archer asked for GitLab's logo in place of the monogram on 22 December 202
 
 So this is a risk Lifna has accepted, not a permission it holds. The mark is unaltered, in full colour, as GitLab's design guide asks. To go back to the monogram, set `usage` to `PERMISSION_NEEDED`, add `'monogram' => 'GL'` and delete `resources/brand-logos/gitlab.svg`.
 
+### DigitalOcean, AWS and Google Cloud
+
+Chris Archer asked for real logos from [theSVG](https://thesvg.org) on 23 December 2026, in place of the monograms. theSVG's licences cover copying the files. [It grants no trademark rights](https://thesvg.org/legal), so each owner's terms still apply, and no permission is recorded:
+
+- **DigitalOcean** asks for written permission before its logo is used: legal@digitalocean.com.
+- **AWS** licenses its "Powered by AWS" logo to customers and its badges to partners. Any other use needs written permission: trademarks@amazon.com. It also forbids altering the logo.
+- **Google** asks for approval through its [Partner Marketing Hub](https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/), and says not to use its logo in marketing or in a way that implies endorsement.
+
+The shapes are unaltered. AWS has dark letters on light and white letters on dark, with its orange smile in both. To go back to a monogram, set `usage` to `PERMISSION_NEEDED`, remove `color`, `dark` and `scale`, add `monogram` (`DO`, `AW` or `GC`) and delete the SVG file.
+
 | Key | Brand | Usage | Source of the mark | Terms |
 | --- | --- | --- | --- | --- |
 | `github` | GitHub | Permitted | Simple Icons 16.41 (CC0) | [Terms](https://brand.github.com/foundations/logo) |
@@ -58,9 +68,9 @@ So this is a risk Lifna has accepted, not a permission it holds. The mark is una
 | `google-gemini` | Google Gemini | Permission needed | None bundled | [Terms](https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/) |
 | `google` | Google | Permitted, on sign-in buttons only | gilbarbara/logos (CC0) | [Terms](https://developers.google.com/identity/branding-guidelines) |
 | `hetzner` | Hetzner | No published terms | Simple Icons 16.41 (CC0) |  |
-| `digitalocean` | DigitalOcean | Permission needed | None bundled | [Terms](https://www.digitalocean.com/legal/trademark-usage-guidelines) |
-| `aws` | AWS | Permission needed | None bundled | [Terms](https://aws.amazon.com/trademark-guidelines) |
-| `google-cloud` | Google Cloud | Permission needed | None bundled | [Terms](https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/) |
+| `digitalocean` | DigitalOcean | Owner's decision | [theSVG](https://thesvg.org) 4.1.8 (CC0) | [Terms](https://www.digitalocean.com/legal/trademark-usage-guidelines) |
+| `aws` | AWS | Owner's decision | [theSVG](https://thesvg.org) 4.1.8 (MIT) | [Terms](https://aws.amazon.com/trademark-guidelines) |
+| `google-cloud` | Google Cloud | Owner's decision | [theSVG](https://thesvg.org) 4.1.8 (MIT) | [Terms](https://partnermarketinghub.withgoogle.com/brands/google/branding-guidelines/how-to-show-googles-brand/) |
 | `azure` | Azure | Permission needed | None bundled | [Terms](https://microsoft.com/legal/intellectualproperty/trademarks) |
 | `vultr` | Vultr | Permitted | Simple Icons 16.41 (CC0) | [Terms](https://www.vultr.com/company/brand-assets) |
 | `linode` | Linode | Permission needed | None bundled | [Terms](https://akamai.com/site/es/documents/akamai/akamai-brand-guide-for-third-party-use.pdf) |
@@ -86,6 +96,7 @@ All names and logos belong to their owners. Drupal is a registered trademark of 
 ## Add a brand, or its mark once permission is given
 
 1. Read the owner's terms and take the mark from its own press kit or package.
+   [theSVG](https://thesvg.org) (npm `@thesvg/icons`) is a good second choice, but compare it with the owner's current logo first: in 4.1.8 its Jira, Bitbucket and Redis logos are older than the ones here. Copy the one file; don't add the package.
 2. Save it as `resources/brand-logos/<key>.svg` with `viewBox="0 0 24 24"`, centred, with no width, height, script or outside reference. Use `currentColor` for a one-colour mark. Keep the official colours in a multi-colour one.
 3. Add the entry in `src/BrandLogos.php`: `usage`, `terms`, `color` (one-colour marks with a brand colour), `dark` (only if the colour fades into a dark surface, using the owner's own variant), and `scale` (about 0.9 for a mark that fills its square). For permission given later, change `usage` and drop `monogram`.
 4. Add it to this table and to the showcase's Brand page. The tests fail if a brand is missing from either.
