@@ -72,7 +72,8 @@ export function createNotifications(config) {
 
         current ??= await worker.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(config.key) });
 
-        return request('POST', config.devices, current.toJSON());
+        // An iPad calls itself a Mac, so the server needs the touch screen to name it properly in the list of devices.
+        return request('POST', config.devices, { ...current.toJSON(), touch: navigator.maxTouchPoints > 1 });
     };
 
     let last = 0;

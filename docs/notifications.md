@@ -39,7 +39,7 @@ Route::get('/service-worker.js', fn () => response(ServiceWorker::script([
 
 `device` is this browser's own registration, or `null`. The server knows which device is asking from an encrypted cookie set when it registered.
 
-**Devices**: `POST devices` with `{ endpoint, keys: { p256dh, auth } }` registers this browser. `DELETE devices` removes it. **Test**: `POST test` answers `{ message }`.
+**Devices**: `POST devices` with `{ endpoint, keys: { p256dh, auth }, touch }` registers this browser. `touch` tells an iPad, which calls itself a Mac, from one. `DELETE devices` removes it. **Test**: `POST test` answers `{ message }`.
 
 **A push** (encrypted JSON, under 3 KB):
 
