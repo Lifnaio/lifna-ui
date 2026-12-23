@@ -213,7 +213,7 @@ Every colour is a CSS variable, so one class works in both themes. Change a toke
   <img alt="The Brand page of the showcase: product icons and logos" src="screenshots/brand-light.png">
 </picture>
 
-Other companies' services, and Lifna's own products when they appear in a list of brands, use `<x-lifna::brand-logo brand="github" size="sm" />`. The marks are SVG files bundled with the package and listed in one registry, so apps never keep their own copies or fetch a logo at run time. It is decorative unless you pass `label`. Keep what surrounds it neutral, and keep navigation and interface icons monochrome Lucide. Some owners ask for permission before their logo is used; those show a monogram until it is given. See [Brand logos](brand-logos.md) for every brand, its terms and how to add one.
+Other companies' services, and Lifna's own products when they appear in a list of brands, use `<x-lifna::brand-logo brand="github" size="sm" />`. The marks are SVG files bundled with the package and listed in one registry, so apps never keep their own copies or fetch a logo at run time. It is decorative unless you pass `label`. Keep what surrounds it neutral, and keep navigation and interface icons monochrome Lucide. Some owners ask for permission before their logo is used; most of those show a monogram until it is given. See [Brand logos](brand-logos.md) for every brand, its terms and how to add one.
 
 Lifna's own logo, product icons and product switcher live in the opt-in `<x-lifna-brand::…>` namespace. The generic `<x-lifna::logo>`, `product-icon` and `product-switcher` take any wordmark and symbol, so another product can use lifna-ui without Lifna's branding.
 
