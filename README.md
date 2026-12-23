@@ -161,6 +161,16 @@ Every component renders semantic HTML, works with the keyboard and has a visible
 | `<x-lifna::search-input>` | `label`, `shortcut` |
 | `<x-lifna::settings-section>`, `<x-lifna::settings-row>` | Description left, controls right, Save in the `footer` slot saves just that group · `title`, `description`, `danger` · `label`, `description`, `for`, `stacked` |
 
+**Notifications** ([docs/notifications.md](docs/notifications.md))
+
+| Component | Key props |
+| --- | --- |
+| `<x-lifna::notification-sync>` | Tells `@lifnaio/ui/notifications` where the server is, once per page · `state`, `devices`, `test`, `worker`, `publicKey`, `registered`, `every`. With no `state` (signed out) it clears the number on the app icon |
+| `<x-lifna::push-device>` | Push on this device: turn on, test, turn off, blocked, not supported, or how to install on iPhone · `app`, `device`, `registered` |
+| `<x-lifna::device-list>` | Registered devices, each with Remove · `devices` `[['name', 'detail', 'current', 'icon', 'action']]`, `removeLabel` |
+| `<x-lifna::preference-grid>` | One line for each kind of news, a switch for each way it arrives · `columns`, `rows` `[['label', 'description', 'fields' => [column => ['name', 'checked']]]]` |
+| `<x-lifna::install-steps>` | Add to Home Screen, in three steps · `app` |
+
 **Data and infrastructure**
 
 | Component | Key props |
