@@ -28,6 +28,8 @@ Route::get('/service-worker.js', fn () => response(ServiceWorker::script([
 
 ## The contract
 
+Every push must carry `badge.stream`; without it the notification shows no details. The state address should answer `401` when nobody is signed in. An answer with no `badge`, such as a sign-in page it redirected to, counts as the same.
+
 **State**, `GET state`:
 
 ```json
@@ -63,7 +65,13 @@ Route::get('/service-worker.js', fn () => response(ServiceWorker::script([
 
 **Turning the number off sends 0**, as a new version, so every device clears.
 
-**A push never brings someone else's news.** If its stream isn't the one this browser last signed in as, the notification says only "Open … to see what needs you".
+**A push never brings someone else's news.** The browser keeps a record of whose stream it last signed in with. A push shows its details only when that record can be read and names the same stream. In every other case (another stream, no stream in the message, no record, storage that is missing, failing or slow) it says only "Open … to see what needs you" and leaves the icon alone.
+
+**An answer about the last person never replaces the next one's.** The record has an `epoch` that goes up when the person changes or signs out. A page reads it before asking for the state, and if it has moved by the time the answer arrives, the page asks again. Several tabs can be open while someone signs out and someone else signs in.
+
+**Signing out ends the claim.** Any signed-out page clears the record, the icon and the notifications still on screen. So does a `401` from the state address, and an ordinary tab of someone who has no device in this browser (which leaves the icon alone). If the record can't be changed, the browser unsubscribes instead, and signing in registers it again.
+
+**No storage, no number.** Without a record nobody can say whether a number is still right or whose it is, so the icon shows none.
 
 **Every push shows a notification.** Safari withdraws permission after a silent one, and Chrome shows its own text. So a push is sent only when there is news, never only to change the number. When something is dealt with on one device, the others catch up when they are next opened or next get a push.
 
