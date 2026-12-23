@@ -9,7 +9,7 @@ v0.4.1 is a privacy fix for push notifications. **Every product that uses v0.4.0
 Check two things in the product:
 
 - Every push carries `badge.stream`. One without it now shows no details.
-- The state address answers `401` when nobody is signed in, not a redirect to the sign-in page.
+- The state address answers `401` when nobody is signed in. A redirect to the sign-in page is understood too.
 
 ## Fixed
 

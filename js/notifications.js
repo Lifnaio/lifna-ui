@@ -107,6 +107,8 @@ export function createNotifications(config) {
         let state;
         try {
             state = await request('GET', config.state);
+            // Sent on to a sign-in page instead of being refused: the same news.
+            if (!state.badge) throw Object.assign(new Error('No count in the answer'), { status: 401 });
         } catch (error) {
             if (error.status === 401) await release({ since }); // signed out in another tab, or the session ran out
             throw error;

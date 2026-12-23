@@ -156,6 +156,14 @@ test.describe('notifications', () => {
         await page.evaluate(() => window.notifications.sync({ now: true }).catch(() => {}));
         expect(await page.evaluate(() => window.icon)).toEqual([3, 0]);
         expect(await current(page)).toBe(false);
+
+        // A product that redirects to its sign-in page instead of answering 401.
+        status = 200;
+        await page.evaluate(() => window.notifications.sync({ now: true }));
+        expect(await current(page)).toBe(true);
+        state = {};
+        await page.evaluate(() => window.notifications.sync({ now: true }).catch(() => {}));
+        expect(await current(page)).toBe(false);
     });
 
     test('a tab of someone with no device here ends the last person\'s claim and leaves the icon alone', async ({ page, context }) => {

@@ -28,7 +28,7 @@ Route::get('/service-worker.js', fn () => response(ServiceWorker::script([
 
 ## The contract
 
-Every push must carry `badge.stream`; without it the notification shows no details. The state address must answer `401` when nobody is signed in, not a redirect.
+Every push must carry `badge.stream`; without it the notification shows no details. The state address should answer `401` when nobody is signed in. An answer with no `badge`, such as a sign-in page it redirected to, counts as the same.
 
 **State**, `GET state`:
 
