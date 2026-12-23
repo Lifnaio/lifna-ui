@@ -266,6 +266,26 @@
     </x-lifna::card>
 </x-lifna::settings-section>@endverbatim</x-slot:code>
     </x-sc::example>
+
+    <x-sc::example title="Notification settings" description="Push notifications on this device, what to send and which devices are registered. js/notifications.js shows the one device state that is true; all of them are laid out here. See docs/notifications.md.">
+        <x-lifna::settings-section title="Push notifications" description="Alerts on this device, even when the app is closed.">
+            {{-- Every state at once, for review. A page only ever shows one. --}}
+            <x-lifna::push-device app="Lifna Pilot" device="Safari on iPhone" class="[&_[data-push-state]]:!block [&_[data-push-state]+[data-push-state]]:border-t [&_[data-push-state]]:border-line" />
+            <x-lifna::settings-row label="Your devices" stacked>
+                <x-lifna::device-list :devices="[
+                    ['name' => 'Safari on iPhone', 'detail' => 'last used today', 'current' => true, 'icon' => 'lucide:smartphone', 'action' => '#'],
+                    ['name' => 'Chrome on Mac', 'detail' => 'Last used yesterday', 'action' => '#'],
+                ]" />
+            </x-lifna::settings-row>
+        </x-lifna::settings-section>
+        <x-lifna::settings-section title="What to send" description="Push arrives straight away. Email waits ten minutes in case you have already dealt with it.">
+            <x-lifna::preference-grid :columns="['push' => 'Push', 'email' => 'Email']" :rows="[
+                ['label' => 'Failed deployments', 'description' => 'On sites you look after.', 'fields' => ['push' => ['name' => 'push_deploys', 'checked' => true], 'email' => ['name' => 'email_deploys', 'checked' => true]]],
+                ['label' => 'Weekly summary', 'description' => 'Traffic, updates and spend.', 'fields' => ['email' => ['name' => 'email_summary', 'checked' => false]]],
+            ]" />
+            <x-slot:footer><x-lifna::button size="sm" type="button">Save</x-lifna::button></x-slot:footer>
+        </x-lifna::settings-section>
+    </x-sc::example>
 </div>
 
 {{-- The showcase has no server, so this stands in for one: it shows what was sent, then plays a reply that can be stopped. --}}
