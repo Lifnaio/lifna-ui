@@ -132,6 +132,7 @@
         $brandGroups = [
             'Git hosts' => ['github', 'gitlab', 'bitbucket'],
             'Tickets' => ['jira', 'linear', 'atlassian'],
+            'Design' => ['figma'],
             'AI and sign-in' => ['anthropic', 'claude', 'openai', 'google-gemini', 'google'],
             'Hosting' => ['hetzner', 'digitalocean', 'aws', 'google-cloud', 'azure', 'vultr', 'linode'],
             'Services' => ['cloudflare', 'bunny', 'resend', 'logzio', 'newrelic', 'redis', 'meilisearch', 'rabbitmq', 'stripe'],
