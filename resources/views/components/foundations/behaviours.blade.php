@@ -1130,11 +1130,28 @@
                     focusFallback(null);
                 }
             };
+
+            /* ── Tables: a stop for the keyboard only while there is something to scroll to. ── */
+            var tableSizes = window.ResizeObserver && new ResizeObserver(function(entries) { entries.forEach(function(e) { fitTable(e.target.closest('[data-lifna-table]')); }); });
+            var fitTable = function(box) {
+                if (!box) return;
+                if (box.scrollWidth > box.clientWidth) box.setAttribute('tabindex', '0'); else box.removeAttribute('tabindex');
+            };
+            var initTables = function() {
+                if (!tableSizes) return;
+                doc.querySelectorAll('[data-lifna-table]:not([data-fitted])').forEach(function(box) {
+                    box.setAttribute('data-fitted', '');
+                    tableSizes.observe(box);
+                    if (box.firstElementChild) tableSizes.observe(box.firstElementChild);
+                });
+            };
+            initTables();
             new MutationObserver(function(records) {
                 if (openDrawers.length) reconcileDrawers();
                 if (records.some(function(r) { return r.attributeName === 'data-collapsed' || r.type === 'childList' && Array.prototype.some.call(r.addedNodes, function(n) { return n.nodeType === 1 && (n.matches('[data-lifna-sidebar]') || n.querySelector('[data-lifna-sidebar]')); }); })) reconcileSidebars();
                 if (records.every(function(r) { return r.type === 'attributes'; })) return;
                 initTooltips();
+                initTables();
                 sizeComposers();
                 doc.querySelectorAll('[data-toast]:not([data-started])').forEach(startToast);
                 recoverFocus();
