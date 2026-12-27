@@ -10,7 +10,7 @@ function brandLogo(string $attributes): string
 
 test('the registry covers every brand the Lifna products connect to', function (): void {
     expect(array_keys(BrandLogos::BRANDS))->toContain(
-        'github', 'gitlab', 'bitbucket', 'jira', 'linear', 'anthropic', 'openai', 'google-gemini',
+        'github', 'gitlab', 'bitbucket', 'jira', 'linear', 'figma', 'anthropic', 'openai', 'google-gemini',
         'hetzner', 'digitalocean', 'aws', 'google-cloud', 'azure', 'vultr', 'linode',
         'cloudflare', 'bunny', 'resend', 'logzio', 'newrelic', 'redis', 'meilisearch', 'rabbitmq', 'drupal', 'laravel', 'lifna', 'lifna-cloud', 'lifna-pilot',
     );

@@ -31,7 +31,7 @@ Don't use them in navigation or as interface icons: those stay monochrome Lucide
 
 ## What each owner allows
 
-Terms were read on 21 December 2026. This is a reading of public pages, not legal advice.
+Terms were read on 21 December 2026, and Figma's on 23 December. This is a reading of public pages, not legal advice.
 
 - **Permitted:** the owner's published terms allow the mark for naming a real integration.
 - **No published terms:** no public page setting them out was found, so the mark is used only to name the service.
@@ -62,6 +62,7 @@ The shapes are unaltered. AWS has dark letters on light and white letters on dar
 | `jira` | Jira | Permitted | `@atlaskit/logo` 23.4 (Apache-2.0) | [Terms](https://www.atlassian.com/legal/trademark) |
 | `atlassian` | Atlassian | Permitted | `@atlaskit/logo` 23.4 (Apache-2.0) | [Terms](https://www.atlassian.com/legal/trademark) |
 | `linear` | Linear | Permitted | Simple Icons 16.41 (CC0) | [Terms](https://linear.app/brand) |
+| `figma` | Figma | Permitted | [theSVG](https://thesvg.org) 4.1.8 (MIT) | [Terms](https://www.figma.com/using-the-figma-brand/) |
 | `anthropic` | Anthropic | No published terms | Simple Icons 16.41 (CC0) |  |
 | `claude` | Claude | No published terms | Simple Icons 16.41 (CC0) |  |
 | `openai` | OpenAI | Permitted | `@lobehub/icons-static-svg` 1.107 (MIT) | [Terms](https://openai.com/brand/) |

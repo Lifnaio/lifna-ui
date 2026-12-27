@@ -42,6 +42,8 @@ final class BrandLogos
         'atlassian' => ['name' => 'Atlassian', 'usage' => self::PERMITTED, 'color' => '#1868DB', 'dark' => '#357DE8', 'terms' => 'https://www.atlassian.com/legal/trademark'],
         'linear' => ['name' => 'Linear', 'usage' => self::PERMITTED, 'color' => '#232326', 'dark' => '#F7F8F8', 'scale' => 0.96, 'terms' => 'https://linear.app/brand'],
 
+        'figma' => ['name' => 'Figma', 'usage' => self::PERMITTED, 'scale' => 0.9, 'terms' => 'https://www.figma.com/using-the-figma-brand/'],
+
         'anthropic' => ['name' => 'Anthropic', 'usage' => self::UNSTATED],
         'claude' => ['name' => 'Claude', 'usage' => self::UNSTATED, 'color' => '#D97757'],
         'openai' => ['name' => 'OpenAI', 'usage' => self::PERMITTED, 'terms' => 'https://openai.com/brand/'],
