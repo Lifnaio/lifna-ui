@@ -12,7 +12,7 @@ test('the registry covers every brand the Lifna products connect to', function (
     expect(array_keys(BrandLogos::BRANDS))->toContain(
         'github', 'gitlab', 'bitbucket', 'jira', 'linear', 'figma', 'anthropic', 'openai', 'google-gemini',
         'hetzner', 'digitalocean', 'aws', 'google-cloud', 'azure', 'vultr', 'linode',
-        'cloudflare', 'bunny', 'resend', 'logzio', 'newrelic', 'redis', 'meilisearch', 'rabbitmq', 'drupal', 'laravel', 'lifna', 'lifna-cloud', 'lifna-pilot',
+        'cloudflare', 'bunny', 'resend', 'logzio', 'newrelic', 'redis', 'valkey', 'meilisearch', 'rabbitmq', 'drupal', 'laravel', 'lifna', 'lifna-cloud', 'lifna-pilot',
     );
 });
 

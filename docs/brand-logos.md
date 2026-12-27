@@ -31,7 +31,7 @@ Don't use them in navigation or as interface icons: those stay monochrome Lucide
 
 ## What each owner allows
 
-Terms were read on 21 December 2026, and Figma's on 23 December. This is a reading of public pages, not legal advice.
+Terms were read on 21 December 2026, and Figma's on 23 December and the Linux Foundation's (for Valkey) on 27 December. It lets anyone name a project truthfully, but asks for written permission before a project logo is used to promote a product. This is a reading of public pages, not legal advice.
 
 - **Permitted:** the owner's published terms allow the mark for naming a real integration.
 - **No published terms:** no public page setting them out was found, so the mark is used only to name the service.
@@ -81,6 +81,7 @@ The shapes are unaltered. AWS has dark letters on light and white letters on dar
 | `logzio` | Logz.io | No published terms | Logz.io's own documentation repository |  |
 | `newrelic` | New Relic | Permitted | Simple Icons 16.41 (CC0) | [Terms](https://newrelic.com/about/media-assets) |
 | `redis` | Redis | No published terms | Simple Icons 16.41 (CC0) |  |
+| `valkey` | Valkey | Permission needed | None bundled | [Terms](https://www.linuxfoundation.org/legal/trademark-usage) |
 | `meilisearch` | Meilisearch | No published terms | Simple Icons 16.41 (CC0) |  |
 | `rabbitmq` | RabbitMQ | Permission needed | None bundled | [Terms](https://www.rabbitmq.com/trademark-guidelines.html) |
 | `stripe` | Stripe | Permitted | Simple Icons 16.41 (CC0) | [Terms](https://stripe.com/legal/marks) |

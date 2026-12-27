@@ -135,7 +135,7 @@
             'Design' => ['figma'],
             'AI and sign-in' => ['anthropic', 'claude', 'openai', 'google-gemini', 'google'],
             'Hosting' => ['hetzner', 'digitalocean', 'aws', 'google-cloud', 'azure', 'vultr', 'linode'],
-            'Services' => ['cloudflare', 'bunny', 'resend', 'logzio', 'newrelic', 'redis', 'meilisearch', 'rabbitmq', 'stripe'],
+            'Services' => ['cloudflare', 'bunny', 'resend', 'logzio', 'newrelic', 'redis', 'valkey', 'meilisearch', 'rabbitmq', 'stripe'],
             'Frameworks' => ['drupal', 'laravel'],
             'Lifna' => ['lifna', 'lifna-cloud', 'lifna-pilot'],
         ];

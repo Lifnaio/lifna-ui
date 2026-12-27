@@ -66,6 +66,7 @@ final class BrandLogos
         'logzio' => ['name' => 'Logz.io', 'usage' => self::UNSTATED, 'color' => '#053447', 'dark' => '#FFFFFF'],
         'newrelic' => ['name' => 'New Relic', 'usage' => self::PERMITTED, 'color' => '#000000', 'dark' => '#1CE783', 'terms' => 'https://newrelic.com/about/media-assets'],
         'redis' => ['name' => 'Redis', 'usage' => self::UNSTATED, 'color' => '#FF4438'],
+        'valkey' => ['name' => 'Valkey', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'VK', 'terms' => 'https://www.linuxfoundation.org/legal/trademark-usage'],
         'meilisearch' => ['name' => 'Meilisearch', 'usage' => self::UNSTATED, 'color' => '#FF5CAA'],
         'rabbitmq' => ['name' => 'RabbitMQ', 'usage' => self::PERMISSION_NEEDED, 'monogram' => 'RQ', 'terms' => 'https://www.rabbitmq.com/trademark-guidelines.html'],
         'stripe' => ['name' => 'Stripe', 'usage' => self::PERMITTED, 'color' => '#635BFF', 'scale' => 0.92, 'terms' => 'https://stripe.com/legal/marks'],
