@@ -582,3 +582,14 @@ test.describe('log viewer', () => {
         await expect(log.locator('[data-log-line="10"][data-level="error"]')).toHaveCount(1);
     });
 });
+
+test('a table is a keyboard stop only while it is wider than its space', async ({ page }) => {
+    await open(page, 'components');
+    const table = page.locator('[data-lifna-table]:visible').first();
+    await table.scrollIntoViewIfNeeded();
+    await expect(table).not.toHaveAttribute('tabindex');
+    await table.evaluate(box => { box.firstElementChild.style.minWidth = box.clientWidth + 200 + 'px'; });
+    await expect(table).toHaveAttribute('tabindex', '0');
+    await table.evaluate(box => { box.firstElementChild.style.minWidth = ''; });
+    await expect(table).not.toHaveAttribute('tabindex');
+});
