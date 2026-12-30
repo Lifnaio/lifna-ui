@@ -171,6 +171,8 @@
 
         .lifna-sidebar {
             position: sticky;
+            /* Sticky makes a stacking context, so without a level the page's positioned content paints over menus opened here. */
+            z-index: 30;
             top: var(--lifna-shell-top);
             height: calc(100dvh - var(--lifna-shell-top));
             width: var(--lifna-sidebar-width, 16rem);

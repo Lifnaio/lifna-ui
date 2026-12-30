@@ -130,6 +130,49 @@ test('collapsing the sidebar keeps names, shows them as tooltips, and is remembe
     expect(await page.evaluate(() => localStorage.getItem('lifna.showcase.cloud-sidebar'))).toBe('expanded');
 });
 
+test('a menu opened from the sidebar covers deployment steps on the page behind it', async ({ page }) => {
+    await open(page, 'demo-cloud-sidebar');
+    await page.getByRole('button', { name: 'Collapse sidebar' }).click();
+    await expect.poll(async () => (await page.locator('#cloud-side').boundingBox()).width).toBeLessThan(64);
+    // Timeline marks are positioned, which is what used to put them in front of the menu.
+    await page.evaluate(() => {
+        const steps = [...document.querySelectorAll('ol')].find(list => list.textContent.includes('Run release hook')).cloneNode(true);
+        for (const step of [...steps.children]) steps.append(step.cloneNode(true), step.cloneNode(true));
+        document.querySelector('#main-cloud-sidebar').prepend(steps);
+    });
+    await page.locator('#cs-team-button').click();
+    const menu = page.locator('#cs-team-menu');
+    await expect(menu).toBeVisible();
+    const result = await menu.evaluate(el => {
+        const box = el.getBoundingClientRect();
+        const covers = (x, y) => el.contains(document.elementFromPoint(x, y));
+        const marks = [...document.querySelectorAll('#main-cloud-sidebar > ol > li > span.rounded-full')]
+            .map(mark => mark.getBoundingClientRect())
+            .map(mark => [mark.x + mark.width / 2, mark.y + mark.height / 2])
+            .filter(([x, y]) => x > box.left + 2 && x < box.right - 2 && y > box.top + 2 && y < box.bottom - 2);
+        return { marks: marks.length, covered: marks.every(([x, y]) => covers(x, y)) };
+    });
+    expect(result.marks).toBeGreaterThan(0);
+    expect(result.covered).toBe(true);
+});
+
+test('an account menu with a header, nine items and a footer shows in full without scrolling', async ({ page }) => {
+    await open(page, 'demo-cloud-top');
+    await page.locator('[data-demo="demo-cloud-top"] button:visible', { hasText: 'account menu' }).click();
+    const menu = page.locator('[role="menu"]:visible');
+    const overflow = await menu.evaluate(el => {
+        const item = el.querySelector('[role="menuitem"]');
+        while (el.querySelectorAll('[role="menuitem"]').length < 9) item.after(item.cloneNode(true));
+        for (const place of ['prepend', 'append']) {
+            const block = document.createElement('div');
+            block.style.height = place === 'prepend' ? '54px' : '34px';
+            el[place](block);
+        }
+        return el.scrollHeight - el.clientHeight;
+    });
+    expect(overflow).toBeLessThanOrEqual(0);
+});
+
 test('collapse has no effect on phones, where the sidebar is a drawer instead', async ({ page }) => {
     await open(page, 'demo-cloud-sidebar', phone);
     await expect(page.getByRole('button', { name: 'Collapse sidebar' })).toBeHidden();
