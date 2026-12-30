@@ -33,7 +33,7 @@
     <div id="{{ $id }}-menu" role="menu" data-lifna-menu aria-labelledby="{{ $id }}-button" @unless ($open) hidden @endunless data-align="{{ $align === 'right' ? 'end' : 'start' }}"
         @if ($loading) aria-busy="true" @endif
         @class([
-            'absolute z-50 mt-1 max-h-[min(24rem,calc(100dvh-5rem))] max-w-[calc(100vw-2.5rem)] overflow-y-auto overscroll-contain rounded-card border border-line bg-surface p-1 shadow-overlay',
+            'absolute z-50 mt-1 max-h-[min(32rem,calc(100dvh-5rem))] max-w-[calc(100vw-2.5rem)] overflow-y-auto overscroll-contain rounded-card border border-line bg-surface p-1 shadow-overlay',
             'left-0 data-[align=end]:left-auto data-[align=end]:right-0',
             'data-[side=top]:bottom-full data-[side=top]:mb-1 data-[side=top]:mt-0',
             $widths[$width] ?? $widths['md'],
