@@ -213,7 +213,7 @@ Every component renders semantic HTML, works with the keyboard and has a visible
 
 ## Changing the design
 
-A change to a shared component or token is made here first, released as a tag, and pulled into each app by bumping the version. Don't restyle a copy inside an app.
+A change to a shared component or token is made here first, released as a tag ([how](docs/releasing.md)), and pulled into each app by bumping the version. Don't restyle a copy inside an app.
 
 ## Development
 
